@@ -13,6 +13,10 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 - [ ] Para la 2D hará falta saber el nombre interno de la app Yape y de la app "Mensajes"
       del celular de Ismael, y cómo entrega Android cada notificación. Se averigua en el
       celular, no se inventa.
+- [ ] Dato para la 2D (capturas de Ismael, 15 nov 2026): los dos avisos de Yape llegan con
+      el título "Confirmación de Pago", y cuando hay varios el celular los agrupa bajo
+      "Yape". Al leerlos hay que tomar cada aviso por separado y saltarse el "resumen" del
+      grupo, para no registrar nada dos veces.
 
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
