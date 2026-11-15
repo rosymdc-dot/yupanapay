@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utilidades/formato.dart';
 import '../../datos/base_de_datos/base_de_datos.dart';
 import '../../datos/base_de_datos/conexion_cifrada.dart';
 import '../../datos/repositorio_drift.dart';
@@ -245,11 +246,16 @@ final ajustesInicialesProvider = Provider<Ajustes>((ref) => const Ajustes());
 
 class AjustesNotifier extends Notifier<Ajustes> {
   @override
-  Ajustes build() => ref.watch(ajustesInicialesProvider);
+  Ajustes build() {
+    final iniciales = ref.watch(ajustesInicialesProvider);
+    monedaDeLaApp = iniciales.moneda; // con qué símbolo se muestran los montos
+    return iniciales;
+  }
 
   /// Cambia los ajustes en pantalla y los guarda en la base de datos.
   Future<void> _aplicar(Ajustes nuevos) async {
     state = nuevos;
+    monedaDeLaApp = nuevos.moneda;
     try {
       await ref.read(repositorioPreferenciasProvider).guardar(nuevos.paraGuardar());
     } catch (error) {
@@ -258,6 +264,9 @@ class AjustesNotifier extends Notifier<Ajustes> {
   }
 
   void cambiarNombre(String nombre) => unawaited(_aplicar(state.copyWith(nombre: nombre.trim())));
+
+  /// Cambia la moneda de la app. Solo cambia el símbolo; no convierte montos.
+  Future<void> cambiarMoneda(Moneda moneda) => _aplicar(state.copyWith(moneda: moneda));
 
   void cambiarModoOscuro(bool activo) => unawaited(_aplicar(state.copyWith(modoOscuro: activo)));
 

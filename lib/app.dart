@@ -10,23 +10,31 @@ import 'ui/navegacion/rutas.dart';
 import 'ui/pantallas/bloqueo_pantalla.dart';
 
 class YupanaPayApp extends ConsumerWidget {
-  const YupanaPayApp({super.key});
+  const YupanaPayApp({super.key, this.usarNunito = true});
+
+  /// Solo las pruebas automáticas lo ponen en false (no tienen internet para bajar la letra).
+  final bool usarNunito;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modoOscuro = ref.watch(ajustesProvider.select((a) => a.modoOscuro));
+    final moneda = ref.watch(ajustesProvider.select((a) => a.moneda));
     return MaterialApp.router(
       title: 'YupanaPay',
       debugShowCheckedModeBanner: false,
-      theme: construirTema(Brightness.light),
-      darkTheme: construirTema(Brightness.dark),
+      theme: construirTema(Brightness.light, usarNunito: usarNunito),
+      darkTheme: construirTema(Brightness.dark, usarNunito: usarNunito),
       themeMode: modoOscuro ? ThemeMode.dark : ThemeMode.light,
       locale: const Locale('es'),
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(enrutadorProvider),
       // Si hay PIN, la pantalla de bloqueo se pone encima de toda la app.
-      builder: (context, child) => PuertaDeBloqueo(child: child ?? const SizedBox.shrink()),
+      // La "llave" con la moneda hace que, si cambias de moneda, todas las pantallas se
+      // vuelvan a dibujar con el símbolo nuevo.
+      builder: (context, child) => PuertaDeBloqueo(
+        child: KeyedSubtree(key: ValueKey(moneda), child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

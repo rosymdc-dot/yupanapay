@@ -4,9 +4,41 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-15 · Fase 1, parte 1C: categorías
+## 2026-11-15 · Fase 1, parte 1D: gráficos y totales con datos reales
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Parte 1C confirmada:** Ismael probó en su celular crear, editar y eliminar categorías.
+- Los gráficos ya usaban tus datos desde la parte 1A. En esta parte se revisó que todo
+  aguante datos reales, y se encontraron y corrigieron estos problemas:
+- **La moneda elegida no se usaba.** En la bienvenida se podía elegir dólares, pero toda la
+  app seguía mostrando "S/". Ahora la moneda elegida se usa en todos los montos, en el
+  formulario de agregar y en la leyenda de los gráficos.
+  - Nueva fila **Ajustes > Moneda** para cambiarla después.
+  - La app maneja una sola moneda: cambiarla cambia el símbolo, no convierte los montos.
+- **Montos muy largos se salían de la pantalla** en la lista de movimientos. Ahora el monto
+  se achica para entrar.
+- **Textos que se salían** con letra grande o pantalla angosta: la leyenda de los gráficos y
+  las etiquetas del resumen de Historial ahora se recortan con "..." en vez de desbordarse.
+- **Pruebas nuevas (27):** Inicio, Historial y Estadísticas, recorridas de arriba a abajo,
+  con: un solo gasto, solo ingresos, gastos solo del mes pasado, montos enormes, una
+  categoría que ya no existe, los 34 movimientos de ejemplo, un celular pequeño (320 de
+  ancho) y la letra del celular agrandada al 130%. También la app completa: abre en la
+  bienvenida la primera vez, abre en Inicio después, y cambia de moneda. Total: 89 pruebas.
+- **Límite conocido:** con montos de cientos de millones en un celular de 320 de ancho, un
+  texto dentro de los gráficos se sale unos 3 píxeles. No se corrigió por ser un caso irreal.
+- **Archivos modificados:** `lib/core/utilidades/formato.dart`, `lib/app.dart`,
+  `lib/ui/estado/proveedores.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `lib/ui/pantallas/agregar_movimiento_pantalla.dart`, `lib/ui/pantallas/graficos.dart`,
+  `lib/ui/pantallas/historial_pantalla.dart`, `lib/ui/componentes/movimiento_widgets.dart`.
+- **Archivo nuevo:** `test/datos_reales_test.dart`.
+- **Sin cambiar (para decidir):** el "ingreso mensual" y el "día de pago" que se piden en la
+  bienvenida se guardan pero todavía no se usan en ningún cálculo. "Te queda" es ingresos
+  anotados menos gastos anotados.
+
+## 2026-11-15 · Fase 1, parte 1C: categorías
+
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Parte 1B-2 confirmada:** Ismael probó en su celular la huella y el PIN olvidado.
 - **Pantalla nueva: Ajustes > Categorías.** Muestra las categorías de gastos y de ingresos.
@@ -26,7 +58,6 @@ Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el cel
   `test/pantallas_test.dart`.
 - **Pruebas:** 62 pasan (antes 50). Las nuevas comprueban crear, editar y eliminar en la
   base de datos, las reglas del nombre y el uso de la pantalla.
-- **Sin probar todavía:** cómo se ve y se siente la pantalla en el celular.
 
 ## 2026-11-15 · Fase 1, parte 1B-2: huella y PIN olvidado
 

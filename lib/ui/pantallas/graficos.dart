@@ -330,7 +330,7 @@ class GraficoBarrasTendencia extends StatelessWidget {
           spacing: Espacio.l,
           runSpacing: Espacio.xs,
           children: [
-            _Leyenda(color: c.primarioTexto, texto: 'Gasto (soles)'),
+            _Leyenda(color: c.primarioTexto, texto: 'Gasto (${simboloMoneda()})'),
             _Leyenda(color: c.gastoTexto, texto: 'Tendencia', punteada: true),
           ],
         ),
@@ -366,7 +366,14 @@ class _Leyenda extends StatelessWidget {
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
           ),
         const SizedBox(width: 6),
-        Text(texto, style: Theme.of(context).textTheme.bodySmall),
+        Flexible(
+          child: Text(
+            texto,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }

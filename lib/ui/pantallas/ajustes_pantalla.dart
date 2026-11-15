@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
+import '../../dominio/modelos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/campo_texto.dart';
 import '../componentes/didacticos.dart';
@@ -52,6 +53,38 @@ class AjustesPantalla extends ConsumerWidget {
     mostrarAviso(context, '¡Listo! Te llamaremos ${nuevo.trim()}', tipo: TipoAviso.exito);
   }
 
+  Future<void> _elegirMoneda(BuildContext context, WidgetRef ref, Moneda actual) async {
+    final elegida = await showDialog<Moneda>(
+      context: context,
+      builder: (contexto) => SimpleDialog(
+        title: const Text('¿Qué moneda usas?'),
+        children: [
+          for (final moneda in Moneda.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(contexto).pop(moneda),
+              child: Row(
+                children: [
+                  Icon(moneda == actual ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                  const SizedBox(width: Espacio.m),
+                  Text(_nombreMoneda(moneda), style: Theme.of(contexto).textTheme.bodyLarge),
+                ],
+              ),
+            ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(24, Espacio.s, 24, 0),
+            child: Text('Solo cambia el símbolo que ves. No convierte los montos que ya anotaste.'),
+          ),
+        ],
+      ),
+    );
+    if (elegida == null || elegida == actual || !context.mounted) return;
+    await ref.read(ajustesProvider.notifier).cambiarMoneda(elegida);
+    if (!context.mounted) return;
+    mostrarAviso(context, '¡Listo! Ahora verás tus montos en ${_nombreMoneda(elegida)}.', tipo: TipoAviso.exito);
+  }
+
+  static String _nombreMoneda(Moneda moneda) => moneda == Moneda.soles ? 'Soles (S/)' : r'Dólares (US$)';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ajustes = ref.watch(ajustesProvider);
@@ -76,6 +109,12 @@ class AjustesPantalla extends ConsumerWidget {
                 titulo: 'Tu nombre',
                 detalle: ajustes.nombre.isEmpty ? 'Toca para escribirlo' : ajustes.nombre,
                 alTocar: () => _editarNombre(context, ref, ajustes.nombre),
+              ),
+              _Fila(
+                icono: Icons.payments_outlined,
+                titulo: 'Moneda',
+                detalle: _nombreMoneda(ajustes.moneda),
+                alTocar: () => _elegirMoneda(context, ref, ajustes.moneda),
               ),
               _Fila(
                 icono: Icons.category_outlined,

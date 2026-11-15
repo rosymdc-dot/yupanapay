@@ -94,7 +94,7 @@ class _HistorialState extends ConsumerState<HistorialPantalla> {
   Future<void> _eliminar(Movimiento m) async {
     final confirmo = await confirmarEliminar(
       context,
-      descripcion: '${m.nota.isEmpty ? 'Movimiento' : m.nota} · ${formatoMonto(m.montoCentimos, moneda: m.moneda)}',
+      descripcion: '${m.nota.isEmpty ? 'Movimiento' : m.nota} · ${formatoMonto(m.montoCentimos)}',
     );
     if (!confirmo || !mounted) return;
     await ref.read(movimientosProvider.notifier).eliminar(m.id);
@@ -399,7 +399,9 @@ class _Total extends StatelessWidget {
           children: [
             Icon(icono, size: 18, color: color),
             const SizedBox(width: 4),
-            Text(etiqueta, style: textos.bodySmall),
+            Flexible(
+              child: Text(etiqueta, style: textos.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
         FittedBox(
@@ -466,7 +468,7 @@ Future<void> mostrarDetalleMovimiento(BuildContext context, Movimiento m, Catego
                           final confirmo = await confirmarEliminar(
                             contextoHoja,
                             descripcion:
-                                '${m.nota.isEmpty ? categoria.nombre : m.nota} · ${formatoMonto(m.montoCentimos, moneda: m.moneda)}',
+                                '${m.nota.isEmpty ? categoria.nombre : m.nota} · ${formatoMonto(m.montoCentimos)}',
                           );
                           if (!confirmo) return;
                           await ref.read(movimientosProvider.notifier).eliminar(m.id);

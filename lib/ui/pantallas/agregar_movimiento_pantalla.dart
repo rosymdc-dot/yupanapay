@@ -106,6 +106,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
             id: 'm${DateTime.now().microsecondsSinceEpoch}',
             tipo: _tipo,
             montoCentimos: centimos,
+            moneda: monedaDeLaApp,
             categoriaId: categoriaId,
             fecha: _fecha,
             metodo: _metodo,
@@ -215,13 +216,13 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text('S/', style: textos.headlineMedium?.copyWith(color: c.textoSecundario)),
+                        Text(simboloMoneda(), style: textos.headlineMedium?.copyWith(color: c.textoSecundario)),
                         const SizedBox(width: Espacio.s),
                         IntrinsicWidth(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minWidth: 110),
                             child: Semantics(
-                              label: 'Monto en soles',
+                              label: 'Monto en ${simboloMoneda()}',
                               child: TextField(
                                 controller: _monto,
                                 autofocus: !_editando,

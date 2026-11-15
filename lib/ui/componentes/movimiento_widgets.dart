@@ -52,7 +52,6 @@ class MontoMovimiento extends StatelessWidget {
         Text(
           formatoMonto(
             movimiento.esGasto ? -movimiento.montoCentimos : movimiento.montoCentimos,
-            moneda: movimiento.moneda,
             conSigno: true,
           ),
           style: TextStyle(fontSize: tamano, fontWeight: FontWeight.w800, color: color),
@@ -87,7 +86,7 @@ class ItemMovimiento extends StatelessWidget {
     final tipo = movimiento.esGasto ? 'Gasto' : 'Ingreso';
     return Semantics(
       button: alTocar != null,
-      label: '$tipo de ${formatoMonto(movimiento.montoCentimos, moneda: movimiento.moneda)}. '
+      label: '$tipo de ${formatoMonto(movimiento.montoCentimos)}. '
           '$titulo. Categoría ${categoria.nombre}. $detalle',
       excludeSemantics: true,
       child: InkWell(
@@ -110,7 +109,15 @@ class ItemMovimiento extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Espacio.s),
-              MontoMovimiento(movimiento: movimiento),
+              // Un monto muy largo se achica en vez de salirse de la pantalla.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: MontoMovimiento(movimiento: movimiento),
+                ),
+              ),
             ],
           ),
         ),

@@ -8,9 +8,18 @@ const _meses = [
 ];
 const _dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
+/// Moneda en la que la app muestra todos los montos. La elige la persona en la bienvenida
+/// o en Ajustes; proveedores.dart la mantiene al día. La app maneja UNA sola moneda:
+/// cambiarla cambia el símbolo, no convierte los montos.
+Moneda monedaDeLaApp = Moneda.soles;
+
+/// Símbolo de una moneda ("S/" o "US$"). Sin argumento, el de la moneda de la app.
+String simboloMoneda([Moneda? moneda]) => (moneda ?? monedaDeLaApp) == Moneda.soles ? 'S/' : r'US$';
+
 /// Convierte céntimos a texto: 2550 -> "S/ 25.50". Los montos se guardan en
 /// céntimos (números enteros) para que las sumas de dinero sean exactas.
-String formatoMonto(int centimos, {Moneda moneda = Moneda.soles, bool conSigno = false}) {
+/// Si no se indica [moneda], usa la moneda de la app.
+String formatoMonto(int centimos, {Moneda? moneda, bool conSigno = false}) {
   final negativo = centimos < 0;
   final absoluto = centimos.abs();
   final enteros = (absoluto ~/ 100).toString();
@@ -20,7 +29,7 @@ String formatoMonto(int centimos, {Moneda moneda = Moneda.soles, bool conSigno =
     if (i > 0 && (enteros.length - i) % 3 == 0) conMiles.write(',');
     conMiles.write(enteros[i]);
   }
-  final simbolo = moneda == Moneda.soles ? 'S/' : r'US$';
+  final simbolo = simboloMoneda(moneda);
   final signo = negativo ? '-' : (conSigno ? '+' : '');
   return '$signo$simbolo ${conMiles.toString()}.$decimales';
 }
