@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colores.dart';
 import 'app_medidas.dart';
 
-ThemeData construirTema(Brightness brillo) {
+ThemeData construirTema(Brightness brillo, {bool usarNunito = true}) {
   final c = brillo == Brightness.light ? AppColores.claro : AppColores.oscuro;
 
   final esquema = ColorScheme.fromSeed(seedColor: Paleta.indigo, brightness: brillo).copyWith(
@@ -21,7 +21,9 @@ ThemeData construirTema(Brightness brillo) {
   );
 
   // Tipografía: Nunito. Mínimo 14 px; cuerpo 16 px; montos grandes y en negrita.
-  final base = GoogleFonts.nunitoTextTheme(ThemeData(brightness: brillo).textTheme)
+  // (usarNunito: false solo se usa en las pruebas automáticas, que no tienen internet.)
+  final letraBase = ThemeData(brightness: brillo).textTheme;
+  final base = (usarNunito ? GoogleFonts.nunitoTextTheme(letraBase) : letraBase)
       .apply(bodyColor: c.texto, displayColor: c.texto);
   final textos = base.copyWith(
     displaySmall: base.displaySmall?.copyWith(fontSize: 38, fontWeight: FontWeight.w800, height: 1.1),

@@ -37,9 +37,22 @@ Carpeta: `lib/datos/`
 
 | Archivo | Qué hace |
 |---|---|
+| `catalogo_iconos.dart` | Lista de ÍCONOS que puede tener una categoría. En la base de datos se guarda solo el nombre corto del ícono (por ejemplo "comida") y aquí se convierte en el dibujo. Así la app puede crecer sin romper los datos ya guardados. |
+| `categorias_iniciales.dart` | Las CATEGORÍAS con las que empieza la app la primera vez que se abre. Se copian a la base de datos una sola vez; después el usuario manda. |
 | `datos_ejemplo.dart` | Crea las categorías y unos 34 movimientos FICTICIOS para ver la app funcionando. Las fechas se calculan hacia atrás desde hoy, así siempre hay datos de dos meses. |
+| `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
+
+## Base de datos cifrada
+
+Carpeta: `lib/datos/base_de_datos/`
+
+| Archivo | Qué hace |
+|---|---|
+| `base_de_datos.dart` | Define la BASE DE DATOS de la app (sus tablas) con Drift. Aquí se decide qué columnas tiene cada tabla. El archivo base_de_datos.g.dart lo genera Drift solo a partir de este; no se edita a mano. |
+| `base_de_datos.g.dart` | Código que Drift genera solo a partir de `base_de_datos.dart`. No se edita a mano. |
+| `conexion_cifrada.dart` | ABRE la base de datos CIFRADA. Crea (la primera vez) una clave secreta al azar, la guarda en el almacén seguro de Android (Keystore) y la usa para cifrar el archivo donde viven tus datos. Sin esa clave, el archivo es ilegible. |
 
 ## Dominio (modelos y cálculos)
 
@@ -107,6 +120,8 @@ Carpeta: `test/`
 | Archivo | Qué hace |
 |---|---|
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
+| `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas y Ajustes se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
+| `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |
 
 ## Otros archivos

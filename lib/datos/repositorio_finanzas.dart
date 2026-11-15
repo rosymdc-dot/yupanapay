@@ -2,13 +2,10 @@
 //           funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real.
 // Lenguaje: Dart.
 //
-// ┌──────────────────────────────────────────────────────────────────────────────┐
-// │ PUNTO DE CONEXIÓN CON LOS DATOS REALES                                       │
-// │ Fase 0: se usa RepositorioEjemplo (datos de muestra en memoria).             │
-// │ Fase 1: se creará RepositorioDrift (SQLite + SQLCipher) que implemente esta  │
-// │ misma clase, y solo se cambiará UNA línea en ui/estado/proveedores.dart.     │
-// │ Ninguna pantalla tendrá que modificarse.                                     │
-// └──────────────────────────────────────────────────────────────────────────────┘
+// PUNTO DE CONEXIÓN CON LOS DATOS
+// - RepositorioDrift (repositorio_drift.dart): la base de datos cifrada. Es la que usa la app.
+// - RepositorioEjemplo (repositorio_ejemplo.dart): datos de muestra en memoria, para pruebas.
+// Cuál se usa se decide en UNA línea de ui/estado/proveedores.dart.
 import '../dominio/modelos.dart';
 
 abstract class RepositorioFinanzas {

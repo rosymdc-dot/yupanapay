@@ -81,7 +81,7 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
     if (archivo == null) {
       mostrarAviso(
         context,
-        'Esta es la versión de muestra: el archivo de Excel se activará en la Fase 1.',
+        'El archivo de Excel todavía no está disponible. Se activará en una próxima actualización.',
       );
     } else {
       mostrarAviso(context, '¡Excel listo! Lo encuentras en $archivo', tipo: TipoAviso.exito);

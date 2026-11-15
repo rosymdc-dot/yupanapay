@@ -142,16 +142,17 @@ class AjustesPantalla extends ConsumerWidget {
               _Fila(
                 icono: Icons.info_outline,
                 titulo: 'Información de la app',
-                detalle: 'YupanaPay 0.1.0 · Fase 0 (datos de ejemplo)',
+                detalle: 'YupanaPay 0.2.0 · Fase 1 (tus datos se guardan cifrados)',
                 alTocar: () => showAboutDialog(
                   context: context,
                   applicationName: 'YupanaPay',
-                  applicationVersion: '0.1.0 · Fase 0',
+                  applicationVersion: '0.2.0 · Fase 1',
                   children: const [
                     Text(
                       'Tu dinero, claro y ordenado.\n\n'
-                      'Esta es la versión de muestra: los movimientos que ves son de ejemplo y lo que '
-                      'anotes se borra al cerrar la app. Desde la Fase 1 todo se guardará cifrado en tu celular.',
+                      'Lo que anotas se guarda solo en tu celular, en un archivo cifrado. '
+                      'No se envía a ningún servidor ni necesita cuenta.\n\n'
+                      'Todavía son de muestra: el PIN, la exportación a Excel y la foto del comprobante.',
                     ),
                   ],
                 ),

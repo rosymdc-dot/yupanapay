@@ -213,7 +213,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
                 if (_paso == 0)
                   TextButton(
                     onPressed: () => context.go('/'),
-                    child: const Text('Saltar y ver la app de muestra'),
+                    child: const Text('Saltar por ahora'),
                   ),
               ],
             ),
@@ -361,7 +361,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
             title: const Text('Usar mi huella'),
             subtitle: const Text('Si tu celular tiene lector de huella'),
           ),
-          const _NotaMuestra('En esta versión de muestra el PIN y la huella aún no bloquean la app. Se activan en la Fase 1.'),
+          const _NotaMuestra('Por ahora el PIN y la huella aún no bloquean la app. Se activan en la siguiente actualización.'),
         ],
       );
 

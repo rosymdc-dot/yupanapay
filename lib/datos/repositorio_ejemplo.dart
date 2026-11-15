@@ -2,8 +2,8 @@
 //           mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo).
 // Lenguaje: Dart.
 //
-// AQUÍ SE CONECTA LA LÓGICA REAL: en la Fase 1 este archivo se reemplaza por uno que
-// lee y escribe en la base de datos cifrada (Drift + SQLCipher).
+// Desde la Fase 1 la app usa RepositorioDrift (la base de datos cifrada). Este archivo
+// queda para las pruebas automáticas y para la pantalla "Sistema de diseño".
 import '../dominio/modelos.dart';
 import 'datos_ejemplo.dart';
 import 'repositorio_finanzas.dart';

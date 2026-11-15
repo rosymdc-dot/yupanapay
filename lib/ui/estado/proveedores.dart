@@ -4,12 +4,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../datos/repositorio_ejemplo.dart';
+import '../../datos/base_de_datos/base_de_datos.dart';
+import '../../datos/base_de_datos/conexion_cifrada.dart';
+import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
 import '../../dominio/modelos.dart';
 
-/// ÚNICA LÍNEA QUE CAMBIA EN LA FASE 1: RepositorioEjemplo() -> RepositorioDrift().
-final repositorioProvider = Provider<RepositorioFinanzas>((ref) => RepositorioEjemplo());
+/// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
+final baseDeDatosProvider = Provider<BaseDeDatos>((ref) {
+  final bd = BaseDeDatos(abrirConexionCifrada());
+  ref.onDispose(bd.close);
+  return bd;
+});
+
+/// De dónde salen los datos de toda la app. Desde la Fase 1 es la base de datos real
+/// (antes era RepositorioEjemplo, con datos de muestra en memoria).
+final repositorioProvider = Provider<RepositorioFinanzas>(
+  (ref) => RepositorioDrift(ref.watch(baseDeDatosProvider)),
+);
 
 class MovimientosNotifier extends AsyncNotifier<List<Movimiento>> {
   RepositorioFinanzas get _repo => ref.read(repositorioProvider);

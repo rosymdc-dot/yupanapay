@@ -1,0 +1,93 @@
+// Qué hace: define la BASE DE DATOS de la app (sus tablas) con Drift. Aquí se decide qué
+//           columnas tiene cada tabla. El archivo base_de_datos.g.dart lo genera Drift solo
+//           a partir de este; no se edita a mano.
+// Lenguaje: Dart (Drift sobre SQLite).
+import 'package:drift/drift.dart';
+
+import '../../dominio/modelos.dart';
+import '../categorias_iniciales.dart';
+
+part 'base_de_datos.g.dart';
+
+/// Cada fila es un gasto o un ingreso.
+@DataClassName('FilaMovimiento')
+class Movimientos extends Table {
+  TextColumn get id => text()();
+  TextColumn get tipo => textEnum<TipoMovimiento>()();
+
+  /// Monto en céntimos (S/ 25.50 = 2550).
+  IntColumn get montoCentimos => integer()();
+  TextColumn get moneda => textEnum<Moneda>()();
+  TextColumn get categoriaId => text()();
+  DateTimeColumn get fecha => dateTime()();
+  TextColumn get metodo => textEnum<MetodoPago>()();
+  TextColumn get nota => text().withDefault(const Constant(''))();
+  TextColumn get comercio => text().withDefault(const Constant(''))();
+  TextColumn get banco => text().nullable()();
+  TextColumn get origen => textEnum<OrigenDato>()();
+  BoolColumn get esGastoFijo => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Cada fila es una categoría (Comida, Transporte, Sueldo...).
+@DataClassName('FilaCategoria')
+class Categorias extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+
+  /// Nombre corto del ícono (ver datos/catalogo_iconos.dart).
+  TextColumn get iconoClave => text()();
+
+  /// Color en formato numérico ARGB (por ejemplo 0xFFF28C38).
+  IntColumn get color => integer()();
+  TextColumn get tipo => textEnum<TipoMovimiento>()();
+
+  /// Posición en la que se muestra (0 = primera).
+  IntColumn get orden => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Ajustes sueltos guardados como "clave = valor" (nombre, modo oscuro, etc.).
+/// Se empieza a usar en la parte 1B.
+@DataClassName('FilaPreferencia')
+class Preferencias extends Table {
+  TextColumn get clave => text()();
+  TextColumn get valor => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {clave};
+}
+
+@DriftDatabase(tables: [Movimientos, Categorias, Preferencias])
+class BaseDeDatos extends _$BaseDeDatos {
+  BaseDeDatos(super.conexion);
+
+  /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          // La primera vez, se copian las categorías iniciales.
+          await batch((lote) {
+            lote.insertAll(categorias, [
+              for (var i = 0; i < categoriasIniciales.length; i++)
+                CategoriasCompanion.insert(
+                  id: categoriasIniciales[i].id,
+                  nombre: categoriasIniciales[i].nombre,
+                  iconoClave: categoriasIniciales[i].iconoClave,
+                  color: categoriasIniciales[i].color.toARGB32(),
+                  tipo: categoriasIniciales[i].tipo,
+                  orden: Value(i),
+                ),
+            ]);
+          });
+        },
+      );
+}
