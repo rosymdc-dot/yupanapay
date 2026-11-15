@@ -4,6 +4,37 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 1, parte 1E: exportar a Excel
+
+Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Cambio de plan:** Ismael aclaró que quiere terminar el Excel y la foto del comprobante
+  antes de la Fase 2 (opción B). Se retoman las partes 1E y 1F.
+- **Exportar a Excel ya crea el archivo de verdad** (Ajustes > Exportar a Excel). Se eligen
+  las fechas y las hojas, y se abre el menú "Compartir" del celular para guardarlo en
+  Archivos o Drive, o enviarlo por WhatsApp o correo.
+- **Hojas del archivo:**
+  - Movimientos: fecha, hora, tipo, categoría, monto, método, banco, nota y origen.
+  - Resumen mensual: ingresos, gastos y cuánto quedó en cada mes.
+  - Comparación mensual: gasto por categoría del último mes contra el anterior.
+  - Por categoría: total, cantidad de movimientos y porcentaje.
+- Los montos van como números (se pueden sumar en Excel) y las fechas como fechas (se pueden
+  ordenar). La primera fila queda fija al bajar.
+- Si no hay movimientos en las fechas elegidas, avisa y no crea nada.
+- **Se quitaron dos hojas de la lista** ("Gastos fijos" y "Metas y presupuestos"): esas
+  funciones son de la Fase 4 y todavía no existen. Volverán cuando existan.
+- **Cómo se hizo:** el archivo lo arma código propio (`lib/datos/exportador_excel.dart`) con
+  el paquete `archive`, en vez del paquete `excel`, que no se actualiza desde 2024. Para
+  compartir se usa el paquete `share_plus`.
+- **Comprobado:** el archivo de prueba se abrió bien con dos programas distintos
+  (openpyxl y LibreOffice). **No se ha probado en Microsoft Excel ni en Google Sheets.**
+- **Archivos nuevos:** `lib/datos/exportador_excel.dart`, `test/excel_test.dart`.
+- **Archivos modificados:** `lib/datos/repositorio_drift.dart`,
+  `lib/datos/repositorio_finanzas.dart`, `lib/datos/repositorio_ejemplo.dart`,
+  `lib/ui/componentes/exportar_excel.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `pubspec.yaml` (paquetes `archive` y `share_plus`).
+- **Pruebas:** 101 pasan (antes 93).
+
 ## 2026-11-15 · Fase 1, cierre: guardar una parte cada mes
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**

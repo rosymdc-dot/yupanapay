@@ -74,6 +74,6 @@ class RepositorioEjemplo implements RepositorioFinanzas {
     required Set<String> hojas,
   }) async {
     await _espera(400);
-    return null; // Fase 1: aquí se generará el archivo .xlsx con el paquete `excel`.
+    return null; // La versión de muestra no crea archivos.
   }
 }

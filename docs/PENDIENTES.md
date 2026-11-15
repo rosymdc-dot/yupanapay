@@ -5,13 +5,16 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
-## Ahora (cierre de la Fase 1: guardar una parte cada mes)
+## Ahora (Fase 1: guardar cada mes y parte 1E, exportar a Excel)
 
 - [ ] Compilar en el celular con `paso3_probar_en_celular.bat`.
-- [ ] En Ajustes > Guardar cada mes, poner un monto. En Inicio, "Disponible por día" debe
-      bajar y debe aparecer una nota que lo explica.
-- [ ] Dejar el monto vacío: "Disponible por día" debe volver a como estaba.
-- [ ] Ismael confirma. Con eso se cierra la Fase 1.
+- [ ] **Guardar cada mes:** en Ajustes > Guardar cada mes, poner un monto. En Inicio,
+      "Disponible por día" debe bajar y debe aparecer una nota. Al dejarlo vacío, vuelve.
+- [ ] **Excel:** en Ajustes > Exportar a Excel, exportar "Todo". Debe abrirse "Compartir".
+      Guardar o enviarse el archivo y abrirlo (en Excel, Google Sheets o el visor del
+      celular): revisar que las 4 hojas y los montos coincidan con la app.
+- [ ] Probar un rango de fechas sin movimientos: debe avisar que no hay nada.
+- [ ] Ismael confirma. Después sigue la parte 1F (foto del comprobante).
 - [ ] **Avisar a Ismael antes de empezar la Fase 2** (se pasará a trabajar con Visual
       Studio Code en su laptop).
 
@@ -73,8 +76,9 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
   - [x] 1D · Gráficos y totales con datos reales; moneda elegida en toda la app
         (confirmada el 15 nov 2026).
   - [ ] Guardar una parte cada mes (escrita, falta confirmar en el celular).
-  - [ ] 1E · Exportar a Excel de verdad. **Pospuesta para después de la Fase 2.**
-  - [ ] 1F · Foto del comprobante. **Pospuesta para después de la Fase 2.**
+  - [ ] 1E · Exportar a Excel de verdad (escrita, falta confirmar en el celular).
+  - [ ] 1F · Foto del comprobante (sigue después de la 1E; Ismael pidió terminarla antes de
+        la Fase 2).
 - [ ] **Fase 2:** notificaciones y SMS con parsers del Banco de la Nación y Cuenta DNI
       (solo con mensajes reales que pegue Ismael).
 - [ ] **Fase 3:** correo Gmail y Outlook.

@@ -252,7 +252,7 @@ class AjustesPantalla extends ConsumerWidget {
                       'Tu dinero, claro y ordenado.\n\n'
                       'Lo que anotas se guarda solo en tu celular, en un archivo cifrado. '
                       'No se envía a ningún servidor ni necesita cuenta.\n\n'
-                      'Todavía son de muestra: la exportación a Excel y la foto del comprobante.',
+                      'Todavía es de muestra: la foto del comprobante.',
                     ),
                   ],
                 ),

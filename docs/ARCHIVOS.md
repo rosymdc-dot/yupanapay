@@ -40,7 +40,8 @@ Carpeta: `lib/datos/`
 | `catalogo_iconos.dart` | Lista de ÍCONOS que puede tener una categoría. En la base de datos se guarda solo el nombre corto del ícono (por ejemplo "comida") y aquí se convierte en el dibujo. Así la app puede crecer sin romper los datos ya guardados. |
 | `categorias_iniciales.dart` | Las CATEGORÍAS con las que empieza la app la primera vez que se abre. Se copian a la base de datos una sola vez; después el usuario manda. |
 | `datos_ejemplo.dart` | Crea las categorías y unos 34 movimientos FICTICIOS para ver la app funcionando. Las fechas se calculan hacia atrás desde hoy, así siempre hay datos de dos meses. |
-| `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. |
+| `exportador_excel.dart` | Arma el archivo de EXCEL (.xlsx) con tus movimientos. Recibe los movimientos y las categorías y devuelve el archivo listo, con una hoja por cada tema: Movimientos, Resumen mensual, Comparación mensual y Por categoría. No dibuja nada ni toca la base de datos. |
+| `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
 | `repositorio_preferencias.dart` | Guarda y lee los AJUSTES sueltos de la app (nombre, modo oscuro, si ya viste la bienvenida, la huella del PIN...) en la base de datos cifrada, como pares "clave = valor". |
@@ -95,7 +96,7 @@ Carpeta: `lib/ui/componentes/`
 | `chips.dart` | Chip (pastilla) para elegir opciones y filtros, y una hoja inferior para escoger una opción de una lista. |
 | `didacticos.dart` | Piezas DIDÁCTICAS: estado vacío con ilustración, explicación de primera vez, botón "ⓘ" de ayuda y la tarjeta de "dato didáctico". |
 | `esqueleto.dart` | "skeletons": bloques grises que laten mientras cargan los datos, para que se entienda qué va a aparecer (en vez de solo un círculo girando). |
-| `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir. En la Fase 0 muestra las opciones pero todavía no crea el archivo. |
+| `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo. |
 | `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas. |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
 
@@ -129,6 +130,7 @@ Carpeta: `test/`
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
 | `categorias_test.dart` | PRUEBAS de las categorías. Comprueban que se pueden crear, editar y eliminar, que al eliminar una sus movimientos pasan a "Otros" (no se borran), que no se aceptan nombres vacíos o repetidos, y que la pantalla de Categorías funciona. |
 | `datos_reales_test.dart` | PRUEBAS con datos "de la vida real". Comprueban que Inicio, Historial y Estadísticas no fallan ni se desbordan con pocos datos, con solo ingresos, con gastos solo del mes pasado, con montos enormes, en un celular pequeño y con la letra agrandada; y que la moneda elegida se usa en toda la app. |
+| `excel_test.dart` | PRUEBAS de la exportación a Excel. Comprueban que el archivo se crea, que trae las hojas pedidas con los montos correctos, que los textos raros (&, <, emojis) no lo rompen, y que solo entran los movimientos de las fechas elegidas. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |

@@ -1,25 +1,18 @@
 // Qué hace: hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas
-//           incluir. En la Fase 0 muestra las opciones pero todavía no crea el archivo.
+//           incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
+import '../../datos/exportador_excel.dart';
 import '../estado/proveedores.dart';
 import 'avisos.dart';
 import 'botones.dart';
 import 'chips.dart';
-
-const hojasExcel = <String>[
-  'Movimientos',
-  'Resumen mensual',
-  'Comparación mensual',
-  'Por categoría',
-  'Gastos fijos',
-  'Metas y presupuestos',
-];
 
 enum _Rango { todo, mes, anio, personalizado }
 
@@ -72,19 +65,34 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
       _Rango.personalizado => (_personalizado?.start ?? hoy, _personalizado?.end ?? hoy),
     };
     setState(() => _trabajando = true);
-    // PUNTO DE CONEXIÓN: en la Fase 1 esta función crea el .xlsx y abre "Compartir".
-    final archivo = await ref
-        .read(repositorioProvider)
-        .exportarExcel(desde: desde, hasta: hasta, hojas: _hojas);
+    String? archivo;
+    try {
+      archivo = await ref.read(repositorioProvider).exportarExcel(desde: desde, hasta: hasta, hojas: _hojas);
+    } catch (error) {
+      debugPrint('No se pudo crear el Excel: $error');
+      if (!mounted) return;
+      setState(() => _trabajando = false);
+      mostrarAviso(context, 'No pudimos crear el archivo. Inténtalo otra vez.', tipo: TipoAviso.error);
+      return;
+    }
     if (!mounted) return;
-    Navigator.of(context).pop();
     if (archivo == null) {
-      mostrarAviso(
-        context,
-        'El archivo de Excel todavía no está disponible. Se activará en una próxima actualización.',
+      setState(() => _trabajando = false);
+      mostrarAviso(context, 'No hay movimientos en esas fechas. Elige otro rango.');
+      return;
+    }
+    Navigator.of(context).pop();
+    // Abre el menú "Compartir" del celular: desde ahí se guarda en Archivos o en Drive, o
+    // se envía por WhatsApp o correo.
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(archivo, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
+          subject: 'Mis movimientos de YupanaPay',
+        ),
       );
-    } else {
-      mostrarAviso(context, '¡Excel listo! Lo encuentras en $archivo', tipo: TipoAviso.exito);
+    } catch (error) {
+      debugPrint('No se pudo abrir Compartir: $error');
     }
   }
 
@@ -105,8 +113,8 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
             Text('Exportar a Excel', style: textos.titleLarge),
             const SizedBox(height: Espacio.xs),
             Text(
-              'Crea un archivo de Excel con tus movimientos para guardarlo o compartirlo. '
-              'Exportar no borra ni cambia nada en la app.',
+              'Crea un archivo de Excel con tus movimientos y abre "Compartir" para que lo guardes '
+              'o lo envíes a donde quieras. Exportar no borra ni cambia nada en la app.',
               style: textos.bodySmall,
             ),
             const SizedBox(height: Espacio.l),

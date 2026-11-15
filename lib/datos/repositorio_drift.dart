@@ -1,18 +1,30 @@
 // Qué hace: versión REAL del repositorio. Lee y escribe los movimientos y las categorías
 //           en la base de datos cifrada del celular, así nada se pierde al cerrar la app.
+//           También guarda el archivo de Excel cuando se pide exportar.
 // Lenguaje: Dart (Drift).
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/painting.dart' show Color;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
+import '../dominio/calculos.dart';
 import '../dominio/modelos.dart';
 import 'base_de_datos/base_de_datos.dart';
 import 'catalogo_iconos.dart';
+import 'exportador_excel.dart';
 import 'repositorio_finanzas.dart';
 
 class RepositorioDrift implements RepositorioFinanzas {
-  RepositorioDrift(this._bd);
+  RepositorioDrift(this._bd, {Future<Directory> Function()? carpetaParaExportar})
+      : _carpetaParaExportar = carpetaParaExportar;
 
   final BaseDeDatos _bd;
+
+  /// Dónde se guarda el Excel. Si no se indica, en la carpeta temporal de la app.
+  /// (Las pruebas automáticas indican otra carpeta.)
+  final Future<Directory> Function()? _carpetaParaExportar;
 
   // ── Conversión entre las filas de la base de datos y los modelos de la app ──
 
@@ -138,6 +150,21 @@ class RepositorioDrift implements RepositorioFinanzas {
     required DateTime hasta,
     required Set<String> hojas,
   }) async {
-    return null; // Parte 1E: aquí se generará el archivo .xlsx.
+    final enRango = entreFechas(await obtenerMovimientos(), desde, hasta);
+    if (enRango.isEmpty) return null;
+    final bytes = crearExcel(
+      movimientos: enRango,
+      categorias: await obtenerCategorias(),
+      hasta: hasta,
+      hojas: hojas,
+    );
+    // Se guarda en la carpeta temporal de la app; desde ahí se comparte o se guarda donde
+    // la persona elija. El nombre lleva la fecha de hoy: YupanaPay_2026-11-15.xlsx
+    final carpeta = await (_carpetaParaExportar ?? getTemporaryDirectory)();
+    final hoy = DateTime.now();
+    final fecha = '${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-${hoy.day.toString().padLeft(2, '0')}';
+    final archivo = File(p.join(carpeta.path, 'YupanaPay_$fecha.xlsx'));
+    await archivo.writeAsBytes(bytes, flush: true);
+    return archivo.path;
   }
 }
