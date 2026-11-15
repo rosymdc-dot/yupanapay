@@ -74,6 +74,11 @@ final permisoDeAvisosProvider = FutureProvider<bool>(
   (ref) => ref.watch(puenteAvisosProvider).tienePermiso(),
 );
 
+/// True si el celular no le aplica el ahorro de batería a YupanaPay.
+final sinRestriccionDeBateriaProvider = FutureProvider<bool>(
+  (ref) => ref.watch(puenteAvisosProvider).sinRestriccionDeBateria(),
+);
+
 /// El que registra los avisos (notificaciones) aplicando las reglas de la Fase 2.
 final registradorAvisosProvider = Provider<RegistradorAvisos>(
   (ref) => RegistradorAvisos(ref.watch(baseDeDatosProvider)),

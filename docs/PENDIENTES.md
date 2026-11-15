@@ -7,10 +7,14 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 
 ## Ahora
 
-- [ ] **Ismael prueba la parte 2D en su celular** (`flutter run`): Ajustes > Registro
-      automático, activar el permiso, y recibir un Yape y un SMS del 20705 de verdad.
-- [ ] Después: parte 2E (que no falle con la app cerrada, al reiniciar y con el ahorro de
-      batería de Samsung).
+- [ ] **Ismael activa el permiso en su celular** (la app nueva ya está instalada): YupanaPay
+      > Ajustes > Registro automático > "Activar en los ajustes del celular". Después, Claude
+      puede comprobar por el cable USB que los avisos reales de Yape se leen.
+- [ ] **Probar las partes 2D y 2E con avisos de verdad:** recibir un Yape, enviar del Banco
+      de la Nación a Yape (debe quedar un solo movimiento "entre mis cuentas"), y repetirlo
+      con la app cerrada y después de reiniciar el celular.
+- [ ] Después: parte 2F (encender o apagar por banco, registro rápido para pagos con Yape y
+      quitar los botones temporales).
 - [ ] Por comprobar con un SMS real del 20705: cómo entrega la app Mensajes ese aviso. El
       código está preparado para las dos formas habituales, pero no se ha visto ninguno.
 - [ ] Para repartir la app como APK: Android trata el "acceso a notificaciones" como
@@ -37,7 +41,8 @@ Marca: `[ ]` pendiente · `[x]` hecho.
     Inicio.
 - [ ] **2D · Leer notificaciones** (hecha; falta confirmarla en el celular): solo las de Yape y las del 20705 en la
       app "Mensajes". **Sin permiso de SMS** (Ismael quiere poder publicar en Play Store).
-- [ ] **2E · Que no falle:** app cerrada, reinicio del celular, ahorro de batería de Samsung.
+- [ ] **2E · Que no falle** (hecha; falta confirmarla en el celular): app cerrada, reinicio
+      del celular, ahorro de batería de Samsung.
 - [ ] **2F · Ajustes y registro rápido:** encender o apagar por banco, registro rápido para
       los pagos con Yape, y quitar lo temporal (el botón de prueba de Ajustes).
 

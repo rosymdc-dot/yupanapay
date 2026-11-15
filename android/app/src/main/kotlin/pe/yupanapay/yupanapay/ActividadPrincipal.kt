@@ -6,7 +6,9 @@ package pe.yupanapay.yupanapay
 
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -42,6 +44,18 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                 "abrirAjustesDelPermiso" -> {
                     // Abre la pantalla de Android donde se activa o desactiva el permiso.
                     startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    resultado.success(null)
+                }
+                "sinRestriccionDeBateria" -> {
+                    // True si Android NO le aplica el ahorro de batería a esta app.
+                    val energia = getSystemService(POWER_SERVICE) as PowerManager
+                    resultado.success(energia.isIgnoringBatteryOptimizations(packageName))
+                }
+                "abrirAjustesDeLaApp" -> {
+                    // Abre "Información de la aplicación" de YupanaPay (ahí está "Batería").
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+                    )
                     resultado.success(null)
                 }
                 "leerAvisos" -> resultado.success(ColaDeAvisos.leer(applicationContext))

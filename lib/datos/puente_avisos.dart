@@ -35,6 +35,13 @@ abstract class PuenteAvisos {
   /// Abre la pantalla de Android donde se activa o desactiva ese permiso.
   Future<void> abrirAjustesDelPermiso();
 
+  /// True si el celular NO le aplica el ahorro de batería a YupanaPay. Con el ahorro
+  /// puesto, algunos celulares (como los Samsung) pueden apagar la escucha de avisos.
+  Future<bool> sinRestriccionDeBateria();
+
+  /// Abre "Información de la aplicación" de YupanaPay en los ajustes del celular.
+  Future<void> abrirAjustesDeLaApp();
+
   /// Los avisos que llegaron y todavía no se registraron (no los borra).
   Future<List<AvisoEnEspera>> leerAvisos();
 
@@ -75,6 +82,25 @@ class PuenteAvisosReal implements PuenteAvisos {
       await _canal.invokeMethod<void>('abrirAjustesDelPermiso');
     } catch (error) {
       debugPrint('No se pudieron abrir los ajustes de notificaciones: $error');
+    }
+  }
+
+  @override
+  Future<bool> sinRestriccionDeBateria() async {
+    try {
+      return await _canal.invokeMethod<bool>('sinRestriccionDeBateria') ?? false;
+    } catch (error) {
+      debugPrint('No se pudo consultar el ahorro de batería: $error');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> abrirAjustesDeLaApp() async {
+    try {
+      await _canal.invokeMethod<void>('abrirAjustesDeLaApp');
+    } catch (error) {
+      debugPrint('No se pudieron abrir los ajustes de la app: $error');
     }
   }
 

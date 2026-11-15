@@ -23,9 +23,11 @@ import 'package:yupanapay/ui/pantallas/permisos_pantalla.dart';
 
 /// Hace de celular: tiene una lista de avisos en espera y un permiso que se puede cambiar.
 class _CelularDePrueba implements PuenteAvisos {
-  _CelularDePrueba({this.permiso = false});
+  _CelularDePrueba({this.permiso = false, this.sinAhorro = false});
 
   bool permiso;
+  bool sinAhorro;
+  int vecesQueAbrioLaApp = 0;
   final enEspera = <AvisoEnEspera>[];
   final _llegadas = StreamController<void>.broadcast();
   int vecesQueAbrioAjustes = 0;
@@ -44,6 +46,12 @@ class _CelularDePrueba implements PuenteAvisos {
 
   @override
   Future<void> abrirAjustesDelPermiso() async => vecesQueAbrioAjustes++;
+
+  @override
+  Future<bool> sinRestriccionDeBateria() async => sinAhorro;
+
+  @override
+  Future<void> abrirAjustesDeLaApp() async => vecesQueAbrioLaApp++;
 
   @override
   Future<List<AvisoEnEspera>> leerAvisos() async => [...enEspera];
@@ -234,6 +242,29 @@ void main() {
         find.byType(Scrollable).first,
         const Offset(0, -200),
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('con el permiso dado y el ahorro de batería puesto, explica cómo quitarlo', (tester) async {
+      final celular = _CelularDePrueba(permiso: true);
+      await montar(tester, celular, const PermisosPantalla());
+      final boton = find.text('Abrir los ajustes de la app');
+      await tester.dragUntilVisible(boton, find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(boton);
+      await tester.pump();
+      expect(celular.vecesQueAbrioLaApp, 1);
+    });
+
+    testWidgets('si el celular ya no le aplica el ahorro de batería, no pide nada más', (tester) async {
+      await montar(tester, _CelularDePrueba(permiso: true, sinAhorro: true), const PermisosPantalla());
+      await tester.dragUntilVisible(
+        find.textContaining('no le aplica el ahorro de batería'),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      expect(find.text('Abrir los ajustes de la app'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

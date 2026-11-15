@@ -6,11 +6,14 @@
 package pe.yupanapay.yupanapay
 
 import android.app.Notification
+import android.content.ComponentName
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 
 class ServicioNotificaciones : NotificationListenerService() {
 
@@ -24,15 +27,32 @@ class ServicioNotificaciones : NotificationListenerService() {
 
         /** Número desde el que el Banco de la Nación manda sus SMS. */
         const val REMITENTE_BANCO_NACION = "20705"
+
+        /** Nombre con el que este servicio escribe en el registro técnico de Android. */
+        private const val ETIQUETA = "YupanaPayAvisos"
     }
 
     /** Android llama aquí cuando el servicio se conecta (al dar el permiso o al encender el
      *  celular). Se revisan los avisos que ya están en la barra, por si llegaron antes. */
     override fun onListenerConnected() {
+        Log.i(ETIQUETA, "Servicio conectado: escuchando avisos de Yape y del 20705")
         try {
             activeNotifications?.forEach { revisar(it) }
         } catch (error: Exception) {
             // Si Android no deja leerlas en este momento, se sigue con las que lleguen después.
+        }
+    }
+
+    /** Android llama aquí si desconecta el servicio (por ejemplo, para ahorrar batería).
+     *  Se le pide que lo vuelva a conectar, para no dejar de escuchar. */
+    override fun onListenerDisconnected() {
+        Log.i(ETIQUETA, "Servicio desconectado: se pide volver a conectarlo")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                requestRebind(ComponentName(this, ServicioNotificaciones::class.java))
+            } catch (error: Exception) {
+                // Si no se puede ahora, Android lo reconecta al reiniciar el celular.
+            }
         }
     }
 
@@ -49,7 +69,11 @@ class ServicioNotificaciones : NotificationListenerService() {
         }
         var hayNuevos = false
         for (aviso in avisos) {
-            if (ColaDeAvisos.agregar(applicationContext, aviso)) hayNuevos = true
+            if (ColaDeAvisos.agregar(applicationContext, aviso)) {
+                hayNuevos = true
+                // En el registro técnico solo se anota de dónde vino, nunca lo que dice.
+                Log.i(ETIQUETA, "Aviso nuevo en espera, de: ${aviso.fuente}")
+            }
         }
         // Si la app está abierta, se le avisa para que los registre de inmediato.
         if (hayNuevos) {

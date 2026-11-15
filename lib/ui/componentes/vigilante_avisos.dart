@@ -41,6 +41,7 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(permisoDeAvisosProvider);
+      ref.invalidate(sinRestriccionDeBateriaProvider);
       _recoger();
     }
   }

@@ -4,6 +4,35 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 2, parte 2E: que la escucha de avisos no se detenga
+
+Estado: **falta que Ismael la pruebe en su celular** (junto con la 2D).
+
+- **Pedido de Ismael:** dejar hecha ya toda la función de leer mensajes, sin esperar uno o
+  dos días a probar cada parte; las mejoras vendrán después. Por eso la 2E se hizo antes de
+  confirmar la 2D.
+- **El servicio se reconecta solo:** si Android lo desconecta (por ejemplo, para ahorrar
+  batería), le pide que lo vuelva a conectar. Al reiniciar el celular, Android lo enciende
+  solo: no hace falta abrir la app.
+- **Con la app cerrada no se pierde nada:** los avisos quedan en espera y se anotan al
+  abrirla (esto ya venía de la 2D).
+- **Ahorro de batería:** en Ajustes > Registro automático hay una sección nueva, "Para que
+  no deje de escuchar". Dice si el celular le aplica el ahorro de batería a YupanaPay y, si
+  es así, explica cómo quitarlo y abre los ajustes de la app. La app no pide ese cambio
+  sola: solo guía.
+- **Registro técnico:** el servicio anota en el registro interno de Android cuándo se
+  conecta y de qué app vino cada aviso (nunca lo que dice). Sirve para revisar por el cable
+  USB si está funcionando.
+- **Instalada en el celular de Ismael por USB.** Se intentó comprobar con sus avisos reales
+  de Yape, pero el permiso de notificaciones todavía no estaba activado, así que **la
+  lectura real sigue sin comprobarse**.
+- **Probado:** la app compila e instala; 179 pruebas automáticas pasan (antes 177).
+  **No probado:** nada de esto con notificaciones reales.
+- **Archivos modificados:** `ServicioNotificaciones.kt`, `ActividadPrincipal.kt`,
+  `lib/datos/puente_avisos.dart`, `lib/ui/estado/proveedores.dart`,
+  `lib/ui/componentes/vigilante_avisos.dart`, `lib/ui/pantallas/permisos_pantalla.dart`,
+  `test/avisos_del_celular_test.dart`.
+
 ## 2026-11-15 · Fase 2, parte 2D: leer las notificaciones del celular
 
 Estado: **falta que Ismael la pruebe en su celular.** Es la parte que más depende de esa

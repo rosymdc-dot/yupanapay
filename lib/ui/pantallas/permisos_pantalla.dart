@@ -20,6 +20,7 @@ class PermisosPantalla extends ConsumerWidget {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final activo = ref.watch(permisoDeAvisosProvider).asData?.value ?? false;
+    final sinAhorro = ref.watch(sinRestriccionDeBateriaProvider).asData?.value ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -112,6 +113,31 @@ class PermisosPantalla extends ConsumerWidget {
                         'interruptor y acepta el aviso de Android. Al volver, esta pantalla se '
                         'actualiza sola.',
               ),
+              if (activo) ...[
+                const TituloSeccion('Para que no deje de escuchar'),
+                Text(
+                  sinAhorro
+                      ? 'Bien: tu celular no le aplica el ahorro de batería a YupanaPay, así que '
+                          'no debería apagar la escucha de avisos.'
+                      : 'Algunos celulares (como los Samsung) apagan las apps que no usas para '
+                          'ahorrar batería, y entonces YupanaPay dejaría de anotar tus avisos. '
+                          'Para evitarlo: toca el botón, entra a "Batería" y elige "Sin '
+                          'restricciones". La app casi no gasta batería: solo espera avisos.',
+                  style: textos.bodyMedium,
+                ),
+                if (!sinAhorro) ...[
+                  const SizedBox(height: Espacio.m),
+                  BotonSecundario(
+                    texto: 'Abrir los ajustes de la app',
+                    icono: Icons.battery_saver_outlined,
+                    alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDeLaApp(),
+                  ),
+                ],
+                const DatoDidactico(
+                  'Los avisos que lleguen con la app cerrada se guardan y se anotan la próxima '
+                  'vez que la abras. No se pierden.',
+                ),
+              ],
             ],
           ),
         ),
