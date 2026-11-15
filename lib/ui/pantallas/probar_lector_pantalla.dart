@@ -29,7 +29,7 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
 
   /// True cuando ya se tocó "Leer mensaje" (para mostrar el resultado).
   bool _leyo = false;
-  AvisoLeido? _resultado;
+  AvisoPegado? _resultado;
 
   /// Qué pasó al tocar "Registrar". Null si todavía no se tocó.
   ResultadoAviso? _registro;
@@ -45,7 +45,7 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
     setState(() {
       _leyo = true;
       _registro = null;
-      _resultado = leerAviso(_texto.text);
+      _resultado = leerAvisoPegado(_texto.text);
     });
   }
 
@@ -69,7 +69,7 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
   /// TEMPORAL (parte 2C): registra el mensaje como si acabara de llegar al celular, para
   /// probar las reglas antes de que la app lea notificaciones de verdad (parte 2D).
   Future<void> _registrar() async {
-    final resultado = await ref.read(accionesAvisosProvider).procesar(_texto.text);
+    final resultado = await ref.read(accionesAvisosProvider).procesar(_resultado?.fragmento ?? _texto.text);
     if (!mounted) return;
     setState(() => _registro = resultado);
   }
@@ -166,7 +166,15 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
               ),
               if (_leyo) ...[
                 const SizedBox(height: Espacio.l),
-                if (_resultado == null) const _NoReconocido() else _Reconocido(aviso: _resultado!),
+                if (_resultado == null) const _NoReconocido() else _Reconocido(aviso: _resultado!.aviso),
+                if (_resultado?.sobraTexto ?? false) ...[
+                  const SizedBox(height: Espacio.s),
+                  Text(
+                    'Lo que pegaste traía texto de más (como la hora o el título). Lo ignoré y leí solo esto: '
+                    '"${_resultado!.fragmento}"',
+                    style: textos.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: Espacio.l),
                 if (_registro == null)
                   BotonSecundario(
@@ -214,7 +222,7 @@ class _NoReconocido extends StatelessWidget {
           const SizedBox(height: Espacio.s),
           Text(
             'No calza con ninguno de los formatos que la app conoce, así que no lo registraría: '
-            'te avisaría para que lo anotes tú. Revisa que esté copiado completo, sin texto de más.',
+            'te avisaría para que lo anotes tú. Revisa que esté copiado completo y tal como llegó.',
             style: textos.bodySmall,
           ),
         ],

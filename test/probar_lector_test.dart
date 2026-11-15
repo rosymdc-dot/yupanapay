@@ -241,4 +241,15 @@ void main() {
       expect(find.text('Nada pendiente'), findsOneWidget);
     });
   });
+
+  testWidgets('un mensaje pegado con la hora y el título igual se lee, y se avisa', (tester) async {
+    final bd = await _montar(tester);
+    await _leer(tester, '8:57 p.m.\n\nConfirmación de Pago\n\nYape! ANA TORRES te envió un\npago por S/4.00');
+    expect(find.text('Mensaje reconocido'), findsOneWidget);
+    expect(find.text('S/ 4.00'), findsOneWidget);
+    expect(find.textContaining('traía texto de más'), findsOneWidget);
+    await _registrar(tester);
+    final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
+    expect(guardados!.single.entreMisCuentas, isTrue, reason: 'ANA TORRES es el nombre del dueño en esta prueba');
+  });
 }

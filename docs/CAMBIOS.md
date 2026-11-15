@@ -4,6 +4,23 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Corrección: la pantalla de prueba no leía un mensaje pegado con texto de más
+
+- **Qué pasó:** Ismael pegó en "Probar lector de mensajes" un aviso de Yape copiado desde
+  una captura. Traía la hora ("8:57 p.m."), el título ("Confirmación de Pago") y el monto
+  sin espacio ("S/4.00" en vez de "S/ 4.00"), y la app dijo "No reconozco este mensaje".
+- **Arreglo 1:** los cuatro lectores aceptan el monto con o sin espacio después de "S/".
+- **Arreglo 2:** la pantalla de prueba ahora ignora las líneas de más. Si el texto entero no
+  calza, busca el aviso entre las líneas pegadas, lo lee y avisa qué parte usó.
+- **Lo que NO cambió:** las notificaciones de verdad (parte 2D) siguen teniendo que calzar
+  enteras. Ahí Android entrega el título y el texto por separado, así que no hay texto de
+  más que ignorar.
+- **Archivos modificados:** `lib/dominio/lectores_mensajes.dart`,
+  `lib/ui/pantallas/probar_lector_pantalla.dart`, `test/lectores_mensajes_test.dart`,
+  `test/probar_lector_test.dart`.
+- **Pruebas:** 167 pasan (antes 161), incluida una con el texto exacto que falló.
+  **No probado** en el celular todavía.
+
 ## 2026-11-15 · Fase 2, parte 2C: las reglas para registrar un aviso
 
 Estado: **falta que Ismael la pruebe en su celular.**

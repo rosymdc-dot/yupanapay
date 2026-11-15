@@ -136,4 +136,37 @@ void main() {
     expect(a.montoCentimos, 400);
     expect(a.persona, 'ANA TORRES');
   });
+
+  group('Texto pegado a mano (pantalla de prueba)', () {
+    // Así lo pegó Ismael desde una captura: con la hora, el título y sin el espacio
+    // después de "S/".
+    const pegado = '8:57 p.m.\n\nConfirmación de Pago\n\nYape! ANA TORRES te envió un\npago por S/4.00';
+
+    test('el monto se lee con o sin espacio después de "S/"', () {
+      expect(leerAviso('Yape! ANA TORRES te envió un pago por S/4.00')!.montoCentimos, 400);
+      expect(leerAviso('Luis Per* te envió un pago por S/5. El cód. de seguridad es: 916')!.montoCentimos, 500);
+    });
+
+    test('ignora la hora y el título, y avisa que sobraba texto', () {
+      final encontrado = leerAvisoPegado(pegado)!;
+      expect(encontrado.aviso.montoCentimos, 400);
+      expect(encontrado.aviso.persona, 'ANA TORRES');
+      expect(encontrado.fragmento, 'Yape! ANA TORRES te envió un pago por S/4.00');
+      expect(encontrado.sobraTexto, isTrue);
+    });
+
+    test('si el texto ya venía limpio, no dice que sobraba nada', () {
+      final encontrado = leerAvisoPegado('Yape! ANA TORRES te envió un pago por S/ 4.00')!;
+      expect(encontrado.sobraTexto, isFalse);
+    });
+
+    test('si ninguna parte calza, sigue sin reconocerse', () {
+      expect(leerAvisoPegado('8:57 p.m.\nConfirmación de Pago\nHola'), isNull);
+      expect(leerAvisoPegado(''), isNull);
+    });
+
+    test('una notificación de verdad debe calzar entera: con texto de más no se reconoce', () {
+      expect(leerAviso(pegado), isNull);
+    });
+  });
 }
