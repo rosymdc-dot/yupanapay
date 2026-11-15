@@ -33,6 +33,26 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
       por APK directo no tiene ese problema; por Google Play habría que revisarlo antes.
 - [x] Forma de recuperar el PIN olvidado (parte 1B-2).
 
+## Antes de empezar la Fase 2 (acordado el 15 nov 2026)
+
+- [ ] Ver cómo instalar Claude Code en la laptop, para que Claude ejecute los comandos y
+      las pruebas directamente ahí (sin el `.bat` ni pegar resultados). Ismael decidió
+      dejarlo para cuando empiece la Fase 2.
+- [ ] Ismael va juntando mensajes reales (texto o captura, sin números de cuenta, DNI ni
+      celular): notificaciones de Yape al recibir y al pagar; SMS o avisos del Banco de la
+      Nación por depósito, retiro y compra; avisos de Cuenta DNI.
+- [ ] Lo que se registre solo debe poder editarse después (para poner la categoría) y debe
+      entrar en "Disponible por día".
+
+## Pedidos de Ismael por ubicar en el plan
+
+- [ ] Apartar una parte del mes: poder decir cuánto quiere que le quede al final del mes y
+      que "Disponible por día" baje por eso. Propuesta: (lo que queda - lo que se quiere
+      guardar) / días que faltan. Falta que Ismael diga cuándo hacerlo.
+- [ ] Ismael quiere poder modificar el código él mismo más adelante, con Visual Studio Code.
+      Cuando empiece a hacerlo seguido, convertir la carpeta del Escritorio en una copia
+      conectada a GitHub para que sus cambios y los de Claude no se pisen.
+
 ## Por decidir
 
 - [ ] ¿Para qué se usa el "ingreso mensual" y el "día de pago" de la bienvenida? Hoy se
