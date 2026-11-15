@@ -4,9 +4,26 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 1 cerrada; el trabajo pasa a Visual Studio Code
+
+- **Confirmado por Ismael en su celular:** "Guardar cada mes" y la exportación a Excel
+  (parte 1E).
+- **La foto del comprobante (1F) queda pendiente:** Ismael pidió pasar ya a la Fase 2.
+- **Fase 1 cerrada.** Resumen de lo que quedó funcionando: base de datos cifrada, ajustes
+  guardados, bienvenida una sola vez, PIN y huella, categorías, totales y gráficos con datos
+  reales, moneda, guardar cada mes y Excel.
+- **Desde la Fase 2 se trabaja en Visual Studio Code**, en la laptop de Ismael, con la
+  extensión Claude Code. Él quiere ver cada cambio y aprender a modificar el código.
+- **Archivo nuevo: `CLAUDE.md`** (en la raíz). Son las instrucciones que Claude Code lee al
+  abrir el proyecto: reglas de trabajo, comandos, organización del código y decisiones
+  tomadas. Así no se pierde el contexto al cambiar de herramienta.
+- La carpeta `Escritorio\YupanaPay` se conecta con GitHub usando
+  `conectar_con_github.bat` (Escritorio), para que VS Code muestre el historial y los
+  cambios se suban desde ahí.
+
 ## 2026-11-15 · Fase 1, parte 1E: exportar a Excel
 
-Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Cambio de plan:** Ismael aclaró que quiere terminar el Excel y la foto del comprobante
   antes de la Fase 2 (opción B). Se retoman las partes 1E y 1F.
@@ -37,7 +54,7 @@ Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el cel
 
 ## 2026-11-15 · Fase 1, cierre: guardar una parte cada mes
 
-Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Parte 1D confirmada:** Ismael revisó en su celular los totales, los gráficos y el
   cambio de moneda.

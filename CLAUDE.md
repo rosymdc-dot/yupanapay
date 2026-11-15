@@ -1,0 +1,100 @@
+# YupanaPay · Instrucciones para Claude
+
+Este archivo lo lee Claude Code al abrir el proyecto. Resume cómo se trabaja aquí.
+Antes de hacer cualquier cosa, lee también `docs/PENDIENTES.md` (qué falta y qué sigue) y
+las primeras entradas de `docs/CAMBIOS.md` (qué se hizo último).
+
+## Qué es
+
+App Android de finanzas personales para Perú. Flutter/Dart para toda la app; Kotlin solo
+para la capa nativa (notificaciones, SMS, WorkManager). 100% local: sin servidor ni cuenta.
+Base de datos SQLite con Drift, cifrada. El dueño es Ismael (GitHub `ismaelherrera2026`) y
+quiere que más adelante otras personas también puedan instalarla.
+
+Lo más importante para él es la **Fase 2**: que la app registre sola ingresos y gastos a
+partir de las notificaciones y SMS (Yape, Banco de la Nación, Cuenta DNI), que después pueda
+editar ese registro para ponerle categoría, y que "Disponible por día" se actualice solo.
+
+## Reglas de trabajo (no negociables)
+
+1. **Ismael no tiene experiencia programando y quiere aprender.** Explica todo en simple,
+   sin jerga, y di qué archivo tocas y por qué. Nada de dar por hecho que entiende un
+   término técnico.
+2. **Por fases y por partes.** No avances a la siguiente parte hasta que Ismael confirme
+   que la anterior funciona en su celular. Entrega partes pequeñas.
+3. **No inventes formatos de mensajes bancarios.** Los lectores (parsers) se escriben solo
+   con mensajes reales que Ismael pegue, sin números de cuenta, DNI ni celular. Si falta un
+   ejemplo, pídelo.
+4. **Lenguajes:** solo Dart, Kotlin y archivos de configuración. Cualquier otro, con su
+   aprobación.
+5. **Avisa antes de cualquier descarga** (paquetes nuevos, herramientas) y explica qué es.
+6. **Di siempre qué probaste y qué no.** Las pruebas automáticas no reemplazan la prueba en
+   el celular; dilo así.
+7. **Cada cambio se registra:** agrega una entrada en `docs/CAMBIOS.md`, actualiza
+   `docs/PENDIENTES.md`, mantén `docs/ARCHIVOS.md` al día, haz commit con un mensaje en
+   español que explique el cambio, y súbelo a GitHub (`main`).
+8. **Cada archivo de código empieza con un comentario** `// Qué hace:` (en simple) y
+   `// Lenguaje:`. `docs/ARCHIVOS.md` se arma con esos comentarios.
+9. Nombres de archivos, clases, variables, comentarios y textos de la app: **en español**.
+
+## Comandos (Windows)
+
+Flutter está en `C:\dev\flutter\bin` (versión estable 3.50.0, Dart 3.14.0).
+
+- Revisar el código: `flutter analyze` (debe dar 0 errores y 0 advertencias).
+- Pruebas: `flutter test` (deben pasar todas antes de entregar).
+- Probar en el celular (conectado por USB, con depuración activada): `flutter run`.
+- Si cambias `lib/datos/base_de_datos/base_de_datos.dart`: `dart run build_runner build`
+  y sube también el `base_de_datos.g.dart` generado.
+
+Celular de prueba: Samsung SM S731B, Android 17. Si Flutter dice "not authorized", hay que
+aceptar "Permitir depuración por USB" en el celular.
+
+## Cómo está organizado el código
+
+- `lib/ui/pantallas/`: una pantalla por archivo.
+- `lib/ui/componentes/`: piezas reutilizables (botones, tarjetas, campos).
+- `lib/ui/estado/proveedores.dart`: estado con Riverpod y ajustes guardados.
+- `lib/ui/navegacion/rutas.dart`: rutas con go_router.
+- `lib/dominio/`: modelos, cálculos y seguridad del PIN. Sin Flutter ni base de datos.
+- `lib/datos/`: base de datos (Drift), repositorios, Excel, huella.
+- `lib/core/`: tema, medidas y formato de montos y fechas.
+- `test/`: pruebas. Las de pantallas usan una letra real (Roboto) y prueban datos escasos,
+  extremos, pantalla pequeña y letra agrandada.
+- `android/`: proyecto Android. El Kotlin de la Fase 2 va en `android/app/src/main/kotlin/`.
+
+El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
+
+## Decisiones ya tomadas (no cambiarlas sin preguntar)
+
+- Paquete `yupanapay`, organización `pe.yupanapay`. Tipografía Nunito (google_fonts).
+  flutter_riverpod 2.x, go_router 14.x, fl_chart 0.69.x.
+- Montos en céntimos (enteros). Una sola moneda en toda la app (soles o dólares): cambiarla
+  cambia el símbolo, no convierte montos. Ismael pidió dejarlo así por ahora.
+- "Disponible por día" = (ingresos anotados − gastos anotados − lo que quiere guardar ese
+  mes) / días que faltan. Nunca negativo.
+- Cifrado con SQLite3MultipleCiphers (`hooks: user_defines: sqlite3: source: sqlite3mc` en
+  `pubspec.yaml`). La clave se guarda con flutter_secure_storage. `allowBackup="false"`.
+- Ajustes en la tabla `preferencias` (clave = valor), leídos en `main.dart` antes de abrir.
+- PIN de 4 a 6 números: se guarda solo sal + PBKDF2-HMAC-SHA256. La pantalla de bloqueo va
+  en el `builder` de `MaterialApp.router`, sin Navigator ni Overlay (por eso tiene teclado
+  propio y no usa `TextField` ni diálogos).
+- Huella con local_auth; "olvidé mi PIN" quita el PIN tras confirmar con el bloqueo del
+  celular. La actividad Android es `FlutterFragmentActivity`, declarada en el manifest.
+- Categorías: al eliminar una, sus movimientos pasan a `otros` / `otros_ingresos`, que se
+  pueden editar pero no eliminar. Íconos guardados por nombre corto
+  (`lib/datos/catalogo_iconos.dart`).
+- Excel: lo arma `lib/datos/exportador_excel.dart` con el paquete `archive`.
+- Contraste WCAG AA: usar las variantes "Texto" de los colores para texto pequeño.
+
+## Para la Fase 2 (antes de escribir código)
+
+- Pide a Ismael los mensajes reales que haya juntado (notificaciones de Yape al recibir y al
+  pagar; SMS o avisos del Banco de la Nación por depósito, retiro y compra; Cuenta DNI).
+- Propón el plan en partes pequeñas y espera su visto bueno.
+- Lo que se registre solo debe quedar marcado "por revisar" para que le ponga categoría, y
+  debe entrar en los totales y en "Disponible por día".
+- Leer notificaciones y SMS son permisos delicados: explícale para qué sirve cada uno,
+  pídelos solo cuando hagan falta y lee únicamente mensajes de bancos y billeteras.
+- Google Play restringe mucho las apps que leen SMS; repartir la app como APK no tiene ese
+  problema. Tenlo presente al diseñar.

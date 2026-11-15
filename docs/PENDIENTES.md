@@ -5,18 +5,15 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
-## Ahora (Fase 1: guardar cada mes y parte 1E, exportar a Excel)
+## Ahora (pasar a Visual Studio Code y empezar la Fase 2)
 
-- [ ] Compilar en el celular con `paso3_probar_en_celular.bat`.
-- [ ] **Guardar cada mes:** en Ajustes > Guardar cada mes, poner un monto. En Inicio,
-      "Disponible por día" debe bajar y debe aparecer una nota. Al dejarlo vacío, vuelve.
-- [ ] **Excel:** en Ajustes > Exportar a Excel, exportar "Todo". Debe abrirse "Compartir".
-      Guardar o enviarse el archivo y abrirlo (en Excel, Google Sheets o el visor del
-      celular): revisar que las 4 hojas y los montos coincidan con la app.
-- [ ] Probar un rango de fechas sin movimientos: debe avisar que no hay nada.
-- [ ] Ismael confirma. Después sigue la parte 1F (foto del comprobante).
-- [ ] **Avisar a Ismael antes de empezar la Fase 2** (se pasará a trabajar con Visual
-      Studio Code en su laptop).
+- [ ] Ejecutar `conectar_con_github.bat` (Escritorio) para conectar la carpeta con GitHub.
+- [ ] Abrir `Escritorio\YupanaPay` en Visual Studio Code e instalar las extensiones
+      "Flutter" y "Claude Code".
+- [ ] En el panel de Claude Code, pedirle que lea `CLAUDE.md` y `docs/PENDIENTES.md` y que
+      proponga el plan de la Fase 2 en partes.
+- [ ] Ismael entrega los mensajes reales que haya juntado (Yape, Banco de la Nación,
+      Cuenta DNI), sin números de cuenta, DNI ni celular.
 
 ## Ideas y cosas que faltan (escribe aquí, Ismael)
 
@@ -37,20 +34,16 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
       por APK directo no tiene ese problema; por Google Play habría que revisarlo antes.
 - [x] Forma de recuperar el PIN olvidado (parte 1B-2).
 
-## Antes de empezar la Fase 2 (acordado el 15 nov 2026)
+## Requisitos de la Fase 2 (acordados el 15 nov 2026)
 
-- [ ] Ver cómo instalar Claude Code en la laptop, para que Claude ejecute los comandos y
-      las pruebas directamente ahí (sin el `.bat` ni pegar resultados). Ismael decidió
-      dejarlo para cuando empiece la Fase 2.
-- [ ] Ismael va juntando mensajes reales (texto o captura, sin números de cuenta, DNI ni
-      celular): notificaciones de Yape al recibir y al pagar; SMS o avisos del Banco de la
-      Nación por depósito, retiro y compra; avisos de Cuenta DNI.
+- [ ] Los lectores de mensajes se escriben solo con mensajes reales de Ismael.
 - [ ] Lo que se registre solo debe poder editarse después (para poner la categoría) y debe
-      entrar en "Disponible por día".
+      entrar en los totales y en "Disponible por día".
+- [ ] Ismael quiere que esta fase quede muy bien: es la más importante para él.
 
 ## Pedidos de Ismael por ubicar en el plan
 
-- [x] Apartar una parte del mes (hecho en el cierre de la Fase 1, falta confirmar).
+- [x] Apartar una parte del mes (hecho y confirmado).
 - [ ] Soles y dólares a la vez: por ahora la app maneja una sola moneda. Ismael pidió
       dejarlo así y revisarlo más adelante.
 - [ ] Ismael quiere poder modificar el código él mismo más adelante, con Visual Studio Code.
@@ -75,10 +68,9 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
   - [x] 1C · Categorías: crear, editar y eliminar desde Ajustes (confirmada el 15 nov 2026).
   - [x] 1D · Gráficos y totales con datos reales; moneda elegida en toda la app
         (confirmada el 15 nov 2026).
-  - [ ] Guardar una parte cada mes (escrita, falta confirmar en el celular).
-  - [ ] 1E · Exportar a Excel de verdad (escrita, falta confirmar en el celular).
-  - [ ] 1F · Foto del comprobante (sigue después de la 1E; Ismael pidió terminarla antes de
-        la Fase 2).
+  - [x] Guardar una parte cada mes (confirmada el 15 nov 2026).
+  - [x] 1E · Exportar a Excel de verdad (confirmada el 15 nov 2026).
+  - [ ] 1F · Foto del comprobante. Pendiente: Ismael pidió pasar antes a la Fase 2.
 - [ ] **Fase 2:** notificaciones y SMS con parsers del Banco de la Nación y Cuenta DNI
       (solo con mensajes reales que pegue Ismael).
 - [ ] **Fase 3:** correo Gmail y Outlook.
