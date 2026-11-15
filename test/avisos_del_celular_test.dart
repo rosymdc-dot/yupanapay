@@ -1,0 +1,240 @@
+// Qué hace: PRUEBAS de la parte 2D, con un celular "de mentira". Comprueban que los avisos
+//           que guarda la parte nativa se recogen y se registran, que no se registran dos
+//           veces aunque el celular los entregue de nuevo, que se borran de la espera, y
+//           que la pantalla del permiso muestra bien si está activado o no.
+//           (La parte en Kotlin que escucha las notificaciones solo se puede probar en un
+//           celular de verdad.)
+// Lenguaje: Dart (flutter_test + Drift).
+import 'dart:async';
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yupanapay/core/tema/app_tema.dart';
+import 'package:yupanapay/datos/base_de_datos/base_de_datos.dart';
+import 'package:yupanapay/datos/puente_avisos.dart';
+import 'package:yupanapay/datos/repositorio_drift.dart';
+import 'package:yupanapay/dominio/calculos.dart';
+import 'package:yupanapay/dominio/lectores_mensajes.dart';
+import 'package:yupanapay/ui/componentes/vigilante_avisos.dart';
+import 'package:yupanapay/ui/estado/proveedores.dart';
+import 'package:yupanapay/ui/pantallas/permisos_pantalla.dart';
+
+/// Hace de celular: tiene una lista de avisos en espera y un permiso que se puede cambiar.
+class _CelularDePrueba implements PuenteAvisos {
+  _CelularDePrueba({this.permiso = false});
+
+  bool permiso;
+  final enEspera = <AvisoEnEspera>[];
+  final _llegadas = StreamController<void>.broadcast();
+  int vecesQueAbrioAjustes = 0;
+
+  /// Simula que llega una notificación.
+  void llega(AvisoEnEspera aviso) {
+    enEspera.add(aviso);
+    _llegadas.add(null);
+  }
+
+  @override
+  Stream<void> get alLlegarAvisos => _llegadas.stream;
+
+  @override
+  Future<bool> tienePermiso() async => permiso;
+
+  @override
+  Future<void> abrirAjustesDelPermiso() async => vecesQueAbrioAjustes++;
+
+  @override
+  Future<List<AvisoEnEspera>> leerAvisos() async => [...enEspera];
+
+  @override
+  Future<void> quitarAvisos(List<String> ids) async => enEspera.removeWhere((a) => ids.contains(a.id));
+}
+
+AvisoEnEspera _yape(String id, String texto, DateTime cuando) => AvisoEnEspera(
+      id: id,
+      fuente: FuenteAviso.yape,
+      titulo: 'Confirmación de Pago',
+      texto: texto,
+      recibidoEn: cuando,
+    );
+
+AvisoEnEspera _sms(String id, String texto, DateTime cuando) =>
+    AvisoEnEspera(id: id, fuente: FuenteAviso.bancoNacion, titulo: '20705', texto: texto, recibidoEn: cuando);
+
+const _yapeDeOtro = 'Luis Per* te envió un pago por S/ 5. El cód. de seguridad es: 916';
+const _yapeMio = 'Yape! ANA TORRES te envió un pago por S/ 4.00';
+const _smsEnviada = 'Efectuaste un(a) Transf. a Contacto en/via  Banca Movil de S/ 4.00 el 15/11/2026 20:57:05. '
+    'Si no reconoces la oper. llama al 5192000 Anexo 93120';
+
+void main() {
+  group('Recoger los avisos del celular', () {
+    late BaseDeDatos bd;
+    late _CelularDePrueba celular;
+    late ProviderContainer app;
+    final noche = DateTime(2026, 11, 15, 20, 57, 20);
+
+    setUp(() {
+      bd = BaseDeDatos(NativeDatabase.memory());
+      celular = _CelularDePrueba(permiso: true);
+      app = ProviderContainer(
+        overrides: [
+          baseDeDatosProvider.overrideWithValue(bd),
+          puenteAvisosProvider.overrideWithValue(celular),
+          ajustesInicialesProvider.overrideWithValue(const Ajustes(nombreCompleto: 'Ana Lucía Torres Ruiz')),
+        ],
+      );
+    });
+    tearDown(() async {
+      app.dispose();
+      await bd.close();
+    });
+
+    Future<int> recoger() => app.read(accionesAvisosProvider).recogerAvisosDelCelular();
+    Future<List<dynamic>> movimientos() => RepositorioDrift(bd).obtenerMovimientos();
+
+    test('sin avisos en espera no pasa nada', () async {
+      expect(await recoger(), 0);
+      expect(await movimientos(), isEmpty);
+    });
+
+    test('un Yape de otra persona se registra con la hora en que llegó y sale de la espera', () async {
+      celular.enEspera.add(_yape('n1', _yapeDeOtro, DateTime(2026, 11, 15, 19, 55)));
+      expect(await recoger(), 1);
+      final m = (await RepositorioDrift(bd).obtenerMovimientos()).single;
+      expect(m.montoCentimos, 500);
+      expect(m.fecha, DateTime(2026, 11, 15, 19, 55));
+      expect(m.porRevisar, isTrue);
+      expect(celular.enEspera, isEmpty);
+    });
+
+    test('si el celular entrega el mismo aviso otra vez, no se duplica', () async {
+      final aviso = _yape('n1', _yapeMio, noche);
+      celular.enEspera.add(aviso);
+      await recoger();
+      celular.enEspera.add(aviso); // por ejemplo, al reiniciar el celular
+      expect(await recoger(), 0);
+      expect((await movimientos()).length, 1);
+      expect(celular.enEspera, isEmpty);
+    });
+
+    test('del banco a mi Yape: dos avisos del celular, un solo movimiento que no cuenta', () async {
+      // Llegan en desorden a propósito: se deben procesar del más antiguo al más reciente.
+      celular.enEspera.add(_yape('n2', _yapeMio, noche));
+      celular.enEspera.add(_sms('sms1', _smsEnviada, DateTime(2026, 11, 15, 20, 57, 6)));
+      await recoger();
+      final lista = await RepositorioDrift(bd).obtenerMovimientos();
+      expect(lista.length, 1);
+      expect(lista.single.entreMisCuentas, isTrue);
+      expect(totalGastos(lista), 0);
+      expect(totalIngresos(lista), 0);
+    });
+
+    test('un aviso que no se entiende va a "Mensajes que no entendí" y también sale de la espera', () async {
+      celular.enEspera.add(_yape('promo', '¡Yapea y gana premios esta semana!', noche));
+      expect(await recoger(), 0);
+      expect(await movimientos(), isEmpty);
+      expect((await app.read(registradorAvisosProvider).noEntendidos()).single.texto, contains('gana premios'));
+      expect(celular.enEspera, isEmpty);
+    });
+
+    test('lo que manda Kotlin se convierte bien, y lo incompleto se descarta', () {
+      final aviso = avisoDesdeMapa({
+        'id': 'n1',
+        'fuente': 'bancoNacion',
+        'titulo': '20705',
+        'texto': 'hola',
+        'cuando': DateTime(2026, 11, 15, 12).millisecondsSinceEpoch,
+      })!;
+      expect(aviso.fuente, FuenteAviso.bancoNacion);
+      expect(aviso.recibidoEn, DateTime(2026, 11, 15, 12));
+      expect(avisoDesdeMapa({'id': 'n1', 'fuente': 'otraApp', 'texto': 'x', 'cuando': 1}), isNull);
+      expect(avisoDesdeMapa({'id': '', 'fuente': 'yape', 'texto': 'x', 'cuando': 1}), isNull);
+      expect(avisoDesdeMapa('cualquier cosa'), isNull);
+    });
+  });
+
+  group('En la app', () {
+    Future<void> esperar(WidgetTester tester) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    Future<BaseDeDatos> montar(WidgetTester tester, _CelularDePrueba celular, Widget pantalla) async {
+      tester.view.physicalSize = const Size(320, 640) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            baseDeDatosProvider.overrideWithValue(bd),
+            puenteAvisosProvider.overrideWithValue(celular),
+          ],
+          child: MaterialApp(
+            theme: construirTema(Brightness.light, usarNunito: false),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+              child: VigilanteDeAvisos(child: child!),
+            ),
+            home: pantalla,
+          ),
+        ),
+      );
+      await esperar(tester);
+      expect(tester.takeException(), isNull);
+      return bd;
+    }
+
+    testWidgets('al abrir la app se registra lo que llegó mientras estaba cerrada', (tester) async {
+      final celular = _CelularDePrueba(permiso: true)
+        ..enEspera.add(_yape('n1', _yapeDeOtro, DateTime(2026, 11, 15, 19, 55)));
+      final bd = await montar(tester, celular, const Scaffold());
+      final lista = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
+      expect(lista!.single.montoCentimos, 500);
+      expect(celular.enEspera, isEmpty);
+    });
+
+    testWidgets('con la app abierta, un aviso que llega se registra al instante', (tester) async {
+      final celular = _CelularDePrueba(permiso: true);
+      final bd = await montar(tester, celular, const Scaffold());
+      celular.llega(_yape('n1', _yapeDeOtro, DateTime(2026, 11, 15, 19, 55)));
+      await esperar(tester);
+      final lista = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
+      expect(lista!.length, 1);
+    });
+
+    testWidgets('la pantalla del permiso explica qué lee y ofrece activarlo', (tester) async {
+      final celular = _CelularDePrueba();
+      await montar(tester, celular, const PermisosPantalla());
+      expect(find.text('Desactivado'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.textContaining('20705'),
+        find.byType(Scrollable).first,
+        const Offset(0, -150),
+      );
+      final boton = find.text('Activar en los ajustes del celular');
+      await tester.dragUntilVisible(boton, find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(boton);
+      await tester.pump();
+      expect(celular.vecesQueAbrioAjustes, 1);
+    });
+
+    testWidgets('con el permiso dado, la pantalla dice "Activado" y ofrece quitarlo', (tester) async {
+      await montar(tester, _CelularDePrueba(permiso: true), const PermisosPantalla());
+      expect(find.text('Activado'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Quitar el permiso en los ajustes'),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

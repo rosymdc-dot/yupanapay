@@ -41,6 +41,7 @@ Carpeta: `lib/datos/`
 | `categorias_iniciales.dart` | Las CATEGORÍAS con las que empieza la app la primera vez que se abre. Se copian a la base de datos una sola vez; después el usuario manda. |
 | `datos_ejemplo.dart` | Crea las categorías y unos 34 movimientos FICTICIOS para ver la app funcionando. Las fechas se calculan hacia atrás desde hoy, así siempre hay datos de dos meses. |
 | `exportador_excel.dart` | Arma el archivo de EXCEL (.xlsx) con tus movimientos. Recibe los movimientos y las categorías y devuelve el archivo listo, con una hoja por cada tema: Movimientos, Resumen mensual, Comparación mensual y Por categoría. No dibuja nada ni toca la base de datos. |
+| `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, y recoger los avisos que llegaron. |
 | `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. |
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
@@ -101,6 +102,7 @@ Carpeta: `lib/ui/componentes/`
 | `esqueleto.dart` | "skeletons": bloques grises que laten mientras cargan los datos, para que se entienda qué va a aparecer (en vez de solo un círculo girando). |
 | `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo. |
 | `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas, con sus marcas "Por revisar" y "Entre mis cuentas". |
+| `vigilante_avisos.dart` | Pieza invisible que envuelve la app y RECOGE los avisos del celular (los de Yape y del banco que guardó la parte nativa) en tres momentos: al abrir la app, al volver a ella, y en el instante en que llega uno con la app abierta. |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
 
 ## Pantallas
@@ -119,6 +121,7 @@ Carpeta: `lib/ui/pantallas/`
 | `inicio_pantalla.dart` | Pantalla de INICIO: saludo, tarjeta con lo gastado en el mes, mini resumen, accesos rápidos y los últimos 5 movimientos. |
 | `mensajes_no_entendidos_pantalla.dart` | Pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que la app no supo leer, para que la persona los anote a mano, copie el texto (y así pedir que se agregue ese formato) o los descarte. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
+| `permisos_pantalla.dart` | Pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si está activado y lleva a los ajustes del celular para activarlo o quitarlo. |
 | `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. Con el botón temporal "Registrar" lo procesa como si acabara de llegar al celular. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
 | `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella. |
@@ -132,6 +135,7 @@ Carpeta: `test/`
 | Archivo | Qué hace |
 |---|---|
 | `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro, que la pantalla de bloqueo solo abre con el PIN correcto o la huella, y que el PIN olvidado se puede quitar con el bloqueo del celular. |
+| `avisos_del_celular_test.dart` | PRUEBAS de la parte 2D, con un celular "de mentira". Comprueban que los avisos que guarda la parte nativa se recogen y se registran, que no se registran dos veces aunque el celular los entregue de nuevo, que se borran de la espera, y que la pantalla del permiso muestra bien si está activado o no. |
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
 | `categorias_test.dart` | PRUEBAS de las categorías. Comprueban que se pueden crear, editar y eliminar, que al eliminar una sus movimientos pasan a "Otros" (no se borran), que no se aceptan nombres vacíos o repetidos, y que la pantalla de Categorías funciona. |
 | `datos_reales_test.dart` | PRUEBAS con datos "de la vida real". Comprueban que Inicio, Historial y Estadísticas no fallan ni se desbordan con pocos datos, con solo ingresos, con gastos solo del mes pasado, con montos enormes, en un celular pequeño y con la letra agrandada; y que la moneda elegida se usa en toda la app. |
@@ -151,9 +155,22 @@ Carpeta: `test/`
 | `pubspec.yaml` | Lista de paquetes que usa la app y su versión. |
 | `pubspec.lock` | Versiones exactas de los paquetes instalados (lo genera Flutter). |
 | `analysis_options.yaml` | Reglas de revisión del código (lo genera Flutter). |
-| `android/` | Proyecto Android generado por Flutter. Aquí irá el código Kotlin desde la Fase 2. |
+| `android/` | Proyecto Android generado por Flutter. El código Kotlin está en `android/app/src/main/kotlin/pe/yupanapay/yupanapay/` (ver abajo). |
 | `assets/google_fonts/` | Lugar opcional para los archivos de la tipografía Nunito. |
 | `README.md` | Presentación del proyecto. |
 | `GUIA_PASO_A_PASO.md` | Guía de instalación y lista de revisión de la Fase 0 (Parte F). |
 | `docs/CAMBIOS.md` | Registro de cada modificación. |
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
+
+## Parte nativa de Android (Kotlin)
+
+Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
+
+| Archivo | Qué hace |
+|---|---|
+| `ActividadPrincipal.kt` | Es la "ventana" de la app en Android. Además de mostrar la app, abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera. |
+| `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |
+| `ServicioNotificaciones.kt` | ESCUCHA las notificaciones del celular (con el permiso "acceso a notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás se ignoran al instante: no se leen ni se guardan. |
+
+`android/app/src/main/AndroidManifest.xml` declara la ventana de la app, el servicio que
+escucha notificaciones y los permisos.

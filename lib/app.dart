@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/tema/app_tema.dart';
+import 'ui/componentes/vigilante_avisos.dart';
 import 'ui/estado/proveedores.dart';
 import 'ui/navegacion/rutas.dart';
 import 'ui/pantallas/bloqueo_pantalla.dart';
@@ -32,8 +33,10 @@ class YupanaPayApp extends ConsumerWidget {
       // Si hay PIN, la pantalla de bloqueo se pone encima de toda la app.
       // La "llave" con la moneda hace que, si cambias de moneda, todas las pantallas se
       // vuelvan a dibujar con el símbolo nuevo.
-      builder: (context, child) => PuertaDeBloqueo(
-        child: KeyedSubtree(key: ValueKey(moneda), child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => VigilanteDeAvisos(
+        child: PuertaDeBloqueo(
+          child: KeyedSubtree(key: ValueKey(moneda), child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

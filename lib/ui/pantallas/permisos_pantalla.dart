@@ -1,0 +1,143 @@
+// Qué hace: pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de
+//           "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si
+//           está activado y lleva a los ajustes del celular para activarlo o quitarlo.
+// Lenguaje: Dart (Flutter).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/tema/app_colores.dart';
+import '../../core/tema/app_medidas.dart';
+import '../componentes/botones.dart';
+import '../componentes/didacticos.dart';
+import '../componentes/tarjeta.dart';
+import '../estado/proveedores.dart';
+
+class PermisosPantalla extends ConsumerWidget {
+  const PermisosPantalla({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    final activo = ref.watch(permisoDeAvisosProvider).asData?.value ?? false;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: c.fondo,
+        foregroundColor: c.texto,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text('Registro automático', style: textos.titleLarge),
+      ),
+      body: SafeArea(
+        child: AnchoMaximo(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(Espacio.pantalla, Espacio.s, Espacio.pantalla, Espacio.xxl),
+            children: [
+              Tarjeta(
+                child: Row(
+                  children: [
+                    Icon(
+                      activo ? Icons.check_circle_outline : Icons.notifications_off_outlined,
+                      color: activo ? c.ingresoTexto : c.textoSecundario,
+                      size: 32,
+                    ),
+                    const SizedBox(width: Espacio.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(activo ? 'Activado' : 'Desactivado', style: textos.titleMedium),
+                          Text(
+                            activo
+                                ? 'La app anota sola tus avisos de Yape y del Banco de la Nación.'
+                                : 'La app no lee ningún aviso. Todo lo anotas tú.',
+                            style: textos.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const TituloSeccion('¿Para qué sirve?'),
+              Text(
+                'Cuando te llega un Yape o un SMS del Banco de la Nación, la app lo anota sola '
+                'como ingreso o gasto "por revisar". Tú después solo le pones la categoría.',
+                style: textos.bodyMedium,
+              ),
+              const TituloSeccion('¿Qué permiso pide?'),
+              Text(
+                'Se llama "acceso a notificaciones" y lo da Android, no la app. Android avisa que '
+                'ese permiso deja ver todas las notificaciones del celular. Por eso es '
+                'importante que sepas qué hace YupanaPay con él:',
+                style: textos.bodyMedium,
+              ),
+              const SizedBox(height: Espacio.s),
+              const _Punto(
+                icono: Icons.check_rounded,
+                texto: 'Solo se queda con dos avisos: los de la app Yape y los SMS del número '
+                    '20705 (Banco de la Nación).',
+              ),
+              const _Punto(
+                icono: Icons.block_rounded,
+                texto: 'Todo lo demás (WhatsApp, correos, otros SMS, códigos de otras apps) se '
+                    'descarta al instante: no se lee ni se guarda.',
+              ),
+              const _Punto(
+                icono: Icons.phonelink_lock_outlined,
+                texto: 'Nada sale de tu celular. La app no usa internet para esto y tus datos '
+                    'se guardan cifrados.',
+              ),
+              const _Punto(
+                icono: Icons.sms_failed_outlined,
+                texto: 'No pide permiso para leer tus SMS. Solo ve el aviso que la app Mensajes '
+                    'muestra en pantalla.',
+              ),
+              const _Punto(
+                icono: Icons.undo_rounded,
+                texto: 'Puedes quitarlo cuando quieras desde aquí. Lo ya anotado no se borra.',
+              ),
+              const SizedBox(height: Espacio.l),
+              BotonPrincipal(
+                texto: activo ? 'Quitar el permiso en los ajustes' : 'Activar en los ajustes del celular',
+                icono: Icons.open_in_new_rounded,
+                alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDelPermiso(),
+              ),
+              DatoDidactico(
+                activo
+                    ? 'Se abrirán los ajustes del celular. Busca "YupanaPay" y apaga el interruptor. '
+                        'Al volver, esta pantalla se actualiza sola.'
+                    : 'Se abrirán los ajustes del celular. Busca "YupanaPay", enciende el '
+                        'interruptor y acepta el aviso de Android. Al volver, esta pantalla se '
+                        'actualiza sola.',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Punto extends StatelessWidget {
+  const _Punto({required this.icono, required this.texto});
+  final IconData icono;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Espacio.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icono, color: c.primarioTexto, size: 22),
+          const SizedBox(width: Espacio.m),
+          Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}

@@ -80,7 +80,11 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   en el `builder` de `MaterialApp.router`, sin Navigator ni Overlay (por eso tiene teclado
   propio y no usa `TextField` ni diálogos).
 - Huella con local_auth; "olvidé mi PIN" quita el PIN tras confirmar con el bloqueo del
-  celular. La actividad Android es `FlutterFragmentActivity`, declarada en el manifest.
+  celular. La actividad Android es `ActividadPrincipal` (Kotlin), que sigue siendo una
+  `FlutterFragmentActivity` porque la huella lo necesita.
+- Avisos (Fase 2): un `NotificationListenerService` en Kotlin filtra solo Yape y el 20705 y
+  los deja en una cola; Dart los recoge por el canal `pe.yupanapay/avisos` y los registra con
+  `RegistradorAvisos`. Sin permiso de SMS. Los lectores son estrictos (no adivinan).
 - Categorías: al eliminar una, sus movimientos pasan a `otros` / `otros_ingresos`, que se
   pueden editar pero no eliminar. Íconos guardados por nombre corto
   (`lib/datos/catalogo_iconos.dart`).

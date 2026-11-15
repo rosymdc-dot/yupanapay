@@ -4,6 +4,54 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 2, parte 2D: leer las notificaciones del celular
+
+Estado: **falta que Ismael la pruebe en su celular.** Es la parte que más depende de esa
+prueba: el código que escucha notificaciones solo funciona en un celular de verdad.
+
+- **Parte 2C confirmada** por Ismael.
+- **Primer código en Kotlin** (la parte nativa de Android), en
+  `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`:
+  - `ServicioNotificaciones.kt`: escucha las notificaciones y se queda solo con las de Yape y
+    con los SMS del 20705 que muestra la app Mensajes. Lo demás se descarta al instante.
+  - `ColaDeAvisos.kt`: guarda esos avisos en espera, en un archivo privado de la app, hasta
+    que se registran. Así no se pierden si la app está cerrada.
+  - `ActividadPrincipal.kt`: la ventana de la app; abre el canal por el que Dart pregunta por
+    el permiso y recoge los avisos.
+- **Permiso nuevo: "acceso a notificaciones".** No se pide solo: se activa desde la pantalla
+  nueva **Ajustes > Registro automático**, que explica para qué sirve, qué lee la app y qué
+  no, y lleva a los ajustes del celular. **No se pide permiso de SMS.**
+- **Cuándo se registran los avisos:** al abrir la app, al volver a ella y, si está abierta,
+  en el instante en que llegan. Pasan por los lectores y las reglas de las partes 2B y 2C.
+- **Al activar el permiso**, la app también revisa los avisos de Yape y del 20705 que ya
+  estén en la barra de notificaciones en ese momento.
+- **Datos reales usados (comprobados en el celular de Ismael por USB, no inventados):** la
+  app Yape se llama `com.bcp.innovacxion.yapeapp`; la app de SMS es Mensajes de Google
+  (`com.google.android.apps.messaging`); el aviso de Yape llega con título "Confirmación de
+  Pago" y el texto aparte; cuando hay varios, Android agrega un "resumen" de grupo, que se
+  salta.
+- **Cambio en una decisión anterior:** la ventana de Android ya no es
+  `FlutterFragmentActivity` directa, sino `ActividadPrincipal`, que es una
+  `FlutterFragmentActivity` con el canal agregado. La huella sigue funcionando igual en las
+  pruebas; hay que confirmarlo en el celular. `CLAUDE.md` quedó actualizado.
+- **Probado:** la app compila para Android con el Kotlin nuevo, y con pruebas automáticas
+  (usando un celular de mentira) se comprobó recoger avisos, no duplicarlos, unir banco +
+  Yape, mandar lo no entendido a su lista y la pantalla del permiso.
+- **No probado (solo se puede en el celular):** que Android entregue de verdad las
+  notificaciones al servicio; cómo llega el SMS del 20705 por la app Mensajes (no se ha
+  visto ninguno); que la huella siga funcionando con la ventana nueva; y si Android oculta
+  el texto del Yape que trae "cód. de seguridad" (Android 15 o superior oculta códigos de un
+  solo uso a las apps que leen notificaciones; si pasa, ese aviso aparecerá en "Mensajes que
+  no entendí").
+- **Archivos nuevos:** los tres `.kt` de arriba, `lib/datos/puente_avisos.dart`,
+  `lib/ui/componentes/vigilante_avisos.dart`, `lib/ui/pantallas/permisos_pantalla.dart`,
+  `test/avisos_del_celular_test.dart`.
+- **Archivos modificados:** `android/app/src/main/AndroidManifest.xml`, `lib/app.dart`,
+  `lib/ui/estado/proveedores.dart`, `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/ajustes_pantalla.dart`, `lib/ui/pantallas/proximamente_pantalla.dart`,
+  `CLAUDE.md`.
+- **Pruebas:** 177 pasan (antes 167).
+
 ## 2026-11-15 · Corrección: la pantalla de prueba no leía un mensaje pegado con texto de más
 
 - **Qué pasó:** Ismael pegó en "Probar lector de mensajes" un aviso de Yape copiado desde
@@ -23,7 +71,7 @@ de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
 ## 2026-11-15 · Fase 2, parte 2C: las reglas para registrar un aviso
 
-Estado: **falta que Ismael la pruebe en su celular.**
+Estado: **confirmada** por Ismael el 15 nov 2026.
 
 - **Parte 2B confirmada** por Ismael. Pidió tener presente que más adelante se agregarán más
   variantes de mensajes: los lectores están en una lista (`_lectores`), así que sumar uno

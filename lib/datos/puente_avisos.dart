@@ -1,0 +1,124 @@
+// Qué hace: es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que
+//           escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir
+//           los ajustes del celular para darlo, y recoger los avisos que llegaron.
+// Lenguaje: Dart (canal de Flutter hacia Kotlin).
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../dominio/lectores_mensajes.dart';
+
+/// Un aviso que la parte nativa guardó en espera.
+class AvisoEnEspera {
+  const AvisoEnEspera({
+    required this.id,
+    required this.fuente,
+    required this.titulo,
+    required this.texto,
+    required this.recibidoEn,
+  });
+
+  /// Identificador único que arma la parte nativa (sirve para no registrarlo dos veces).
+  final String id;
+  final FuenteAviso fuente;
+  final String titulo;
+  final String texto;
+  final DateTime recibidoEn;
+}
+
+/// Lo que la app necesita de la parte nativa. Las pruebas usan una versión de mentira.
+abstract class PuenteAvisos {
+  /// True si la persona le dio a YupanaPay el "acceso a notificaciones".
+  Future<bool> tienePermiso();
+
+  /// Abre la pantalla de Android donde se activa o desactiva ese permiso.
+  Future<void> abrirAjustesDelPermiso();
+
+  /// Los avisos que llegaron y todavía no se registraron (no los borra).
+  Future<List<AvisoEnEspera>> leerAvisos();
+
+  /// Borra de la espera los avisos que ya se registraron.
+  Future<void> quitarAvisos(List<String> ids);
+
+  /// Avisa cada vez que llega un aviso nuevo mientras la app está abierta.
+  Stream<void> get alLlegarAvisos;
+}
+
+/// Versión real, para el celular.
+class PuenteAvisosReal implements PuenteAvisos {
+  PuenteAvisosReal() {
+    _canal.setMethodCallHandler((llamada) async {
+      if (llamada.method == 'avisosNuevos') _llegadas.add(null);
+    });
+  }
+
+  static const _canal = MethodChannel('pe.yupanapay/avisos');
+  final _llegadas = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get alLlegarAvisos => _llegadas.stream;
+
+  @override
+  Future<bool> tienePermiso() async {
+    try {
+      return await _canal.invokeMethod<bool>('tienePermiso') ?? false;
+    } catch (error) {
+      debugPrint('No se pudo consultar el permiso de notificaciones: $error');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> abrirAjustesDelPermiso() async {
+    try {
+      await _canal.invokeMethod<void>('abrirAjustesDelPermiso');
+    } catch (error) {
+      debugPrint('No se pudieron abrir los ajustes de notificaciones: $error');
+    }
+  }
+
+  @override
+  Future<List<AvisoEnEspera>> leerAvisos() async {
+    try {
+      final crudos = await _canal.invokeMethod<List<Object?>>('leerAvisos') ?? const [];
+      final avisos = <AvisoEnEspera>[];
+      for (final crudo in crudos) {
+        final aviso = avisoDesdeMapa(crudo);
+        if (aviso != null) avisos.add(aviso);
+      }
+      return avisos;
+    } catch (error) {
+      debugPrint('No se pudieron leer los avisos en espera: $error');
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> quitarAvisos(List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      await _canal.invokeMethod<void>('quitarAvisos', {'ids': ids});
+    } catch (error) {
+      debugPrint('No se pudieron quitar los avisos ya registrados: $error');
+    }
+  }
+}
+
+/// Convierte lo que manda Kotlin en un [AvisoEnEspera]. Devuelve null si viene incompleto.
+AvisoEnEspera? avisoDesdeMapa(Object? crudo) {
+  if (crudo is! Map) return null;
+  final id = crudo['id'];
+  final texto = crudo['texto'];
+  final cuando = crudo['cuando'];
+  final fuente = FuenteAviso.values.asNameMap()[crudo['fuente']];
+  if (id is! String || id.isEmpty || texto is! String || cuando is! int || fuente == null) return null;
+  final titulo = crudo['titulo'];
+  return AvisoEnEspera(
+    id: id,
+    fuente: fuente,
+    titulo: titulo is String ? titulo : '',
+    texto: texto,
+    recibidoEn: DateTime.fromMillisecondsSinceEpoch(cuando),
+  );
+}

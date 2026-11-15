@@ -1,0 +1,55 @@
+// Qué hace: pieza invisible que envuelve la app y RECOGE los avisos del celular (los de
+//           Yape y del banco que guardó la parte nativa) en tres momentos: al abrir la app,
+//           al volver a ella, y en el instante en que llega uno con la app abierta.
+// Lenguaje: Dart (Flutter).
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../estado/proveedores.dart';
+
+class VigilanteDeAvisos extends ConsumerStatefulWidget {
+  const VigilanteDeAvisos({super.key, required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<VigilanteDeAvisos> createState() => _VigilanteState();
+}
+
+class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindingObserver {
+  StreamSubscription<void>? _llegadas;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _llegadas = ref.read(puenteAvisosProvider).alLlegarAvisos.listen((_) => _recoger());
+    // Al abrir la app: lo que haya llegado mientras estaba cerrada.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recoger());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _llegadas?.cancel();
+    super.dispose();
+  }
+
+  /// Al volver a la app desde otra (por ejemplo, después de dar el permiso en los ajustes).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(permisoDeAvisosProvider);
+      _recoger();
+    }
+  }
+
+  void _recoger() {
+    if (!mounted) return;
+    unawaited(ref.read(accionesAvisosProvider).recogerAvisosDelCelular());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

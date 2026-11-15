@@ -47,13 +47,6 @@ const Map<String, _Info> _secciones = {
     descripcion: 'Podrás crear, editar y eliminar categorías, eligiendo su ícono y su color.',
     fase: 'Fase 1',
   ),
-  'permisos': (
-    titulo: 'Fuentes de datos y permisos',
-    icono: Icons.notifications_outlined,
-    descripcion: 'Aquí verás qué permisos tiene la app (notificaciones, SMS, correo), '
-        'para qué sirve cada uno, y podrás quitarlos cuando quieras.',
-    fase: 'Fases 2 y 3',
-  ),
   'seguridad': (
     titulo: 'PIN y huella',
     icono: Icons.lock_outline,

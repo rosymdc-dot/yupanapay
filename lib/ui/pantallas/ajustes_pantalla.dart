@@ -255,9 +255,11 @@ class AjustesPantalla extends ConsumerWidget {
               ),
               _Fila(
                 icono: Icons.notifications_outlined,
-                titulo: 'Fuentes de datos y permisos',
-                detalle: 'Notificaciones, SMS y correo. Puedes quitarlos cuando quieras',
-                alTocar: () => context.push('/proximamente/permisos'),
+                titulo: 'Registro automático',
+                detalle: (ref.watch(permisoDeAvisosProvider).asData?.value ?? false)
+                    ? 'Activado. La app anota sola tus avisos de Yape y del Banco de la Nación'
+                    : 'Desactivado. Toca para ver qué permiso pide y activarlo',
+                alTocar: () => context.push('/permisos'),
               ),
               _Fila(
                 icono: Icons.science_outlined,

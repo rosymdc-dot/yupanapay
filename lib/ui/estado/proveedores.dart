@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utilidades/formato.dart';
 import '../../datos/base_de_datos/base_de_datos.dart';
 import '../../datos/base_de_datos/conexion_cifrada.dart';
+import '../../datos/puente_avisos.dart';
 import '../../datos/registrador_avisos.dart';
 import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
@@ -65,6 +66,14 @@ final movimientosProvider =
 /// app registró sola). Inicio lo enciende al tocar el aviso "Tienes movimientos por revisar".
 final soloPorRevisarProvider = StateProvider<bool>((ref) => false);
 
+/// El puente con la parte nativa (Kotlin) que escucha las notificaciones.
+final puenteAvisosProvider = Provider<PuenteAvisos>((ref) => PuenteAvisosReal());
+
+/// True si la persona le dio a YupanaPay el "acceso a notificaciones" del celular.
+final permisoDeAvisosProvider = FutureProvider<bool>(
+  (ref) => ref.watch(puenteAvisosProvider).tienePermiso(),
+);
+
 /// El que registra los avisos (notificaciones) aplicando las reglas de la Fase 2.
 final registradorAvisosProvider = Provider<RegistradorAvisos>(
   (ref) => RegistradorAvisos(ref.watch(baseDeDatosProvider)),
@@ -93,6 +102,63 @@ class AccionesAvisos {
     _ref.invalidate(movimientosProvider);
     _ref.invalidate(avisosNoEntendidosProvider);
     return resultado;
+  }
+
+  bool _recogiendo = false;
+  bool _llegaronMas = false;
+
+  /// Recoge los avisos que la parte nativa tiene en espera (notificaciones de Yape y SMS del
+  /// banco) y los registra con las reglas. Devuelve cuántos movimientos nuevos se crearon.
+  /// Si se llama mientras ya está recogiendo, da otra vuelta al terminar.
+  Future<int> recogerAvisosDelCelular() async {
+    if (_recogiendo) {
+      _llegaronMas = true;
+      return 0;
+    }
+    _recogiendo = true;
+    var nuevos = 0;
+    var huboCambios = false;
+    try {
+      do {
+        _llegaronMas = false;
+        final puente = _ref.read(puenteAvisosProvider);
+        final enEspera = await puente.leerAvisos();
+        if (enEspera.isEmpty) break;
+        // Del más antiguo al más reciente, para que las reglas vean el orden real.
+        enEspera.sort((a, b) => a.recibidoEn.compareTo(b.recibidoEn));
+        final registrador = _ref.read(registradorAvisosProvider);
+        final miNombre = _ref.read(ajustesProvider).nombreCompleto;
+        final listos = <String>[];
+        for (final aviso in enEspera) {
+          final resultado = await registrador.procesar(
+            texto: aviso.texto,
+            fuente: aviso.fuente,
+            recibidoEn: aviso.recibidoEn,
+            idAndroid: aviso.id,
+            miNombre: miNombre,
+          );
+          listos.add(aviso.id);
+          if (resultado != ResultadoAviso.repetido && resultado != ResultadoAviso.noEntendidoRepetido) {
+            huboCambios = true;
+          }
+          if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
+            nuevos++;
+          }
+        }
+        // Solo después de guardarlos se borran de la espera: si algo falla a la mitad, se
+        // vuelven a leer la próxima vez y el registrador descarta los que ya tenía.
+        await puente.quitarAvisos(listos);
+      } while (_llegaronMas);
+    } catch (error) {
+      debugPrint('No se pudieron registrar los avisos del celular: $error');
+    } finally {
+      _recogiendo = false;
+    }
+    if (huboCambios) {
+      _ref.invalidate(movimientosProvider);
+      _ref.invalidate(avisosNoEntendidosProvider);
+    }
+    return nuevos;
   }
 
   /// Quita un aviso de "Mensajes que no entendí".

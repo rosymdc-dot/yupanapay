@@ -1,0 +1,106 @@
+// Qué hace: ESCUCHA las notificaciones del celular (con el permiso "acceso a
+//           notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del
+//           Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás
+//           (WhatsApp, correo, otros SMS…) se ignoran al instante: no se leen ni se guardan.
+// Lenguaje: Kotlin.
+package pe.yupanapay.yupanapay
+
+import android.app.Notification
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+
+class ServicioNotificaciones : NotificationListenerService() {
+
+    companion object {
+        // Datos comprobados en el celular de Ismael el 15 nov 2026 (no inventados):
+        /** Nombre interno de la app Yape. */
+        const val PAQUETE_YAPE = "com.bcp.innovacxion.yapeapp"
+
+        /** Nombre interno de la app Mensajes (la que muestra los SMS en ese celular). */
+        const val PAQUETE_MENSAJES = "com.google.android.apps.messaging"
+
+        /** Número desde el que el Banco de la Nación manda sus SMS. */
+        const val REMITENTE_BANCO_NACION = "20705"
+    }
+
+    /** Android llama aquí cuando el servicio se conecta (al dar el permiso o al encender el
+     *  celular). Se revisan los avisos que ya están en la barra, por si llegaron antes. */
+    override fun onListenerConnected() {
+        try {
+            activeNotifications?.forEach { revisar(it) }
+        } catch (error: Exception) {
+            // Si Android no deja leerlas en este momento, se sigue con las que lleguen después.
+        }
+    }
+
+    /** Android llama aquí cada vez que aparece una notificación de cualquier app. */
+    override fun onNotificationPosted(notificacion: StatusBarNotification?) {
+        if (notificacion != null) revisar(notificacion)
+    }
+
+    private fun revisar(notificacion: StatusBarNotification) {
+        val avisos = try {
+            extraerAvisos(notificacion)
+        } catch (error: Exception) {
+            emptyList()
+        }
+        var hayNuevos = false
+        for (aviso in avisos) {
+            if (ColaDeAvisos.agregar(applicationContext, aviso)) hayNuevos = true
+        }
+        // Si la app está abierta, se le avisa para que los registre de inmediato.
+        if (hayNuevos) {
+            Handler(Looper.getMainLooper()).post { ActividadPrincipal.alLlegarAviso?.invoke() }
+        }
+    }
+
+    /** Saca los avisos que nos interesan de una notificación. Lista vacía = se ignora. */
+    private fun extraerAvisos(notificacion: StatusBarNotification): List<Aviso> {
+        val paquete = notificacion.packageName
+        // Lo primero: si no es Yape ni Mensajes, no se mira nada más.
+        if (paquete != PAQUETE_YAPE && paquete != PAQUETE_MENSAJES) return emptyList()
+
+        val datos = notificacion.notification ?: return emptyList()
+        // Cuando hay varias notificaciones de una app, Android agrega un "resumen" del grupo
+        // que no trae un aviso propio. Se salta para no registrar nada dos veces.
+        if (datos.flags and Notification.FLAG_GROUP_SUMMARY != 0) return emptyList()
+
+        val extras = datos.extras ?: return emptyList()
+        val titulo = (extras.getCharSequence(Notification.EXTRA_TITLE) ?: "").toString().trim()
+        // El texto largo (cuando la notificación se despliega) viene completo; el corto sirve
+        // si no hay largo.
+        val texto = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT) ?: "").toString().trim()
+        val idBase = "${notificacion.key}|${datos.`when`}"
+
+        if (paquete == PAQUETE_YAPE) {
+            if (texto.isEmpty()) return emptyList()
+            return listOf(Aviso(idBase, "yape", titulo, texto, notificacion.postTime))
+        }
+
+        // App Mensajes: solo la conversación con el 20705. Cualquier otro SMS se ignora.
+        val conversacion = (extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: "").toString().trim()
+        if (titulo != REMITENTE_BANCO_NACION && conversacion != REMITENTE_BANCO_NACION) return emptyList()
+
+        // Si llegan varios SMS seguidos, Mensajes los junta en una sola notificación con la
+        // lista de mensajes. Se toma cada uno por separado, con su propia hora.
+        val mensajes = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+        val avisos = mutableListOf<Aviso>()
+        if (mensajes != null) {
+            for (mensaje in mensajes) {
+                val bolsa = mensaje as? Bundle ?: continue
+                val cuerpo = (bolsa.getCharSequence("text") ?: "").toString().trim()
+                val hora = bolsa.getLong("time", notificacion.postTime)
+                if (cuerpo.isEmpty()) continue
+                avisos.add(Aviso("sms|$REMITENTE_BANCO_NACION|$hora|${cuerpo.hashCode()}", "bancoNacion", titulo, cuerpo, hora))
+            }
+        }
+        if (avisos.isEmpty() && texto.isNotEmpty()) {
+            avisos.add(Aviso(idBase, "bancoNacion", titulo, texto, notificacion.postTime))
+        }
+        return avisos
+    }
+}

@@ -8,7 +8,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
-            android:name="io.flutter.embedding.android.FlutterFragmentActivity"
+            android:name=".ActividadPrincipal"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -29,6 +29,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Fase 2: servicio que escucha las notificaciones. Solo funciona si la persona
+             activa "acceso a notificaciones" para YupanaPay en los ajustes del celular, y
+             solo se queda con los avisos de Yape y del Banco de la Nación.
+             La línea android:permission hace que SOLO Android pueda conectarse a él. -->
+        <service
+            android:name=".ServicioNotificaciones"
+            android:label="YupanaPay: avisos de Yape y del banco"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

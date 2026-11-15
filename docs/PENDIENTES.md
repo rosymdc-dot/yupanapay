@@ -7,16 +7,17 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 
 ## Ahora
 
-- [ ] **Ismael prueba la parte 2C en su celular** (`flutter run`): escribe su nombre
-      completo en Ajustes y registra mensajes desde "Probar lector de mensajes".
-- [ ] Después: parte 2D (leer notificaciones; primer código en Kotlin y primer permiso).
-- [ ] Para la 2D hará falta saber el nombre interno de la app Yape y de la app "Mensajes"
-      del celular de Ismael, y cómo entrega Android cada notificación. Se averigua en el
-      celular, no se inventa.
-- [ ] Dato para la 2D (capturas de Ismael, 15 nov 2026): los dos avisos de Yape llegan con
-      el título "Confirmación de Pago", y cuando hay varios el celular los agrupa bajo
-      "Yape". Al leerlos hay que tomar cada aviso por separado y saltarse el "resumen" del
-      grupo, para no registrar nada dos veces.
+- [ ] **Ismael prueba la parte 2D en su celular** (`flutter run`): Ajustes > Registro
+      automático, activar el permiso, y recibir un Yape y un SMS del 20705 de verdad.
+- [ ] Después: parte 2E (que no falle con la app cerrada, al reiniciar y con el ahorro de
+      batería de Samsung).
+- [ ] Por comprobar con un SMS real del 20705: cómo entrega la app Mensajes ese aviso. El
+      código está preparado para las dos formas habituales, pero no se ha visto ninguno.
+- [ ] Para repartir la app como APK: Android trata el "acceso a notificaciones" como
+      ajuste restringido en apps instaladas fuera de la tienda. Habrá que explicar el paso
+      extra (Información de la app > menú > "Permitir ajustes restringidos").
+- [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
+      se escucha Mensajes de Google, que es la de Ismael.
 
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
@@ -24,7 +25,7 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 - [x] **2B · Los cuatro lectores:** Yape al recibir (formatos A y B), Banco de la Nación
       transferencia recibida y transferencia enviada. Con pantalla para pegar un mensaje y
       ver qué entendió (confirmada el 15 nov 2026). Más adelante se agregarán más variantes.
-- [ ] **2C · Las reglas** (hecha; falta confirmarla en el celular):
+- [x] **2C · Las reglas** (confirmada el 15 nov 2026):
   - Mis propias cuentas: Ismael escribe su nombre completo en Ajustes; si el aviso viene de
     alguien con su nombre, queda "entre mis cuentas".
   - Transferencia enviada (el SMS no dice a quién): se registra como gasto "por revisar". Si
@@ -34,7 +35,7 @@ Marca: `[ ]` pendiente · `[x]` hecho.
     operaciones distintas, se registran las dos "por revisar".
   - No reconocidos: no se registran; van a una lista "Mensajes que no entendí" con aviso en
     Inicio.
-- [ ] **2D · Leer notificaciones** (primer Kotlin): solo las de Yape y las del 20705 en la
+- [ ] **2D · Leer notificaciones** (hecha; falta confirmarla en el celular): solo las de Yape y las del 20705 en la
       app "Mensajes". **Sin permiso de SMS** (Ismael quiere poder publicar en Play Store).
 - [ ] **2E · Que no falle:** app cerrada, reinicio del celular, ahorro de batería de Samsung.
 - [ ] **2F · Ajustes y registro rápido:** encender o apagar por banco, registro rápido para
