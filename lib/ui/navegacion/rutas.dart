@@ -2,10 +2,12 @@
 //           y el "armazón" que mantiene fija la barra inferior.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../dominio/modelos.dart';
 import '../componentes/barra_navegacion.dart';
+import '../estado/proveedores.dart';
 import '../pantallas/agregar_movimiento_pantalla.dart';
 import '../pantallas/ajustes_pantalla.dart';
 import '../pantallas/estadisticas_pantalla.dart';
@@ -13,13 +15,14 @@ import '../pantallas/historial_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
 import '../pantallas/onboarding_pantalla.dart';
 import '../pantallas/proximamente_pantalla.dart';
+import '../pantallas/seguridad_pantalla.dart';
 import '../pantallas/sistema_diseno_pantalla.dart';
 import '../pantallas/tutorial_pantalla.dart';
 
-final enrutador = GoRouter(
-  // Fase 0: la bienvenida aparece cada vez que se abre la app porque aún no se guarda
-  // nada en el celular. En la Fase 1 solo aparecerá la primera vez.
-  initialLocation: '/bienvenida',
+/// Crea las rutas. [mostrarBienvenida] decide con qué pantalla abre la app:
+/// la bienvenida (solo la primera vez) o directamente Inicio.
+GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
+  initialLocation: mostrarBienvenida ? '/bienvenida' : '/',
   routes: [
     GoRoute(path: '/bienvenida', builder: (context, state) => const OnboardingPantalla()),
     GoRoute(
@@ -56,8 +59,18 @@ final enrutador = GoRouter(
           ProximamentePantalla(seccion: state.pathParameters['seccion'] ?? ''),
     ),
     GoRoute(path: '/sistema-diseno', builder: (context, state) => const SistemaDisenoPantalla()),
+    GoRoute(path: '/seguridad', builder: (context, state) => const SeguridadPantalla()),
   ],
 );
+
+/// Las rutas de la app. Se crean una sola vez, mirando si la bienvenida ya se completó.
+final enrutadorProvider = Provider<GoRouter>((ref) {
+  final enrutador = crearEnrutador(
+    mostrarBienvenida: !ref.read(ajustesProvider).bienvenidaCompletada,
+  );
+  ref.onDispose(enrutador.dispose);
+  return enrutador;
+});
 
 /// Marco común de las 4 pestañas: contenido arriba y barra inferior fija abajo.
 class Armazon extends StatelessWidget {

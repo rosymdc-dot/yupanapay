@@ -1,5 +1,5 @@
 // Qué hace: PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial,
-//           Estadísticas y Ajustes se dibujan sin errores tanto con la base de datos
+//           Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos
 //           VACÍA (app recién instalada) como con movimientos guardados.
 // Lenguaje: Dart (flutter_test).
 import 'package:drift/native.dart';
@@ -16,6 +16,8 @@ import 'package:yupanapay/ui/pantallas/ajustes_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/estadisticas_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/historial_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/inicio_pantalla.dart';
+import 'package:yupanapay/ui/pantallas/onboarding_pantalla.dart';
+import 'package:yupanapay/ui/pantallas/seguridad_pantalla.dart';
 
 Future<void> _mostrar(WidgetTester tester, BaseDeDatos bd, Widget pantalla) async {
   // Tamaño de un celular común (360 x 800 puntos).
@@ -48,6 +50,8 @@ void main() {
     'Historial': () => const HistorialPantalla(),
     'Estadísticas': () => const EstadisticasPantalla(),
     'Ajustes': () => const AjustesPantalla(),
+    'Seguridad (PIN)': () => const SeguridadPantalla(),
+    'Bienvenida': () => const OnboardingPantalla(),
   };
 
   for (final entrada in pantallas.entries) {

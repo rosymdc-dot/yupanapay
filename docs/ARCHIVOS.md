@@ -10,8 +10,8 @@ Carpeta: `lib/`
 
 | Archivo | Qué hace |
 |---|---|
-| `app.dart` | Configura la app (tema claro/oscuro, idioma español y navegación). |
-| `main.dart` | Punto de arranque de la app. Enciende Riverpod y abre YupanaPay. |
+| `app.dart` | Configura la app (tema claro/oscuro, idioma español, navegación y bloqueo con PIN). |
+| `main.dart` | Punto de arranque de la app. Abre la base de datos cifrada, lee los ajustes guardados (nombre, modo oscuro, PIN, si ya viste la bienvenida) y recién entonces abre YupanaPay. |
 
 ## Tema y medidas (colores, tipografía, espacios)
 
@@ -43,6 +43,7 @@ Carpeta: `lib/datos/`
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
+| `repositorio_preferencias.dart` | Guarda y lee los AJUSTES sueltos de la app (nombre, modo oscuro, si ya viste la bienvenida, la huella del PIN...) en la base de datos cifrada, como pares "clave = valor". |
 
 ## Base de datos cifrada
 
@@ -54,7 +55,7 @@ Carpeta: `lib/datos/base_de_datos/`
 | `base_de_datos.g.dart` | Código que Drift genera solo a partir de `base_de_datos.dart`. No se edita a mano. |
 | `conexion_cifrada.dart` | ABRE la base de datos CIFRADA. Crea (la primera vez) una clave secreta al azar, la guarda en el almacén seguro de Android (Keystore) y la usa para cifrar el archivo donde viven tus datos. Sin esa clave, el archivo es ilegible. |
 
-## Dominio (modelos y cálculos)
+## Dominio (modelos, cálculos y seguridad)
 
 Carpeta: `lib/dominio/`
 
@@ -62,6 +63,7 @@ Carpeta: `lib/dominio/`
 |---|---|
 | `calculos.dart` | Todos los CÁLCULOS financieros (totales, por categoría, comparación de meses, tendencia). No dibuja nada: solo recibe movimientos y devuelve números. Tiene pruebas en test/calculos_test.dart. |
 | `modelos.dart` | Define QUÉ ES un movimiento y una categoría (los "moldes" de los datos). |
+| `seguridad.dart` | Protege el PIN. El PIN nunca se guarda tal cual: se guarda una "huella matemática" (hash) que no se puede revertir. Para comprobar un PIN se calcula su huella y se compara con la guardada. |
 
 ## Estado
 
@@ -104,12 +106,14 @@ Carpeta: `lib/ui/pantallas/`
 |---|---|
 | `agregar_movimiento_pantalla.dart` | Pantalla para AGREGAR (o editar) un gasto o un ingreso: monto grande, categoría en cuadrícula, fecha, método de pago y nota. |
 | `ajustes_pantalla.dart` | Pantalla de AJUSTES: tu nombre, categorías, fuentes de datos y permisos, seguridad, exportar a Excel, respaldo, modo oscuro, tutorial e información. |
+| `bloqueo_pantalla.dart` | BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto. |
 | `estadisticas_pantalla.dart` | Pantalla de ESTADÍSTICAS: selector Semana/Mes/Año, dona por categoría, barras con tendencia, comparación de los dos últimos meses, calendario de calor, resumen por método de pago y banco, y tarjetas con datos clave. |
 | `graficos.dart` | Los GRÁFICOS interactivos de Estadísticas: dona por categoría, barras con línea de tendencia, comparación de los dos últimos meses y calendario de calor. |
 | `historial_pantalla.dart` | Pantalla de HISTORIAL: lista de movimientos agrupada por día, con buscador, filtros, total del período, detalle para editar o eliminar y exportar a Excel. |
 | `inicio_pantalla.dart` | Pantalla de INICIO: saludo, tarjeta con lo gastado en el mes, mini resumen, accesos rápidos y los últimos 5 movimientos. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
+| `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo. Para cambiarlo o quitarlo hay que escribir el actual. |
 | `sistema_diseno_pantalla.dart` | Muestra el SISTEMA DE DISEÑO de YupanaPay en una sola pantalla: colores, tipografía, espaciado y componentes base. Se abre desde Ajustes. |
 | `tutorial_pantalla.dart` | TUTORIAL de 4 diapositivas deslizables (qué hace la app, cómo agregar un movimiento, cómo ver estadísticas y cómo exportar a Excel). |
 
@@ -119,8 +123,9 @@ Carpeta: `test/`
 
 | Archivo | Qué hace |
 |---|---|
+| `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro y que la pantalla de bloqueo solo abre con el PIN correcto. |
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
-| `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas y Ajustes se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
+| `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |
 

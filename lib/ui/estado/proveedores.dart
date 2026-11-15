@@ -1,6 +1,9 @@
 // Qué hace: guarda el ESTADO de la app con Riverpod (movimientos, categorías y ajustes)
 //           y avisa a las pantallas cuando algo cambia para que se redibujen.
 // Lenguaje: Dart (Flutter + Riverpod).
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,7 +11,9 @@ import '../../datos/base_de_datos/base_de_datos.dart';
 import '../../datos/base_de_datos/conexion_cifrada.dart';
 import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
+import '../../datos/repositorio_preferencias.dart';
 import '../../dominio/modelos.dart';
+import '../../dominio/seguridad.dart';
 
 /// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
 final baseDeDatosProvider = Provider<BaseDeDatos>((ref) {
@@ -70,8 +75,13 @@ Categoria categoriaPorId(List<Categoria> categorias, String id) {
   );
 }
 
-/// Datos personales y preferencias. En la Fase 0 viven en memoria;
-/// en la Fase 1 se guardarán en la base de datos cifrada.
+/// Lee y escribe los ajustes en la base de datos cifrada.
+final repositorioPreferenciasProvider = Provider<RepositorioPreferencias>(
+  (ref) => RepositorioPreferencias(ref.watch(baseDeDatosProvider)),
+);
+
+/// Datos personales y preferencias. Se guardan en la base de datos cifrada y se leen
+/// una vez al abrir la app (ver main.dart).
 @immutable
 class Ajustes {
   const Ajustes({
@@ -82,6 +92,9 @@ class Ajustes {
     this.diaPago,
     this.bancos = const {'Banco de la Nación', 'Cuenta DNI'},
     this.ayudasVistas = const {},
+    this.bienvenidaCompletada = false,
+    this.pinSal,
+    this.pinHuella,
   });
 
   final String nombre;
@@ -94,6 +107,15 @@ class Ajustes {
   /// Secciones cuya explicación inicial ("ⓘ") ya fue leída.
   final Set<String> ayudasVistas;
 
+  /// True cuando la persona ya pasó (o saltó) la bienvenida. Así no vuelve a aparecer.
+  final bool bienvenidaCompletada;
+
+  /// Datos para comprobar el PIN (nunca el PIN mismo). Null si no hay PIN.
+  final String? pinSal;
+  final String? pinHuella;
+
+  bool get tienePin => pinSal != null && pinHuella != null;
+
   Ajustes copyWith({
     String? nombre,
     bool? modoOscuro,
@@ -102,6 +124,9 @@ class Ajustes {
     int? diaPago,
     Set<String>? bancos,
     Set<String>? ayudasVistas,
+    bool? bienvenidaCompletada,
+    String? pinSal,
+    String? pinHuella,
   }) {
     return Ajustes(
       nombre: nombre ?? this.nombre,
@@ -111,17 +136,96 @@ class Ajustes {
       diaPago: diaPago ?? this.diaPago,
       bancos: bancos ?? this.bancos,
       ayudasVistas: ayudasVistas ?? this.ayudasVistas,
+      bienvenidaCompletada: bienvenidaCompletada ?? this.bienvenidaCompletada,
+      pinSal: pinSal ?? this.pinSal,
+      pinHuella: pinHuella ?? this.pinHuella,
     );
   }
+
+  /// Copia de estos ajustes pero sin PIN.
+  Ajustes sinPin() => Ajustes(
+        nombre: nombre,
+        modoOscuro: modoOscuro,
+        moneda: moneda,
+        ingresoMensualCentimos: ingresoMensualCentimos,
+        diaPago: diaPago,
+        bancos: bancos,
+        ayudasVistas: ayudasVistas,
+        bienvenidaCompletada: bienvenidaCompletada,
+      );
+
+  // ── Nombres con los que cada dato se guarda en la base de datos ──
+  static const _kNombre = 'nombre';
+  static const _kModoOscuro = 'modo_oscuro';
+  static const _kMoneda = 'moneda';
+  static const _kIngreso = 'ingreso_mensual_centimos';
+  static const _kDiaPago = 'dia_pago';
+  static const _kBancos = 'bancos';
+  static const _kAyudas = 'ayudas_vistas';
+  static const _kBienvenida = 'bienvenida_completada';
+  static const _kPinSal = 'pin_sal';
+  static const _kPinHuella = 'pin_huella';
+  static const _separador = '|';
+
+  /// Arma los ajustes a partir de lo guardado. Lo que falte toma su valor inicial.
+  factory Ajustes.desdeGuardado(Map<String, String> g) {
+    Set<String> lista(String clave, Set<String> siFalta) {
+      final texto = g[clave];
+      if (texto == null) return siFalta;
+      return texto.split(_separador).where((x) => x.isNotEmpty).toSet();
+    }
+
+    const base = Ajustes();
+    return Ajustes(
+      nombre: g[_kNombre] ?? '',
+      modoOscuro: g[_kModoOscuro] == '1',
+      moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
+      ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
+      diaPago: int.tryParse(g[_kDiaPago] ?? ''),
+      bancos: lista(_kBancos, base.bancos),
+      ayudasVistas: lista(_kAyudas, base.ayudasVistas),
+      bienvenidaCompletada: g[_kBienvenida] == '1',
+      pinSal: g[_kPinSal],
+      pinHuella: g[_kPinHuella],
+    );
+  }
+
+  /// Convierte los ajustes en pares "clave = valor" para guardarlos (null = borrar).
+  Map<String, String?> paraGuardar() => {
+        _kNombre: nombre,
+        _kModoOscuro: modoOscuro ? '1' : '0',
+        _kMoneda: moneda.name,
+        _kIngreso: ingresoMensualCentimos?.toString(),
+        _kDiaPago: diaPago?.toString(),
+        _kBancos: bancos.join(_separador),
+        _kAyudas: ayudasVistas.join(_separador),
+        _kBienvenida: bienvenidaCompletada ? '1' : '0',
+        _kPinSal: pinSal,
+        _kPinHuella: pinHuella,
+      };
 }
+
+/// Ajustes leídos de la base de datos al abrir la app. main.dart pone aquí lo guardado;
+/// si nadie lo hace (por ejemplo en las pruebas), se usan los valores iniciales.
+final ajustesInicialesProvider = Provider<Ajustes>((ref) => const Ajustes());
 
 class AjustesNotifier extends Notifier<Ajustes> {
   @override
-  Ajustes build() => const Ajustes();
+  Ajustes build() => ref.watch(ajustesInicialesProvider);
 
-  void cambiarNombre(String nombre) => state = state.copyWith(nombre: nombre.trim());
+  /// Cambia los ajustes en pantalla y los guarda en la base de datos.
+  Future<void> _aplicar(Ajustes nuevos) async {
+    state = nuevos;
+    try {
+      await ref.read(repositorioPreferenciasProvider).guardar(nuevos.paraGuardar());
+    } catch (error) {
+      debugPrint('No se pudieron guardar los ajustes: $error');
+    }
+  }
 
-  void cambiarModoOscuro(bool activo) => state = state.copyWith(modoOscuro: activo);
+  void cambiarNombre(String nombre) => unawaited(_aplicar(state.copyWith(nombre: nombre.trim())));
+
+  void cambiarModoOscuro(bool activo) => unawaited(_aplicar(state.copyWith(modoOscuro: activo)));
 
   void guardarDatosIniciales({
     required Moneda moneda,
@@ -129,16 +233,37 @@ class AjustesNotifier extends Notifier<Ajustes> {
     int? diaPago,
     required Set<String> bancos,
   }) {
-    state = state.copyWith(
+    unawaited(_aplicar(state.copyWith(
       moneda: moneda,
       ingresoMensualCentimos: ingresoMensualCentimos,
       diaPago: diaPago,
       bancos: bancos,
-    );
+    )));
   }
 
   void marcarAyudaVista(String seccion) =>
-      state = state.copyWith(ayudasVistas: {...state.ayudasVistas, seccion});
+      unawaited(_aplicar(state.copyWith(ayudasVistas: {...state.ayudasVistas, seccion})));
+
+  /// Deja anotado que la bienvenida ya se vio, para que no vuelva a aparecer.
+  Future<void> marcarBienvenidaCompletada() => _aplicar(state.copyWith(bienvenidaCompletada: true));
+
+  /// Crea o reemplaza el PIN. Solo se guarda su huella, nunca el PIN.
+  Future<void> definirPin(String pin) async {
+    final sal = crearSal();
+    final huella = await compute(huellaParaCompute, (pin: pin, sal: sal));
+    await _aplicar(state.copyWith(pinSal: sal, pinHuella: huella));
+  }
+
+  /// Devuelve true si el PIN escrito es el correcto.
+  Future<bool> verificarPin(String pin) async {
+    final sal = state.pinSal;
+    final huella = state.pinHuella;
+    if (sal == null || huella == null) return true;
+    return compute(comprobarPin, (pin: pin, sal: sal, huella: huella));
+  }
+
+  /// Quita el PIN: la app deja de pedirlo al abrir.
+  Future<void> quitarPin() => _aplicar(state.sinPin());
 }
 
 final ajustesProvider = NotifierProvider<AjustesNotifier, Ajustes>(AjustesNotifier.new);

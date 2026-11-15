@@ -2,8 +2,8 @@
 //           PIN y huella, y explicación de permisos. Al terminar abre el tutorial.
 // Lenguaje: Dart (Flutter).
 //
-// Fase 0: es una muestra. El PIN, la huella y los permisos todavía NO se activan de
-// verdad (eso llega en las Fases 1, 2 y 3); aquí solo se ve cómo será el recorrido.
+// El nombre, la moneda, los bancos y el PIN se guardan de verdad. La huella y los
+// permisos todavía son de muestra (llegan en las siguientes partes y fases).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +74,6 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
   final _pinRepetido = TextEditingController();
   Moneda _moneda = Moneda.soles;
   final Set<String> _bancos = {'Banco de la Nación', 'Cuenta DNI'};
-  bool _huella = false;
   final Map<String, bool> _respuestasPermisos = {};
   String? _error;
 
@@ -127,9 +126,12 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
     _paginas.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
   }
 
-  void _terminar() {
-    // PUNTO DE CONEXIÓN: en la Fase 1 estos datos se guardan en la base de datos cifrada
-    // y el PIN se guarda protegido (nunca en texto simple).
+  bool _guardando = false;
+
+  /// Guarda todo en la base de datos cifrada y abre el tutorial.
+  Future<void> _terminar() async {
+    if (_guardando) return;
+    setState(() => _guardando = true);
     final ajustes = ref.read(ajustesProvider.notifier);
     ajustes.cambiarNombre(_nombre.text);
     ajustes.guardarDatosIniciales(
@@ -138,7 +140,19 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
       diaPago: int.tryParse(_diaPago.text),
       bancos: {..._bancos},
     );
+    // El PIN se guarda protegido (solo su huella matemática, nunca en texto simple).
+    if (_pin.text.isNotEmpty) await ajustes.definirPin(_pin.text);
+    await ajustes.marcarBienvenidaCompletada();
+    if (!mounted) return;
     context.go('/tutorial');
+  }
+
+  /// "Saltar por ahora": entra a la app sin llenar nada. La bienvenida no vuelve a salir;
+  /// el nombre y el PIN se pueden poner después en Ajustes.
+  Future<void> _saltar() async {
+    await ref.read(ajustesProvider.notifier).marcarBienvenidaCompletada();
+    if (!mounted) return;
+    context.go('/');
   }
 
   @override
@@ -208,11 +222,11 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
                 BotonPrincipal(
                   texto: ultimo ? 'Terminar' : 'Continuar',
                   icono: ultimo ? Icons.check_rounded : Icons.arrow_forward_rounded,
-                  alPresionar: _continuar,
+                  alPresionar: _guardando ? null : _continuar,
                 ),
                 if (_paso == 0)
                   TextButton(
-                    onPressed: () => context.go('/'),
+                    onPressed: _saltar,
                     child: const Text('Saltar por ahora'),
                   ),
               ],
@@ -353,15 +367,15 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
             maximoCaracteres: 6,
           ),
           const SizedBox(height: Espacio.s),
-          SwitchListTile(
+          const SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            value: _huella,
-            onChanged: (valor) => setState(() => _huella = valor),
-            secondary: const Icon(Icons.fingerprint),
-            title: const Text('Usar mi huella'),
-            subtitle: const Text('Si tu celular tiene lector de huella'),
+            value: false,
+            onChanged: null,
+            secondary: Icon(Icons.fingerprint),
+            title: Text('Usar mi huella'),
+            subtitle: Text('Llegará en una próxima actualización'),
           ),
-          const _NotaMuestra('Por ahora el PIN y la huella aún no bloquean la app. Se activan en la siguiente actualización.'),
+          const _NotaMuestra('Anota tu PIN en un lugar seguro: por ahora no hay forma de recuperarlo si lo olvidas.'),
         ],
       );
 

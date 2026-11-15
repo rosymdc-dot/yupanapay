@@ -99,9 +99,11 @@ class AjustesPantalla extends ConsumerWidget {
               const _Grupo('Seguridad'),
               _Fila(
                 icono: Icons.lock_outline,
-                titulo: 'PIN y huella',
-                detalle: 'Bloquea la app para que solo tú la abras',
-                alTocar: () => context.push('/proximamente/seguridad'),
+                titulo: 'PIN',
+                detalle: ajustes.tienePin
+                    ? 'Activado. La app pide tu PIN al abrir'
+                    : 'Desactivado. Toca para crear un PIN',
+                alTocar: () => context.push('/seguridad'),
               ),
               const _Grupo('Tus datos fuera de la app'),
               _Fila(
@@ -152,7 +154,7 @@ class AjustesPantalla extends ConsumerWidget {
                       'Tu dinero, claro y ordenado.\n\n'
                       'Lo que anotas se guarda solo en tu celular, en un archivo cifrado. '
                       'No se envía a ningún servidor ni necesita cuenta.\n\n'
-                      'Todavía son de muestra: el PIN, la exportación a Excel y la foto del comprobante.',
+                      'Todavía son de muestra: la huella, la exportación a Excel y la foto del comprobante.',
                     ),
                   ],
                 ),

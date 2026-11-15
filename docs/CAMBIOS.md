@@ -4,9 +4,43 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-14 · Fase 1, parte 1A: base de datos cifrada
+## 2026-11-14 · Fase 1, parte 1B: ajustes guardados, bienvenida una sola vez y PIN
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Parte 1A confirmada:** Ismael probó en su celular que los montos se guardan y se
+  mantienen al cerrar la app.
+- **Tu nombre y tus ajustes ya se guardan:** nombre, modo oscuro, moneda, ingreso mensual,
+  día de pago, bancos y las ayudas "ⓘ" que ya leíste. Era lo que faltaba en la 1A.
+- **La bienvenida aparece solo la primera vez.** Si la saltas, tampoco vuelve a salir; el
+  nombre y el PIN se pueden poner después en Ajustes.
+- **PIN real:** si creas un PIN (en la bienvenida o en Ajustes > PIN), la app lo pide al
+  abrir y al volver después de 1 minuto fuera. Tiene su propio teclado de números. Tras 5
+  intentos fallidos hay que esperar 30 segundos.
+- **El PIN nunca se guarda:** se guarda solo su "huella matemática" (PBKDF2-HMAC-SHA256
+  con sal al azar), dentro de la base de datos cifrada.
+- **Pantalla nueva: Ajustes > PIN**, para crear, cambiar o quitar el PIN (pide el actual).
+- **Si la base de datos no abre**, la app muestra una pantalla que lo explica en vez de
+  quedarse en blanco.
+- **Límite conocido:** si olvidas el PIN no hay forma de recuperarlo; habría que borrar los
+  datos de la app. Se resolverá junto con la huella (parte 1B-2), usando el bloqueo del
+  propio celular.
+- **Todavía de muestra:** el interruptor "Usar mi huella" (aparece apagado) y los permisos.
+- **Archivos nuevos:** `lib/dominio/seguridad.dart`, `lib/datos/repositorio_preferencias.dart`,
+  `lib/ui/pantallas/bloqueo_pantalla.dart`, `lib/ui/pantallas/seguridad_pantalla.dart`,
+  `test/ajustes_y_pin_test.dart`.
+- **Archivos modificados:** `lib/main.dart` (lee los ajustes antes de abrir),
+  `lib/app.dart`, `lib/ui/estado/proveedores.dart`, `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/onboarding_pantalla.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `pubspec.yaml` (paquete `crypto`), `test/pantallas_test.dart`.
+- **Pruebas:** 44 pasan (antes 30). Las nuevas comprueban que los ajustes sobreviven al
+  cerrar, que la bienvenida solo sale la primera vez, que el cálculo del PIN coincide con
+  el estándar y que la pantalla de bloqueo solo abre con el PIN correcto.
+- **Sin probar todavía:** todo esto en el celular real.
+
+## 2026-11-14 · Fase 1, parte 1A: base de datos cifrada
+
+Estado: **confirmada en el celular** por Ismael el 14 nov 2026.
 
 - **Fase 0 cerrada:** Ismael confirmó que las pantallas funcionan y que "Disponible por día"
   se lee completo.
@@ -32,7 +66,6 @@ Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el cel
 - **Pruebas:** 30 pasan (antes 16). Las nuevas comprueban guardar, editar, borrar, que los
   datos sobreviven al cerrar, que el archivo no se puede leer sin la clave, y que Inicio,
   Historial, Estadísticas y Ajustes se dibujan con la base vacía y con datos.
-- **Sin probar todavía:** la compilación para Android y el almacén seguro del celular.
 
 ## 2026-11-14 · Proyecto subido a GitHub
 
