@@ -1,0 +1,447 @@
+// Qué hace: BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos,
+//           PIN y huella, y explicación de permisos. Al terminar abre el tutorial.
+// Lenguaje: Dart (Flutter).
+//
+// Fase 0: es una muestra. El PIN, la huella y los permisos todavía NO se activan de
+// verdad (eso llega en las Fases 1, 2 y 3); aquí solo se ve cómo será el recorrido.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/tema/app_colores.dart';
+import '../../core/tema/app_medidas.dart';
+import '../../core/utilidades/formato.dart';
+import '../../dominio/modelos.dart';
+import '../componentes/botones.dart';
+import '../componentes/campo_texto.dart';
+import '../componentes/chips.dart';
+import '../componentes/didacticos.dart';
+import '../componentes/tarjeta.dart';
+import '../estado/proveedores.dart';
+
+const _bancosDisponibles = [
+  'Banco de la Nación',
+  'Cuenta DNI',
+  'BCP',
+  'Interbank',
+  'BBVA',
+  'Scotiabank',
+  'Yape',
+  'Plin',
+];
+
+const _permisos = <({String id, IconData icono, String titulo, String texto})>[
+  (
+    id: 'notificaciones',
+    icono: Icons.notifications_outlined,
+    titulo: 'Leer notificaciones',
+    texto: 'Sirve para anotar solo un gasto cuando tu banco o billetera te avisa de un pago. '
+        'La app solo mira avisos de bancos, no tus chats.',
+  ),
+  (
+    id: 'sms',
+    icono: Icons.sms_outlined,
+    titulo: 'Leer mensajes SMS',
+    texto: 'Sirve si tu banco te avisa por mensaje de texto. Solo se leen mensajes de bancos. '
+        'Ojo: es un permiso delicado, porque los SMS pueden traer códigos; por eso es opcional.',
+  ),
+  (
+    id: 'correo',
+    icono: Icons.mail_outline,
+    titulo: 'Leer correos del banco',
+    texto: 'Sirve para registrar los avisos que tu banco te manda por correo (Gmail u Outlook). '
+        'Es solo lectura y solo de remitentes bancarios.',
+  ),
+];
+
+class OnboardingPantalla extends ConsumerStatefulWidget {
+  const OnboardingPantalla({super.key});
+
+  @override
+  ConsumerState<OnboardingPantalla> createState() => _OnboardingState();
+}
+
+class _OnboardingState extends ConsumerState<OnboardingPantalla> {
+  static const _totalPasos = 5;
+  final _paginas = PageController();
+  int _paso = 0;
+
+  final _nombre = TextEditingController();
+  final _ingreso = TextEditingController();
+  final _diaPago = TextEditingController();
+  final _pin = TextEditingController();
+  final _pinRepetido = TextEditingController();
+  Moneda _moneda = Moneda.soles;
+  final Set<String> _bancos = {'Banco de la Nación', 'Cuenta DNI'};
+  bool _huella = false;
+  final Map<String, bool> _respuestasPermisos = {};
+  String? _error;
+
+  @override
+  void dispose() {
+    _paginas.dispose();
+    _nombre.dispose();
+    _ingreso.dispose();
+    _diaPago.dispose();
+    _pin.dispose();
+    _pinRepetido.dispose();
+    super.dispose();
+  }
+
+  /// Revisa el paso actual. Devuelve un mensaje si falta algo, o null si todo está bien.
+  String? _validar() {
+    switch (_paso) {
+      case 0:
+        if (_nombre.text.trim().isEmpty) return 'Escribe tu nombre para poder saludarte.';
+      case 1:
+        final dia = int.tryParse(_diaPago.text);
+        if (_diaPago.text.isNotEmpty && (dia == null || dia < 1 || dia > 31)) {
+          return 'El día de pago debe ser un número del 1 al 31.';
+        }
+      case 3:
+        if (_pin.text.isNotEmpty || _pinRepetido.text.isNotEmpty) {
+          if (_pin.text.length < 4) return 'Tu PIN debe tener al menos 4 números.';
+          if (_pin.text != _pinRepetido.text) {
+            return 'Los dos PIN no son iguales. Escríbelos otra vez con calma.';
+          }
+        }
+    }
+    return null;
+  }
+
+  void _continuar() {
+    final error = _validar();
+    setState(() => _error = error);
+    if (error != null) return;
+    FocusScope.of(context).unfocus();
+    if (_paso < _totalPasos - 1) {
+      _paginas.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    } else {
+      _terminar();
+    }
+  }
+
+  void _atras() {
+    setState(() => _error = null);
+    _paginas.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
+
+  void _terminar() {
+    // PUNTO DE CONEXIÓN: en la Fase 1 estos datos se guardan en la base de datos cifrada
+    // y el PIN se guarda protegido (nunca en texto simple).
+    final ajustes = ref.read(ajustesProvider.notifier);
+    ajustes.cambiarNombre(_nombre.text);
+    ajustes.guardarDatosIniciales(
+      moneda: _moneda,
+      ingresoMensualCentimos: textoACentimos(_ingreso.text),
+      diaPago: int.tryParse(_diaPago.text),
+      bancos: {..._bancos},
+    );
+    context.go('/tutorial');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    final ultimo = _paso == _totalPasos - 1;
+
+    return Scaffold(
+      body: SafeArea(
+        child: AnchoMaximo(
+          child: Padding(
+            padding: const EdgeInsets.all(Espacio.pantalla),
+            child: Column(
+              children: [
+                // Barra de avance + "Paso X de 5"
+                Row(
+                  children: [
+                    if (_paso > 0)
+                      IconButton(
+                        tooltip: 'Volver al paso anterior',
+                        onPressed: _atras,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                      ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: (_paso + 1) / _totalPasos,
+                          minHeight: 8,
+                          backgroundColor: c.borde,
+                          color: c.primarioTexto,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Espacio.m),
+                    Text('Paso ${_paso + 1} de $_totalPasos', style: textos.bodySmall),
+                  ],
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _paginas,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onPageChanged: (i) => setState(() => _paso = i),
+                    children: [
+                      _pasoNombre(context),
+                      _pasoMoneda(context),
+                      _pasoBancos(context),
+                      _pasoSeguridad(context),
+                      _pasoPermisos(context),
+                    ],
+                  ),
+                ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Espacio.s),
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline, color: c.gastoTexto, size: 20),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(_error!, style: TextStyle(color: c.gastoTexto, fontSize: 14)),
+                        ),
+                      ],
+                    ),
+                  ),
+                BotonPrincipal(
+                  texto: ultimo ? 'Terminar' : 'Continuar',
+                  icono: ultimo ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                  alPresionar: _continuar,
+                ),
+                if (_paso == 0)
+                  TextButton(
+                    onPressed: () => context.go('/'),
+                    child: const Text('Saltar y ver la app de muestra'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _marco(BuildContext context, {required IconData icono, required String titulo, required String texto, required List<Widget> hijos}) {
+    final textos = Theme.of(context).textTheme;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: Espacio.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(child: Ilustracion(icono: icono, tamano: 110)),
+          const SizedBox(height: Espacio.l),
+          Text(titulo, style: textos.headlineSmall),
+          const SizedBox(height: Espacio.xs),
+          Text(texto, style: textos.bodyMedium?.copyWith(color: context.colores.textoSecundario)),
+          const SizedBox(height: Espacio.xl),
+          ...hijos,
+        ],
+      ),
+    );
+  }
+
+  Widget _pasoNombre(BuildContext context) => _marco(
+        context,
+        icono: Icons.waving_hand_outlined,
+        titulo: '¡Bienvenido a YupanaPay!',
+        texto: 'Te ayudaremos a ordenar tu dinero paso a paso. Primero, ¿cómo te llamas?',
+        hijos: [
+          CampoTexto(
+            controlador: _nombre,
+            etiqueta: '¿Cómo te llamas?',
+            pista: 'Escribe tu nombre',
+            icono: Icons.person_outline,
+            maximoCaracteres: 30,
+            accionTeclado: TextInputAction.done,
+          ),
+          const SizedBox(height: Espacio.s),
+          Text('Tu nombre se guarda solo en este celular.', style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
+
+  Widget _pasoMoneda(BuildContext context) => _marco(
+        context,
+        icono: Icons.payments_outlined,
+        titulo: 'Tu moneda y tus ingresos',
+        texto: 'Elige la moneda que más usas. Lo demás es opcional y nos ayuda a darte mejores consejos.',
+        hijos: [
+          Wrap(
+            spacing: Espacio.s,
+            children: [
+              ChipSeleccion(
+                texto: 'Soles (S/)',
+                seleccionado: _moneda == Moneda.soles,
+                alTocar: () => setState(() => _moneda = Moneda.soles),
+              ),
+              ChipSeleccion(
+                texto: r'Dólares (US$)',
+                seleccionado: _moneda == Moneda.dolares,
+                alTocar: () => setState(() => _moneda = Moneda.dolares),
+              ),
+            ],
+          ),
+          const SizedBox(height: Espacio.l),
+          CampoTexto(
+            controlador: _ingreso,
+            etiqueta: 'Ingreso mensual aproximado (opcional)',
+            pista: 'Ejemplo: 1500',
+            icono: Icons.account_balance_wallet_outlined,
+            teclado: const TextInputType.numberWithOptions(decimal: true),
+            formatos: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,7}([.,]\d{0,2})?'))],
+          ),
+          const SizedBox(height: Espacio.m),
+          CampoTexto(
+            controlador: _diaPago,
+            etiqueta: 'Día del mes en que te pagan (opcional)',
+            pista: 'Un número del 1 al 31',
+            icono: Icons.event_outlined,
+            teclado: TextInputType.number,
+            formatos: [FilteringTextInputFormatter.digitsOnly],
+            maximoCaracteres: 2,
+          ),
+        ],
+      );
+
+  Widget _pasoBancos(BuildContext context) => _marco(
+        context,
+        icono: Icons.account_balance_outlined,
+        titulo: '¿Qué bancos o billeteras usas?',
+        texto: 'Toca los que uses. Ya marcamos Banco de la Nación y Cuenta DNI; puedes cambiarlos después.',
+        hijos: [
+          Wrap(
+            spacing: Espacio.s,
+            runSpacing: Espacio.s,
+            children: [
+              for (final banco in _bancosDisponibles)
+                ChipSeleccion(
+                  texto: banco,
+                  seleccionado: _bancos.contains(banco),
+                  alTocar: () => setState(() {
+                    if (!_bancos.remove(banco)) _bancos.add(banco);
+                  }),
+                ),
+            ],
+          ),
+        ],
+      );
+
+  Widget _pasoSeguridad(BuildContext context) => _marco(
+        context,
+        icono: Icons.lock_outline,
+        titulo: 'Protege tu app',
+        texto: 'Crea un PIN para que solo tú puedas abrir YupanaPay. Si prefieres, déjalo vacío y hazlo después.',
+        hijos: [
+          CampoTexto(
+            controlador: _pin,
+            etiqueta: 'Crea tu PIN (4 a 6 números)',
+            icono: Icons.pin_outlined,
+            oculto: true,
+            teclado: TextInputType.number,
+            formatos: [FilteringTextInputFormatter.digitsOnly],
+            maximoCaracteres: 6,
+          ),
+          const SizedBox(height: Espacio.m),
+          CampoTexto(
+            controlador: _pinRepetido,
+            etiqueta: 'Repite tu PIN',
+            icono: Icons.pin_outlined,
+            oculto: true,
+            teclado: TextInputType.number,
+            formatos: [FilteringTextInputFormatter.digitsOnly],
+            maximoCaracteres: 6,
+          ),
+          const SizedBox(height: Espacio.s),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _huella,
+            onChanged: (valor) => setState(() => _huella = valor),
+            secondary: const Icon(Icons.fingerprint),
+            title: const Text('Usar mi huella'),
+            subtitle: const Text('Si tu celular tiene lector de huella'),
+          ),
+          const _NotaMuestra('En esta versión de muestra el PIN y la huella aún no bloquean la app. Se activan en la Fase 1.'),
+        ],
+      );
+
+  Widget _pasoPermisos(BuildContext context) {
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    return _marco(
+      context,
+      icono: Icons.verified_user_outlined,
+      titulo: 'Permisos, uno por uno',
+      texto: 'Con estos permisos la app puede anotar tus gastos sola. Todos son opcionales: '
+          'si dices "Ahora no", la app igual funciona y podrás activarlos luego en Ajustes.',
+      hijos: [
+        for (final p in _permisos)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Espacio.m),
+            child: Tarjeta(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(p.icono, color: c.primarioTexto),
+                      const SizedBox(width: Espacio.s),
+                      Expanded(child: Text(p.titulo, style: textos.titleSmall)),
+                    ],
+                  ),
+                  const SizedBox(height: Espacio.xs),
+                  Text(p.texto, style: textos.bodySmall),
+                  const SizedBox(height: Espacio.s),
+                  Wrap(
+                    spacing: Espacio.s,
+                    runSpacing: Espacio.s,
+                    children: [
+                      ChipSeleccion(
+                        texto: 'Permitir',
+                        seleccionado: _respuestasPermisos[p.id] == true,
+                        alTocar: () => setState(() => _respuestasPermisos[p.id] = true),
+                      ),
+                      ChipSeleccion(
+                        texto: 'Ahora no',
+                        seleccionado: _respuestasPermisos[p.id] == false,
+                        alTocar: () => setState(() => _respuestasPermisos[p.id] = false),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const _NotaMuestra('En esta versión de muestra no se pide ningún permiso real a tu celular. Eso llega en las Fases 2 y 3.'),
+      ],
+    );
+  }
+}
+
+/// Nota amarilla que aclara qué parte es solo de muestra en la Fase 0.
+class _NotaMuestra extends StatelessWidget {
+  const _NotaMuestra(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    return Container(
+      padding: const EdgeInsets.all(Espacio.m),
+      decoration: BoxDecoration(color: c.acento, borderRadius: BorderRadius.circular(Radios.campo)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: c.sobreAcento),
+          const SizedBox(width: Espacio.s),
+          Expanded(
+            child: Text(
+              texto,
+              style: TextStyle(color: c.sobreAcento, fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

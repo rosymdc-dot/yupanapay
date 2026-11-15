@@ -1,0 +1,240 @@
+// Qué hace: pantalla de AJUSTES: tu nombre, categorías, fuentes de datos y permisos,
+//           seguridad, exportar a Excel, respaldo, modo oscuro, tutorial e información.
+// Lenguaje: Dart (Flutter).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/tema/app_colores.dart';
+import '../../core/tema/app_medidas.dart';
+import '../componentes/avisos.dart';
+import '../componentes/campo_texto.dart';
+import '../componentes/didacticos.dart';
+import '../componentes/exportar_excel.dart';
+import '../componentes/tarjeta.dart';
+import '../estado/proveedores.dart';
+
+class AjustesPantalla extends ConsumerWidget {
+  const AjustesPantalla({super.key});
+
+  Future<void> _editarNombre(BuildContext context, WidgetRef ref, String actual) async {
+    final controlador = TextEditingController(text: actual);
+    final nuevo = await showDialog<String>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('¿Cómo te llamas?'),
+        content: CampoTexto(
+          controlador: controlador,
+          etiqueta: 'Tu nombre',
+          pista: 'Ejemplo: Ana',
+          icono: Icons.person_outline,
+          maximoCaracteres: 30,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(contexto).pop(), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.of(contexto).pop(controlador.text),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (nuevo == null || !context.mounted) return;
+    if (nuevo.trim().isEmpty) {
+      mostrarAviso(
+        context,
+        'El nombre no puede quedar vacío. Escribe al menos una letra.',
+        tipo: TipoAviso.error,
+      );
+      return;
+    }
+    ref.read(ajustesProvider.notifier).cambiarNombre(nuevo);
+    mostrarAviso(context, '¡Listo! Te llamaremos ${nuevo.trim()}', tipo: TipoAviso.exito);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ajustes = ref.watch(ajustesProvider);
+    final textos = Theme.of(context).textTheme;
+
+    return Scaffold(
+      body: SafeArea(
+        child: AnchoMaximo(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(Espacio.pantalla, Espacio.l, Espacio.pantalla, Espacio.xxl),
+            children: [
+              Text('Ajustes', style: textos.headlineSmall),
+              const SizedBox(height: Espacio.m),
+              const AyudaPrimeraVez(
+                seccion: 'ajustes',
+                titulo: 'Aquí personalizas la app',
+                texto: 'Cambia tu nombre, activa el modo oscuro, exporta tus datos a Excel o vuelve a ver el tutorial.',
+              ),
+              const _Grupo('Tus datos'),
+              _Fila(
+                icono: Icons.person_outline,
+                titulo: 'Tu nombre',
+                detalle: ajustes.nombre.isEmpty ? 'Toca para escribirlo' : ajustes.nombre,
+                alTocar: () => _editarNombre(context, ref, ajustes.nombre),
+              ),
+              _Fila(
+                icono: Icons.category_outlined,
+                titulo: 'Categorías',
+                detalle: 'Crear, editar o eliminar, con su ícono y color',
+                alTocar: () => context.push('/proximamente/categorias'),
+              ),
+              const _Grupo('Captura automática'),
+              _Fila(
+                icono: Icons.notifications_outlined,
+                titulo: 'Fuentes de datos y permisos',
+                detalle: 'Notificaciones, SMS y correo. Puedes quitarlos cuando quieras',
+                alTocar: () => context.push('/proximamente/permisos'),
+              ),
+              _Fila(
+                icono: Icons.science_outlined,
+                titulo: 'Probar parser',
+                detalle: 'Pega un mensaje del banco y mira qué datos se leen',
+                alTocar: () => context.push('/proximamente/parser'),
+              ),
+              const _Grupo('Seguridad'),
+              _Fila(
+                icono: Icons.lock_outline,
+                titulo: 'PIN y huella',
+                detalle: 'Bloquea la app para que solo tú la abras',
+                alTocar: () => context.push('/proximamente/seguridad'),
+              ),
+              const _Grupo('Tus datos fuera de la app'),
+              _Fila(
+                icono: Icons.file_download_outlined,
+                titulo: 'Exportar a Excel',
+                detalle: 'Crea un archivo con tus movimientos para guardarlo o compartirlo. No borra nada',
+                alTocar: () => mostrarExportarExcel(context),
+              ),
+              _Fila(
+                icono: Icons.backup_outlined,
+                titulo: 'Respaldo y restauración',
+                detalle: 'Guarda una copia cifrada por si cambias de celular',
+                alTocar: () => context.push('/proximamente/respaldo'),
+              ),
+              const _Grupo('Apariencia y ayuda'),
+              _Fila(
+                icono: Icons.dark_mode_outlined,
+                titulo: 'Modo oscuro',
+                detalle: ajustes.modoOscuro ? 'Activado' : 'Desactivado',
+                final_: Switch(
+                  value: ajustes.modoOscuro,
+                  onChanged: (valor) => ref.read(ajustesProvider.notifier).cambiarModoOscuro(valor),
+                ),
+                alTocar: () => ref.read(ajustesProvider.notifier).cambiarModoOscuro(!ajustes.modoOscuro),
+              ),
+              _Fila(
+                icono: Icons.school_outlined,
+                titulo: 'Ver el tutorial otra vez',
+                detalle: 'Un repaso rápido de cómo usar la app',
+                alTocar: () => context.push('/tutorial', extra: true),
+              ),
+              _Fila(
+                icono: Icons.palette_outlined,
+                titulo: 'Sistema de diseño',
+                detalle: 'Colores, letras y componentes de YupanaPay',
+                alTocar: () => context.push('/sistema-diseno'),
+              ),
+              _Fila(
+                icono: Icons.info_outline,
+                titulo: 'Información de la app',
+                detalle: 'YupanaPay 0.1.0 · Fase 0 (datos de ejemplo)',
+                alTocar: () => showAboutDialog(
+                  context: context,
+                  applicationName: 'YupanaPay',
+                  applicationVersion: '0.1.0 · Fase 0',
+                  children: const [
+                    Text(
+                      'Tu dinero, claro y ordenado.\n\n'
+                      'Esta es la versión de muestra: los movimientos que ves son de ejemplo y lo que '
+                      'anotes se borra al cerrar la app. Desde la Fase 1 todo se guardará cifrado en tu celular.',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Grupo extends StatelessWidget {
+  const _Grupo(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Espacio.xl, bottom: Espacio.xs),
+      child: Semantics(
+        header: true,
+        child: Text(
+          texto,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colores.textoSecundario),
+        ),
+      ),
+    );
+  }
+}
+
+class _Fila extends StatelessWidget {
+  const _Fila({
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+    required this.alTocar,
+    this.final_,
+  });
+
+  final IconData icono;
+  final String titulo;
+  final String detalle;
+  final VoidCallback alTocar;
+
+  /// Lo que va a la derecha (por defecto, una flechita).
+  final Widget? final_;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Espacio.s),
+      child: Tarjeta(
+        padding: const EdgeInsets.symmetric(horizontal: Espacio.l, vertical: Espacio.m),
+        alTocar: alTocar,
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: c.primario.withAlpha(24),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icono, color: c.primarioTexto),
+            ),
+            const SizedBox(width: Espacio.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titulo, style: textos.titleSmall),
+                  Text(detalle, style: textos.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: Espacio.s),
+            final_ ?? Icon(Icons.chevron_right_rounded, color: c.decorativo),
+          ],
+        ),
+      ),
+    );
+  }
+}

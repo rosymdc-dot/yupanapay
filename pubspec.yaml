@@ -1,0 +1,35 @@
+# Qué hace: lista de "ingredientes" del proyecto (nombre, versión y paquetes que usa).
+# Lenguaje: YAML (archivo de configuración estándar de Flutter).
+name: yupanapay
+description: "YupanaPay: app de finanzas personales. Fase 0 (diseño con datos de ejemplo)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Traducciones al español de los componentes de Flutter (calendario, botones, etc.)
+  flutter_localizations:
+    sdk: flutter
+  # Gestión de estado
+  flutter_riverpod: ^2.5.1
+  # Navegación entre pantallas
+  go_router: ^14.2.0
+  # Gráficos interactivos (versión 0.69.x fijada a propósito para evitar cambios de API)
+  fl_chart: ^0.69.0
+  # Tipografía Nunito
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # Aquí van los archivos de la letra Nunito para que funcione sin internet (ver la guía).
+    - assets/google_fonts/

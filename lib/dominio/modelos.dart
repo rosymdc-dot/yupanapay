@@ -1,0 +1,137 @@
+// Qué hace: define QUÉ ES un movimiento y una categoría (los "moldes" de los datos).
+// Lenguaje: Dart. (Usa Color e IconData de Flutter solo para el ícono de la categoría.)
+import 'package:flutter/material.dart';
+
+enum TipoMovimiento { gasto, ingreso }
+
+enum Moneda { soles, dolares }
+
+enum MetodoPago { efectivo, tarjeta, yapePlin, bancoNacion, cuentaDni, otro }
+
+/// De dónde vino el dato. En la Fase 0 todo es de ejemplo.
+enum OrigenDato { manual, notificacion, sms, correo, importado }
+
+extension MetodoPagoTexto on MetodoPago {
+  String get etiqueta => switch (this) {
+        MetodoPago.efectivo => 'Efectivo',
+        MetodoPago.tarjeta => 'Tarjeta',
+        MetodoPago.yapePlin => 'Yape/Plin',
+        MetodoPago.bancoNacion => 'Banco de la Nación',
+        MetodoPago.cuentaDni => 'Cuenta DNI',
+        MetodoPago.otro => 'Otro',
+      };
+
+  IconData get icono => switch (this) {
+        MetodoPago.efectivo => Icons.payments_outlined,
+        MetodoPago.tarjeta => Icons.credit_card_outlined,
+        MetodoPago.yapePlin => Icons.qr_code_2_outlined,
+        MetodoPago.bancoNacion => Icons.account_balance_outlined,
+        MetodoPago.cuentaDni => Icons.badge_outlined,
+        MetodoPago.otro => Icons.more_horiz_outlined,
+      };
+}
+
+extension OrigenDatoTexto on OrigenDato {
+  String get etiqueta => switch (this) {
+        OrigenDato.manual => 'Lo anotaste tú',
+        OrigenDato.notificacion => 'Notificación del banco',
+        OrigenDato.sms => 'Mensaje SMS',
+        OrigenDato.correo => 'Correo del banco',
+        OrigenDato.importado => 'Importado de un archivo',
+      };
+
+  IconData get icono => switch (this) {
+        OrigenDato.manual => Icons.edit_outlined,
+        OrigenDato.notificacion => Icons.notifications_outlined,
+        OrigenDato.sms => Icons.sms_outlined,
+        OrigenDato.correo => Icons.mail_outline,
+        OrigenDato.importado => Icons.upload_file_outlined,
+      };
+}
+
+@immutable
+class Categoria {
+  const Categoria({
+    required this.id,
+    required this.nombre,
+    required this.icono,
+    required this.color,
+    required this.tipo,
+  });
+
+  final String id;
+  final String nombre;
+  final IconData icono;
+  final Color color;
+  final TipoMovimiento tipo;
+}
+
+@immutable
+class Movimiento {
+  const Movimiento({
+    required this.id,
+    required this.tipo,
+    required this.montoCentimos,
+    required this.categoriaId,
+    required this.fecha,
+    required this.metodo,
+    this.moneda = Moneda.soles,
+    this.nota = '',
+    this.comercio = '',
+    this.banco,
+    this.origen = OrigenDato.manual,
+    this.esGastoFijo = false,
+  });
+
+  final String id;
+  final TipoMovimiento tipo;
+
+  /// Monto en céntimos (S/ 25.50 = 2550) para que las sumas sean exactas.
+  final int montoCentimos;
+  final Moneda moneda;
+  final String categoriaId;
+  final DateTime fecha;
+  final MetodoPago metodo;
+  final String nota;
+  final String comercio;
+
+  /// Banco o billetera (por ejemplo "Banco de la Nación"). Null si fue en efectivo.
+  final String? banco;
+  final OrigenDato origen;
+  final bool esGastoFijo;
+
+  bool get esGasto => tipo == TipoMovimiento.gasto;
+
+  Movimiento copyWith({
+    TipoMovimiento? tipo,
+    int? montoCentimos,
+    String? categoriaId,
+    DateTime? fecha,
+    MetodoPago? metodo,
+    String? nota,
+  }) {
+    return Movimiento(
+      id: id,
+      tipo: tipo ?? this.tipo,
+      montoCentimos: montoCentimos ?? this.montoCentimos,
+      moneda: moneda,
+      categoriaId: categoriaId ?? this.categoriaId,
+      fecha: fecha ?? this.fecha,
+      metodo: metodo ?? this.metodo,
+      nota: nota ?? this.nota,
+      comercio: comercio,
+      // Si cambia el método de pago, el banco se actualiza con él.
+      banco: metodo == null ? banco : bancoDeMetodo(metodo),
+      origen: origen,
+      esGastoFijo: esGastoFijo,
+    );
+  }
+}
+
+/// Banco que corresponde a cada método de pago (para los filtros y resúmenes).
+String? bancoDeMetodo(MetodoPago metodo) => switch (metodo) {
+      MetodoPago.bancoNacion => 'Banco de la Nación',
+      MetodoPago.cuentaDni => 'Cuenta DNI',
+      MetodoPago.yapePlin => 'Yape/Plin',
+      _ => null,
+    };

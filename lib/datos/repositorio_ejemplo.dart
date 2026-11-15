@@ -1,0 +1,58 @@
+// Qué hace: versión de MUESTRA del repositorio. Guarda todo en la memoria del celular
+//           mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo).
+// Lenguaje: Dart.
+//
+// AQUÍ SE CONECTA LA LÓGICA REAL: en la Fase 1 este archivo se reemplaza por uno que
+// lee y escribe en la base de datos cifrada (Drift + SQLCipher).
+import '../dominio/modelos.dart';
+import 'datos_ejemplo.dart';
+import 'repositorio_finanzas.dart';
+
+class RepositorioEjemplo implements RepositorioFinanzas {
+  RepositorioEjemplo() : _movimientos = crearMovimientosEjemplo(DateTime.now());
+
+  final List<Movimiento> _movimientos;
+
+  /// Pequeña espera para imitar una base de datos y poder ver las pantallas de carga.
+  Future<void> _espera([int ms = 250]) => Future<void>.delayed(Duration(milliseconds: ms));
+
+  @override
+  Future<List<Movimiento>> obtenerMovimientos() async {
+    await _espera(700);
+    final copia = List<Movimiento>.of(_movimientos);
+    copia.sort((a, b) => b.fecha.compareTo(a.fecha)); // del más reciente al más antiguo
+    return copia;
+  }
+
+  @override
+  Future<void> guardarMovimiento(Movimiento movimiento) async {
+    await _espera();
+    _movimientos.add(movimiento);
+  }
+
+  @override
+  Future<void> editarMovimiento(Movimiento movimiento) async {
+    await _espera();
+    final posicion = _movimientos.indexWhere((m) => m.id == movimiento.id);
+    if (posicion >= 0) _movimientos[posicion] = movimiento;
+  }
+
+  @override
+  Future<void> eliminarMovimiento(String id) async {
+    await _espera();
+    _movimientos.removeWhere((m) => m.id == id);
+  }
+
+  @override
+  Future<List<Categoria>> obtenerCategorias() async => categoriasEjemplo;
+
+  @override
+  Future<String?> exportarExcel({
+    required DateTime desde,
+    required DateTime hasta,
+    required Set<String> hojas,
+  }) async {
+    await _espera(400);
+    return null; // Fase 1: aquí se generará el archivo .xlsx con el paquete `excel`.
+  }
+}

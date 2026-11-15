@@ -1,0 +1,6 @@
+Carpeta para la letra (tipografía) Nunito.
+
+Si copias aquí los archivos Nunito-Regular.ttf, Nunito-Medium.ttf, Nunito-SemiBold.ttf,
+Nunito-Bold.ttf y Nunito-ExtraBold.ttf, la app mostrará la letra Nunito sin necesitar internet.
+Mientras esta carpeta no tenga esos archivos, el APK instalado usará la letra normal de Android.
+La guía (GUIA_PASO_A_PASO.md, paso opcional "Letra Nunito") explica cómo conseguirlos.
