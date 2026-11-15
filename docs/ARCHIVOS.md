@@ -64,6 +64,7 @@ Carpeta: `lib/dominio/`
 | Archivo | Qué hace |
 |---|---|
 | `calculos.dart` | Todos los CÁLCULOS financieros (totales, por categoría, comparación de meses, tendencia). No dibuja nada: solo recibe movimientos y devuelve números. Tiene pruebas en test/calculos_test.dart. |
+| `lectores_mensajes.dart` | Los LECTORES de mensajes. Reciben el texto de un aviso (una notificación de Yape o un SMS del Banco de la Nación) y sacan los datos: si es ingreso o gasto, el monto, la persona y la fecha. Si el texto no calza EXACTO con un formato conocido, no adivinan: devuelven "no lo reconozco". |
 | `modelos.dart` | Define QUÉ ES un movimiento y una categoría (los "moldes" de los datos). |
 | `seguridad.dart` | Protege el PIN. El PIN nunca se guarda tal cual: se guarda una "huella matemática" (hash) que no se puede revertir. Para comprobar un PIN se calcula su huella y se compara con la guardada. |
 
@@ -115,6 +116,7 @@ Carpeta: `lib/ui/pantallas/`
 | `historial_pantalla.dart` | Pantalla de HISTORIAL: lista de movimientos agrupada por día, con buscador, filtros, total del período, detalle para editar o eliminar y exportar a Excel. |
 | `inicio_pantalla.dart` | Pantalla de INICIO: saludo, tarjeta con lo gastado en el mes, mini resumen, accesos rápidos y los últimos 5 movimientos. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
+| `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda nada: ni el mensaje ni un movimiento. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
 | `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella. |
 | `sistema_diseno_pantalla.dart` | Muestra el SISTEMA DE DISEÑO de YupanaPay en una sola pantalla: colores, tipografía, espaciado y componentes base. Se abre desde Ajustes. |
@@ -132,7 +134,9 @@ Carpeta: `test/`
 | `datos_reales_test.dart` | PRUEBAS con datos "de la vida real". Comprueban que Inicio, Historial y Estadísticas no fallan ni se desbordan con pocos datos, con solo ingresos, con gastos solo del mes pasado, con montos enormes, en un celular pequeño y con la letra agrandada; y que la moneda elegida se usa en toda la app. |
 | `marcas_fase2_test.dart` | PRUEBAS de la parte 2A. Comprueban las dos marcas nuevas de un movimiento: "por revisar" (lo registró la app sola; sí cuenta en los totales) y "entre mis cuentas" (no cuenta como gasto ni ingreso). También que una base de datos de la versión anterior se actualiza sin perder nada. |
 | `excel_test.dart` | PRUEBAS de la exportación a Excel. Comprueban que el archivo se crea, que trae las hojas pedidas con los montos correctos, que los textos raros (&, <, emojis) no lo rompen, y que solo entran los movimientos de las fechas elegidas. |
+| `lectores_mensajes_test.dart` | PRUEBAS de los lectores de mensajes. Usan los mensajes reales que pegó Ismael (mismo formato exacto; solo se cambiaron los nombres de personas por inventados) y comprueban que se lee bien el monto, el tipo, la persona y la fecha, y que un mensaje desconocido o apenas distinto NO se reconoce. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
+| `probar_lector_test.dart` | PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un mensaje conocido muestra los datos leídos, que con uno desconocido avisa que no lo reconoce, y que no se desborda en un celular pequeño con letra grande. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |
 

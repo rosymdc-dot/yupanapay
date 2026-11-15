@@ -189,9 +189,9 @@ class AjustesPantalla extends ConsumerWidget {
               ),
               _Fila(
                 icono: Icons.science_outlined,
-                titulo: 'Probar parser',
-                detalle: 'Pega un mensaje del banco y mira qué datos se leen',
-                alTocar: () => context.push('/proximamente/parser'),
+                titulo: 'Probar lector de mensajes',
+                detalle: 'Pega un mensaje de Yape o del banco y mira qué datos se leen',
+                alTocar: () => context.push('/probar-lector'),
               ),
               // TEMPORAL (Fase 2, parte 2A): sirve para probar la marca "por revisar" antes
               // de que la app lea notificaciones. Se quita en la parte 2F.

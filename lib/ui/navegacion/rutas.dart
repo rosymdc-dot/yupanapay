@@ -15,6 +15,7 @@ import '../pantallas/estadisticas_pantalla.dart';
 import '../pantallas/historial_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
 import '../pantallas/onboarding_pantalla.dart';
+import '../pantallas/probar_lector_pantalla.dart';
 import '../pantallas/proximamente_pantalla.dart';
 import '../pantallas/seguridad_pantalla.dart';
 import '../pantallas/sistema_diseno_pantalla.dart';
@@ -62,6 +63,7 @@ GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
     GoRoute(path: '/sistema-diseno', builder: (context, state) => const SistemaDisenoPantalla()),
     GoRoute(path: '/seguridad', builder: (context, state) => const SeguridadPantalla()),
     GoRoute(path: '/categorias', builder: (context, state) => const CategoriasPantalla()),
+    GoRoute(path: '/probar-lector', builder: (context, state) => const ProbarLectorPantalla()),
   ],
 );
 

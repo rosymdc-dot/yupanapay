@@ -4,9 +4,45 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-15 · Fase 2, parte 2A: marcas "por revisar" y "entre mis cuentas"
+## 2026-11-15 · Fase 2, parte 2B: los cuatro lectores de mensajes
 
 Estado: **falta que Ismael la pruebe en su celular.**
+
+- **Parte 2A confirmada:** Ismael la probó en su celular (sus datos de antes siguen ahí, y
+  las marcas "por revisar" y "entre mis cuentas" funcionan).
+- **Cuatro lectores**, escritos solo con los mensajes reales de Ismael. Cada uno recibe un
+  texto y saca tipo, monto, persona y fecha:
+  1. Yape, pago recibido con código de seguridad ("… te envió un pago por S/ 22.1. El cód.
+     de seguridad es: …"). Entiende montos sin ceros fijos: "10", "22.1", "2.45".
+  2. Yape, pago recibido desde un banco ("Yape! … te envió un pago por S/ 4.00").
+  3. Banco de la Nación, transferencia recibida (saca también el banco de origen).
+  4. Banco de la Nación, transferencia enviada (saca la fecha y hora; el mensaje no dice a
+     quién se envió).
+- **Son estrictos a propósito:** si un mensaje no calza exacto con uno de esos formatos, no
+  se reconoce. Por ejemplo, todavía no se reconocen otras operaciones del banco (retiro,
+  compra) ni montos con coma de miles ("1,500.00"), porque no hay un mensaje real de
+  ejemplo. Cuando llegue uno, se agrega.
+- **Pantalla nueva: Ajustes > Probar lector de mensajes.** Pegas un mensaje y muestra qué
+  entendió, o avisa que no lo reconoce. No guarda nada. Reemplaza a la fila "Probar parser"
+  que estaba como "próximamente".
+- **Todavía no se registra nada solo:** esta parte solo lee. Las reglas (mis cuentas,
+  duplicados, no reconocidos) son la 2C y leer las notificaciones del celular es la 2D.
+- **Nombres en las pruebas:** por decisión de Ismael, los mensajes de las pruebas usan
+  nombres inventados con el mismo formato exacto; no hay nombres reales en GitHub.
+- **Probado con pruebas automáticas:** los ejemplos reales de cada formato, mensajes
+  desconocidos o apenas distintos, y la pantalla (también en 320 de ancho con letra al
+  130%). **No probado:** nada en el celular todavía; el botón "Pegar" solo se puede probar
+  ahí.
+- **Archivos nuevos:** `lib/dominio/lectores_mensajes.dart`,
+  `lib/ui/pantallas/probar_lector_pantalla.dart`, `test/lectores_mensajes_test.dart`,
+  `test/probar_lector_test.dart`.
+- **Archivos modificados:** `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/ajustes_pantalla.dart`, `lib/ui/pantallas/proximamente_pantalla.dart`.
+- **Pruebas:** 129 pasan (antes 112).
+
+## 2026-11-15 · Fase 2, parte 2A: marcas "por revisar" y "entre mis cuentas"
+
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Plan de la Fase 2 aprobado por Ismael** (6 partes, 2A a 2F; está en `docs/PENDIENTES.md`).
   Ismael entregó sus mensajes reales de Yape y del Banco de la Nación.

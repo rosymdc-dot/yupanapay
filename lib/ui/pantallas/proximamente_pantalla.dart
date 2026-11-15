@@ -54,13 +54,6 @@ const Map<String, _Info> _secciones = {
         'para qué sirve cada uno, y podrás quitarlos cuando quieras.',
     fase: 'Fases 2 y 3',
   ),
-  'parser': (
-    titulo: 'Probar parser',
-    icono: Icons.science_outlined,
-    descripcion: 'Pegarás un mensaje de tu banco y verás qué datos lee la app: monto, fecha, comercio. '
-        'Se construye con tus mensajes reales, sin inventar formatos.',
-    fase: 'Fase 2',
-  ),
   'seguridad': (
     titulo: 'PIN y huella',
     icono: Icons.lock_outline,

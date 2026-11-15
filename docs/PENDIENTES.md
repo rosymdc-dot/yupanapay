@@ -7,16 +7,16 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 
 ## Ahora
 
-- [ ] **Ismael prueba la parte 2A en su celular** (`flutter run`) y confirma.
-- [ ] Después: parte 2B (los cuatro lectores de mensajes).
+- [ ] **Ismael prueba la parte 2B en su celular** (`flutter run`): Ajustes > Probar lector
+      de mensajes, pegando sus mensajes reales.
+- [ ] Después: parte 2C (las reglas).
 
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
-- [ ] **2A · Marcas "por revisar" y "entre mis cuentas".** Hecha; falta confirmarla en el
-      celular.
+- [x] **2A · Marcas "por revisar" y "entre mis cuentas"** (confirmada el 15 nov 2026).
 - [ ] **2B · Los cuatro lectores:** Yape al recibir (formatos A y B), Banco de la Nación
-      transferencia recibida y transferencia enviada. Con pantalla temporal para pegar un
-      mensaje y ver qué entendió.
+      transferencia recibida y transferencia enviada. Con pantalla para pegar un mensaje y
+      ver qué entendió. Hecha; falta confirmarla en el celular.
 - [ ] **2C · Las reglas:**
   - Mis propias cuentas: Ismael escribe su nombre completo en Ajustes; si el aviso viene de
     alguien con su nombre, queda "entre mis cuentas".
@@ -39,6 +39,8 @@ Pendiente dentro de la Fase 2, sin fecha:
       genera notificación. Por ahora se anotan a mano. Buscar otra forma.
 - [ ] Correo del Banco de la Nación: sí genera notificación de Gmail. Falta una captura de
       cómo se ve esa notificación en el celular.
+- [ ] Falta un ejemplo real de un monto de S/ 1,000 o más (para saber si lo escriben con
+      coma). Hasta entonces, esos mensajes no se reconocen.
 - [ ] Faltan ejemplos reales de: retiro, compra con tarjeta, Cuenta DNI y otros ingresos al
       Banco de la Nación que no sean transferencia. No inventar esos formatos.
 
