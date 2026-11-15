@@ -81,7 +81,7 @@ class AjustesPantalla extends ConsumerWidget {
                 icono: Icons.category_outlined,
                 titulo: 'Categorías',
                 detalle: 'Crear, editar o eliminar, con su ícono y color',
-                alTocar: () => context.push('/proximamente/categorias'),
+                alTocar: () => context.push('/categorias'),
               ),
               const _Grupo('Captura automática'),
               _Fila(

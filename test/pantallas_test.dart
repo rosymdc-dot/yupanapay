@@ -13,6 +13,7 @@ import 'package:yupanapay/datos/repositorio_drift.dart';
 import 'package:yupanapay/core/tema/app_tema.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
 import 'package:yupanapay/ui/pantallas/ajustes_pantalla.dart';
+import 'package:yupanapay/ui/pantallas/categorias_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/estadisticas_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/historial_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/inicio_pantalla.dart';
@@ -51,6 +52,7 @@ void main() {
     'Estadísticas': () => const EstadisticasPantalla(),
     'Ajustes': () => const AjustesPantalla(),
     'Seguridad (PIN)': () => const SeguridadPantalla(),
+    'Categorías': () => const CategoriasPantalla(),
     'Bienvenida': () => const OnboardingPantalla(),
   };
 

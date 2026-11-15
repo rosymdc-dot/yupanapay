@@ -15,8 +15,14 @@ abstract class RepositorioFinanzas {
   Future<void> eliminarMovimiento(String id);
   Future<List<Categoria>> obtenerCategorias();
 
+  /// Crea una categoría nueva o guarda los cambios de una que ya existe (mismo id).
+  Future<void> guardarCategoria(Categoria categoria);
+
+  /// Elimina una categoría. Sus movimientos NO se borran: pasan a la categoría [moverA].
+  Future<void> eliminarCategoria(String id, {required String moverA});
+
   /// Crea el archivo de Excel y devuelve su ubicación.
-  /// Devuelve null si todavía no está disponible (Fase 0).
+  /// Devuelve null si todavía no está disponible.
   Future<String?> exportarExcel({
     required DateTime desde,
     required DateTime hasta,

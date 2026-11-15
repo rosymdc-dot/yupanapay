@@ -108,6 +108,7 @@ Carpeta: `lib/ui/pantallas/`
 | `agregar_movimiento_pantalla.dart` | Pantalla para AGREGAR (o editar) un gasto o un ingreso: monto grande, categoría en cuadrícula, fecha, método de pago y nota. |
 | `ajustes_pantalla.dart` | Pantalla de AJUSTES: tu nombre, categorías, fuentes de datos y permisos, seguridad, exportar a Excel, respaldo, modo oscuro, tutorial e información. |
 | `bloqueo_pantalla.dart` | BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto o ponga su huella. Si olvidó el PIN, puede quitarlo demostrando que es el dueño del celular (con el bloqueo del propio teléfono). |
+| `categorias_pantalla.dart` | Pantalla de CATEGORÍAS (se abre desde Ajustes). Muestra las categorías de gastos y de ingresos, y permite crear una nueva, cambiarle el nombre, el ícono y el color, o eliminarla (sus movimientos pasan a "Otros", no se borran). |
 | `estadisticas_pantalla.dart` | Pantalla de ESTADÍSTICAS: selector Semana/Mes/Año, dona por categoría, barras con tendencia, comparación de los dos últimos meses, calendario de calor, resumen por método de pago y banco, y tarjetas con datos clave. |
 | `graficos.dart` | Los GRÁFICOS interactivos de Estadísticas: dona por categoría, barras con línea de tendencia, comparación de los dos últimos meses y calendario de calor. |
 | `historial_pantalla.dart` | Pantalla de HISTORIAL: lista de movimientos agrupada por día, con buscador, filtros, total del período, detalle para editar o eliminar y exportar a Excel. |
@@ -126,6 +127,7 @@ Carpeta: `test/`
 |---|---|
 | `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro, que la pantalla de bloqueo solo abre con el PIN correcto o la huella, y que el PIN olvidado se puede quitar con el bloqueo del celular. |
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
+| `categorias_test.dart` | PRUEBAS de las categorías. Comprueban que se pueden crear, editar y eliminar, que al eliminar una sus movimientos pasan a "Otros" (no se borran), que no se aceptan nombres vacíos o repetidos, y que la pantalla de Categorías funciona. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |

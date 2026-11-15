@@ -5,14 +5,14 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
-## Ahora (Fase 1, parte 1B-2: huella y PIN olvidado)
+## Ahora (Fase 1, parte 1C: categorías)
 
 - [ ] Compilar en el celular con `paso3_probar_en_celular.bat`.
-- [ ] Crear un PIN y activar "Entrar también con mi huella" en Ajustes > PIN y huella.
-- [ ] Cerrar la app del todo y abrirla: debe pedir la huella. Probar cancelar y entrar con el PIN.
-- [ ] En la pantalla de bloqueo, tocar "¿Olvidaste tu PIN?" y quitar el PIN con el bloqueo
-      del celular. Los movimientos deben seguir ahí.
-- [ ] Ismael confirma que la parte 1B-2 funciona.
+- [ ] En Ajustes > Categorías, crear una categoría con su ícono y color.
+- [ ] Agregar un gasto usando esa categoría nueva.
+- [ ] Editar la categoría (nombre, ícono o color) y ver el cambio en Historial.
+- [ ] Eliminarla: el gasto debe seguir en Historial, ahora en "Otros".
+- [ ] Ismael confirma que la parte 1C funciona.
 
 ## Ideas y cosas que faltan (escribe aquí, Ismael)
 
@@ -31,7 +31,7 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
       desarrollador de pago y revisión de Google).
 - [ ] Ojo para la Fase 2: Google Play restringe mucho las apps que leen SMS. Repartirla
       por APK directo no tiene ese problema; por Google Play habría que revisarlo antes.
-- [ ] Forma de recuperar el PIN olvidado (escrita en 1B-2, falta confirmar).
+- [x] Forma de recuperar el PIN olvidado (parte 1B-2).
 
 ## Por decidir
 
@@ -44,9 +44,9 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
 - [ ] **Fase 1**, en partes:
   - [x] 1A · Base de datos cifrada (confirmada el 14 nov 2026).
   - [x] 1B · Ajustes guardados, bienvenida solo la primera vez y PIN (confirmada el 15 nov 2026).
-  - [ ] 1B-2 · Huella y "olvidé mi PIN" con el bloqueo del celular (escrita, falta
-        confirmar en el celular).
-  - [ ] 1C · Categorías: crear, editar y eliminar desde Ajustes.
+  - [x] 1B-2 · Huella y "olvidé mi PIN" con el bloqueo del celular (confirmada el 15 nov 2026).
+  - [ ] 1C · Categorías: crear, editar y eliminar desde Ajustes (escrita, falta confirmar
+        en el celular).
   - [ ] 1D · Gráficos con datos reales: revisar Estadísticas con datos propios.
   - [ ] 1E · Exportar a Excel de verdad.
   - [ ] 1F · Foto del comprobante.

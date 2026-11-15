@@ -12,6 +12,7 @@ class RepositorioEjemplo implements RepositorioFinanzas {
   RepositorioEjemplo() : _movimientos = crearMovimientosEjemplo(DateTime.now());
 
   final List<Movimiento> _movimientos;
+  final List<Categoria> _categorias = List.of(categoriasEjemplo);
 
   /// Pequeña espera para imitar una base de datos y poder ver las pantallas de carga.
   Future<void> _espera([int ms = 250]) => Future<void>.delayed(Duration(milliseconds: ms));
@@ -44,7 +45,27 @@ class RepositorioEjemplo implements RepositorioFinanzas {
   }
 
   @override
-  Future<List<Categoria>> obtenerCategorias() async => categoriasEjemplo;
+  Future<List<Categoria>> obtenerCategorias() async => List.of(_categorias);
+
+  @override
+  Future<void> guardarCategoria(Categoria categoria) async {
+    final posicion = _categorias.indexWhere((c) => c.id == categoria.id);
+    if (posicion >= 0) {
+      _categorias[posicion] = categoria;
+    } else {
+      _categorias.add(categoria);
+    }
+  }
+
+  @override
+  Future<void> eliminarCategoria(String id, {required String moverA}) async {
+    for (var i = 0; i < _movimientos.length; i++) {
+      if (_movimientos[i].categoriaId == id) {
+        _movimientos[i] = _movimientos[i].copyWith(categoriaId: moverA);
+      }
+    }
+    _categorias.removeWhere((c) => c.id == id);
+  }
 
   @override
   Future<String?> exportarExcel({

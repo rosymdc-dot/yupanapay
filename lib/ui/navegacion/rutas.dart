@@ -10,6 +10,7 @@ import '../componentes/barra_navegacion.dart';
 import '../estado/proveedores.dart';
 import '../pantallas/agregar_movimiento_pantalla.dart';
 import '../pantallas/ajustes_pantalla.dart';
+import '../pantallas/categorias_pantalla.dart';
 import '../pantallas/estadisticas_pantalla.dart';
 import '../pantallas/historial_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
@@ -60,6 +61,7 @@ GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
     ),
     GoRoute(path: '/sistema-diseno', builder: (context, state) => const SistemaDisenoPantalla()),
     GoRoute(path: '/seguridad', builder: (context, state) => const SeguridadPantalla()),
+    GoRoute(path: '/categorias', builder: (context, state) => const CategoriasPantalla()),
   ],
 );
 

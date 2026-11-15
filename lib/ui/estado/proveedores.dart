@@ -62,6 +62,27 @@ final categoriasProvider = FutureProvider<List<Categoria>>(
   (ref) => ref.read(repositorioProvider).obtenerCategorias(),
 );
 
+/// Acciones sobre las categorías. Después de cada cambio se vuelven a leer de la base de
+/// datos, para que todas las pantallas muestren lo mismo.
+class AccionesCategorias {
+  AccionesCategorias(this._ref);
+  final Ref _ref;
+
+  Future<void> guardar(Categoria categoria) async {
+    await _ref.read(repositorioProvider).guardarCategoria(categoria);
+    _ref.invalidate(categoriasProvider);
+  }
+
+  /// Elimina la categoría y pasa sus movimientos a [moverA].
+  Future<void> eliminar(String id, {required String moverA}) async {
+    await _ref.read(repositorioProvider).eliminarCategoria(id, moverA: moverA);
+    _ref.invalidate(categoriasProvider);
+    _ref.invalidate(movimientosProvider);
+  }
+}
+
+final accionesCategoriasProvider = Provider<AccionesCategorias>(AccionesCategorias.new);
+
 /// Busca una categoría por su id. Si no existe, devuelve una genérica.
 Categoria categoriaPorId(List<Categoria> categorias, String id) {
   for (final c in categorias) {

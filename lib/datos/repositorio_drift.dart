@@ -90,6 +90,46 @@ class RepositorioDrift implements RepositorioFinanzas {
     return filas.map(_aCategoria).toList();
   }
 
+  @override
+  Future<void> guardarCategoria(Categoria categoria) async {
+    final existente = await (_bd.select(_bd.categorias)..where((t) => t.id.equals(categoria.id)))
+        .getSingleOrNull();
+    if (existente != null) {
+      // Ya existe: se cambian nombre, ícono y color; conserva su tipo y su posición.
+      await (_bd.update(_bd.categorias)..where((t) => t.id.equals(categoria.id))).write(
+        CategoriasCompanion(
+          nombre: Value(categoria.nombre),
+          iconoClave: Value(claveDeIcono(categoria.icono)),
+          color: Value(categoria.color.toARGB32()),
+        ),
+      );
+      return;
+    }
+    // Nueva: va al final de la lista.
+    final mayorOrden = _bd.categorias.orden.max();
+    final fila = await (_bd.selectOnly(_bd.categorias)..addColumns([mayorOrden])).getSingle();
+    await _bd.into(_bd.categorias).insert(
+          CategoriasCompanion.insert(
+            id: categoria.id,
+            nombre: categoria.nombre,
+            iconoClave: claveDeIcono(categoria.icono),
+            color: categoria.color.toARGB32(),
+            tipo: categoria.tipo,
+            orden: Value((fila.read(mayorOrden) ?? -1) + 1),
+          ),
+        );
+  }
+
+  @override
+  Future<void> eliminarCategoria(String id, {required String moverA}) async {
+    // Las dos cosas se hacen juntas: o se hacen ambas, o ninguna.
+    await _bd.transaction(() async {
+      await (_bd.update(_bd.movimientos)..where((t) => t.categoriaId.equals(id)))
+          .write(MovimientosCompanion(categoriaId: Value(moverA)));
+      await (_bd.delete(_bd.categorias)..where((t) => t.id.equals(id))).go();
+    });
+  }
+
   // ── Excel ──
 
   @override

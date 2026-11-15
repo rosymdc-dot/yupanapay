@@ -38,3 +38,47 @@ const categoriasIniciales = <CategoriaInicial>[
   CategoriaInicial('propina', 'Propina', 'regalo', Color(0xFF3BCEAC), TipoMovimiento.ingreso),
   CategoriaInicial('otros_ingresos', 'Otros ingresos', 'ahorro', Color(0xFF7FB069), TipoMovimiento.ingreso),
 ];
+
+/// Categorías "de respaldo": no se pueden eliminar, porque reciben los movimientos de
+/// cualquier categoría que se elimine.
+const idRespaldoGastos = 'otros';
+const idRespaldoIngresos = 'otros_ingresos';
+
+/// A qué categoría pasan los movimientos cuando se elimina una de este [tipo].
+String idRespaldoPara(TipoMovimiento tipo) =>
+    tipo == TipoMovimiento.gasto ? idRespaldoGastos : idRespaldoIngresos;
+
+/// True si la categoría es una de las de respaldo.
+bool esCategoriaDeRespaldo(String id) => id == idRespaldoGastos || id == idRespaldoIngresos;
+
+/// Colores que se pueden elegir para una categoría (los de la paleta de la app y afines).
+const coloresDeCategoria = <Color>[
+  Color(0xFF540D6E),
+  Color(0xFF9B5DE5),
+  Color(0xFFEE4266),
+  Color(0xFFF28C38),
+  Color(0xFFFFD23F),
+  Color(0xFF7FB069),
+  Color(0xFF0EAD69),
+  Color(0xFF3BCEAC),
+  Color(0xFF3B82C4),
+  Color(0xFF1B4965),
+  Color(0xFFB5651D),
+  Color(0xFF8A8A8A),
+];
+
+/// Largo máximo del nombre de una categoría.
+const largoMaximoNombreCategoria = 20;
+
+/// Revisa el nombre de una categoría. Devuelve un mensaje si hay un problema, o null.
+/// [otras] son las demás categorías del mismo tipo (sin la que se está editando).
+String? validarNombreCategoria(String nombre, Iterable<Categoria> otras) {
+  final limpio = nombre.trim();
+  if (limpio.isEmpty) return 'Escribe un nombre para la categoría.';
+  if (limpio.length > largoMaximoNombreCategoria) {
+    return 'El nombre puede tener como máximo $largoMaximoNombreCategoria letras.';
+  }
+  final repetido = otras.any((c) => c.nombre.trim().toLowerCase() == limpio.toLowerCase());
+  if (repetido) return 'Ya tienes una categoría con ese nombre.';
+  return null;
+}

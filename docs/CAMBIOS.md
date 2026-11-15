@@ -4,9 +4,33 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-15 · Fase 1, parte 1B-2: huella y PIN olvidado
+## 2026-11-15 · Fase 1, parte 1C: categorías
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Parte 1B-2 confirmada:** Ismael probó en su celular la huella y el PIN olvidado.
+- **Pantalla nueva: Ajustes > Categorías.** Muestra las categorías de gastos y de ingresos.
+  - **Crear:** nombre, ícono (24 para elegir) y color (12 para elegir).
+  - **Editar:** tocar una categoría para cambiarle nombre, ícono o color.
+  - **Eliminar:** pide confirmación y dice cuántos movimientos tiene. Esos movimientos no
+    se borran: pasan a "Otros" (o a "Otros ingresos").
+- **Reglas:** el nombre no puede quedar vacío, pasar de 20 letras ni repetirse dentro del
+  mismo tipo. "Otros" y "Otros ingresos" se pueden editar pero no eliminar, porque reciben
+  los movimientos de las categorías eliminadas.
+- Las categorías nuevas aparecen al final de la lista y también al agregar un movimiento.
+- **Archivos nuevos:** `lib/ui/pantallas/categorias_pantalla.dart`, `test/categorias_test.dart`.
+- **Archivos modificados:** `lib/datos/repositorio_finanzas.dart`,
+  `lib/datos/repositorio_drift.dart`, `lib/datos/repositorio_ejemplo.dart`,
+  `lib/datos/categorias_iniciales.dart` (reglas y colores), `lib/ui/estado/proveedores.dart`,
+  `lib/ui/navegacion/rutas.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `test/pantallas_test.dart`.
+- **Pruebas:** 62 pasan (antes 50). Las nuevas comprueban crear, editar y eliminar en la
+  base de datos, las reglas del nombre y el uso de la pantalla.
+- **Sin probar todavía:** cómo se ve y se siente la pantalla en el celular.
+
+## 2026-11-15 · Fase 1, parte 1B-2: huella y PIN olvidado
+
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Parte 1B confirmada:** Ismael probó en su celular el nombre guardado, la bienvenida una
   sola vez y el PIN.
@@ -32,8 +56,6 @@ Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el cel
   `pubspec.yaml` (paquete `local_auth`), `test/ajustes_y_pin_test.dart`.
 - **Pruebas:** 50 pasan (antes 44). Las nuevas usan un "celular de mentira" para comprobar
   la huella correcta e incorrecta y el flujo del PIN olvidado.
-- **Sin probar todavía:** el lector de huella real y los cambios de Android, que solo se
-  pueden comprobar en el celular.
 
 ## 2026-11-14 · Fase 1, parte 1B: ajustes guardados, bienvenida una sola vez y PIN
 
