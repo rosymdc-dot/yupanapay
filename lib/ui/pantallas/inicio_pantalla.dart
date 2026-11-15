@@ -136,6 +136,30 @@ class _Contenido extends StatelessWidget {
                       'Lo ideal es no gastar más hasta tu próximo ingreso.',
             ),
           ],
+          const SizedBox(height: Espacio.m),
+          // Yape no manda notificación cuando TÚ pagas, así que esos gastos se anotan a
+          // mano. Este botón abre el formulario con "Yape/Plin" ya elegido.
+          Tarjeta(
+            padding: const EdgeInsets.all(Espacio.m),
+            etiquetaAccesible: 'Anotar un pago que hiciste con Yape',
+            alTocar: () => context.push('/agregar', extra: MetodoPago.yapePlin),
+            child: Row(
+              children: [
+                Icon(MetodoPago.yapePlin.icono, color: c.primarioTexto),
+                const SizedBox(width: Espacio.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Pagué con Yape', style: textos.titleSmall),
+                      Text('Anótalo en unos toques: Yape no avisa cuando tú pagas.', style: textos.bodySmall),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: c.textoSecundario),
+              ],
+            ),
+          ),
           const TituloSeccion(
             'Accesos rápidos',
             accion: BotonInfo(

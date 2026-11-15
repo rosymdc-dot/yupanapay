@@ -132,9 +132,20 @@ class AccionesAvisos {
         // Del más antiguo al más reciente, para que las reglas vean el orden real.
         enEspera.sort((a, b) => a.recibidoEn.compareTo(b.recibidoEn));
         final registrador = _ref.read(registradorAvisosProvider);
-        final miNombre = _ref.read(ajustesProvider).nombreCompleto;
+        final ajustes = _ref.read(ajustesProvider);
+        final miNombre = ajustes.nombreCompleto;
         final listos = <String>[];
         for (final aviso in enEspera) {
+          // Si la persona apagó esta fuente en Registro automático, el aviso se descarta
+          // sin registrarlo ni guardarlo.
+          final encendida = switch (aviso.fuente) {
+            FuenteAviso.yape => ajustes.leerYape,
+            FuenteAviso.bancoNacion => ajustes.leerBancoNacion,
+          };
+          if (!encendida) {
+            listos.add(aviso.id);
+            continue;
+          }
           final resultado = await registrador.procesar(
             texto: aviso.texto,
             fuente: aviso.fuente,
@@ -229,6 +240,8 @@ class Ajustes {
   const Ajustes({
     this.nombre = '',
     this.nombreCompleto = '',
+    this.leerYape = true,
+    this.leerBancoNacion = true,
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -247,6 +260,11 @@ class Ajustes {
   /// Nombre completo, como aparece en los avisos del banco. Sirve para reconocer el dinero
   /// que la persona pasa entre sus propias cuentas.
   final String nombreCompleto;
+
+  /// Si la app anota sola los avisos de Yape, y los del Banco de la Nación. Solo valen si
+  /// además está dado el permiso de notificaciones del celular.
+  final bool leerYape;
+  final bool leerBancoNacion;
   final bool modoOscuro;
   final Moneda moneda;
   final int? ingresoMensualCentimos;
@@ -274,6 +292,8 @@ class Ajustes {
   Ajustes copyWith({
     String? nombre,
     String? nombreCompleto,
+    bool? leerYape,
+    bool? leerBancoNacion,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -289,6 +309,8 @@ class Ajustes {
     return Ajustes(
       nombre: nombre ?? this.nombre,
       nombreCompleto: nombreCompleto ?? this.nombreCompleto,
+      leerYape: leerYape ?? this.leerYape,
+      leerBancoNacion: leerBancoNacion ?? this.leerBancoNacion,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -307,6 +329,8 @@ class Ajustes {
   Ajustes sinPin() => Ajustes(
         nombre: nombre,
         nombreCompleto: nombreCompleto,
+        leerYape: leerYape,
+        leerBancoNacion: leerBancoNacion,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -320,6 +344,8 @@ class Ajustes {
   // ── Nombres con los que cada dato se guarda en la base de datos ──
   static const _kNombre = 'nombre';
   static const _kNombreCompleto = 'nombre_completo';
+  static const _kLeerYape = 'leer_yape';
+  static const _kLeerBancoNacion = 'leer_banco_nacion';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -345,6 +371,9 @@ class Ajustes {
     return Ajustes(
       nombre: g[_kNombre] ?? '',
       nombreCompleto: g[_kNombreCompleto] ?? '',
+      // Si nunca se guardó, vale "sí": lo que manda de verdad es el permiso del celular.
+      leerYape: g[_kLeerYape] != '0',
+      leerBancoNacion: g[_kLeerBancoNacion] != '0',
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -363,6 +392,8 @@ class Ajustes {
   Map<String, String?> paraGuardar() => {
         _kNombre: nombre,
         _kNombreCompleto: nombreCompleto,
+        _kLeerYape: leerYape ? '1' : '0',
+        _kLeerBancoNacion: leerBancoNacion ? '1' : '0',
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -405,6 +436,12 @@ class AjustesNotifier extends Notifier<Ajustes> {
   /// Cambia el nombre completo (el que aparece en los avisos del banco).
   Future<void> cambiarNombreCompleto(String nombre) =>
       _aplicar(state.copyWith(nombreCompleto: nombre.trim().replaceAll(RegExp(r'\s+'), ' ')));
+
+  /// Enciende o apaga el registro automático de una fuente (Yape o Banco de la Nación).
+  Future<void> cambiarLeerFuente(FuenteAviso fuente, bool activo) => _aplicar(switch (fuente) {
+        FuenteAviso.yape => state.copyWith(leerYape: activo),
+        FuenteAviso.bancoNacion => state.copyWith(leerBancoNacion: activo),
+      });
 
   /// Cambia cuánto se quiere guardar cada mes (0 = nada).
   Future<void> cambiarApartarAlMes(int centimos) =>

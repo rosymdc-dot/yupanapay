@@ -17,6 +17,7 @@ import 'package:yupanapay/datos/puente_avisos.dart';
 import 'package:yupanapay/datos/repositorio_drift.dart';
 import 'package:yupanapay/dominio/calculos.dart';
 import 'package:yupanapay/dominio/lectores_mensajes.dart';
+import 'package:yupanapay/dominio/modelos.dart';
 import 'package:yupanapay/ui/componentes/vigilante_avisos.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
 import 'package:yupanapay/ui/pantallas/permisos_pantalla.dart';
@@ -105,6 +106,36 @@ void main() {
     test('sin avisos en espera no pasa nada', () async {
       expect(await recoger(), 0);
       expect(await movimientos(), isEmpty);
+    });
+
+    test('si apago Yape, sus avisos se descartan y los del banco se siguen anotando', () async {
+      await app.read(ajustesProvider.notifier).cambiarLeerFuente(FuenteAviso.yape, false);
+      celular.enEspera.add(_yape('n1', _yapeDeOtro, noche));
+      celular.enEspera.add(_sms('sms1', _smsEnviada, noche));
+      expect(await recoger(), 1);
+      final lista = await RepositorioDrift(bd).obtenerMovimientos();
+      expect(lista.single.metodo, MetodoPago.bancoNacion);
+      expect(celular.enEspera, isEmpty, reason: 'el aviso apagado también sale de la espera');
+      expect(await app.read(registradorAvisosProvider).noEntendidos(), isEmpty);
+
+      // Al volver a encenderlo, los avisos nuevos de Yape se anotan otra vez.
+      await app.read(ajustesProvider.notifier).cambiarLeerFuente(FuenteAviso.yape, true);
+      celular.enEspera.add(_yape('n2', _yapeDeOtro, noche));
+      expect(await recoger(), 1);
+    });
+
+    test('el encendido de cada fuente se guarda y empieza en "sí"', () {
+      const nuevos = Ajustes();
+      expect(nuevos.leerYape, isTrue);
+      expect(nuevos.leerBancoNacion, isTrue);
+      final guardado = nuevos.copyWith(leerBancoNacion: false).paraGuardar();
+      final leidos = Ajustes.desdeGuardado({
+        for (final e in guardado.entries)
+          if (e.value != null) e.key: e.value!,
+      });
+      expect(leidos.leerYape, isTrue);
+      expect(leidos.leerBancoNacion, isFalse);
+      expect(Ajustes.desdeGuardado(const {}).leerYape, isTrue, reason: 'sin nada guardado vale "sí"');
     });
 
     test('un Yape de otra persona se registra con la hora en que llegó y sale de la espera', () async {

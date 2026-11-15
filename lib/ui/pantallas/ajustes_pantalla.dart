@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
-import '../../datos/categorias_iniciales.dart';
 import '../../dominio/modelos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/campo_texto.dart';
@@ -267,32 +266,6 @@ class AjustesPantalla extends ConsumerWidget {
                 detalle: 'Pega un mensaje de Yape o del banco y mira qué datos se leen',
                 alTocar: () => context.push('/probar-lector'),
               ),
-              // TEMPORAL (Fase 2, parte 2A): sirve para probar la marca "por revisar" antes
-              // de que la app lea notificaciones. Se quita en la parte 2F.
-              _Fila(
-                icono: Icons.bug_report_outlined,
-                titulo: 'Prueba: crear un movimiento "por revisar"',
-                detalle: 'Temporal. Crea un ingreso de prueba de ${formatoMonto(1000)}, como si lo hubiera registrado la app sola',
-                alTocar: () async {
-                  await ref.read(movimientosProvider.notifier).guardar(
-                        Movimiento(
-                          id: 'prueba${DateTime.now().microsecondsSinceEpoch}',
-                          tipo: TipoMovimiento.ingreso,
-                          montoCentimos: 1000,
-                          moneda: monedaDeLaApp,
-                          categoriaId: idRespaldoIngresos,
-                          fecha: DateTime.now(),
-                          metodo: MetodoPago.yapePlin,
-                          nota: 'Prueba de la Fase 2',
-                          banco: bancoDeMetodo(MetodoPago.yapePlin),
-                          origen: OrigenDato.notificacion,
-                          porRevisar: true,
-                        ),
-                      );
-                  if (!context.mounted) return;
-                  mostrarAviso(context, 'Listo. Míralo en Inicio o en Historial', tipo: TipoAviso.exito);
-                },
-              ),
               const _Grupo('Seguridad'),
               _Fila(
                 icono: Icons.lock_outline,
@@ -343,11 +316,11 @@ class AjustesPantalla extends ConsumerWidget {
               _Fila(
                 icono: Icons.info_outline,
                 titulo: 'Información de la app',
-                detalle: 'YupanaPay 0.2.0 · Fase 1 (tus datos se guardan cifrados)',
+                detalle: 'YupanaPay 0.2.0 · Fase 2 (anota sola tus avisos de Yape y del banco)',
                 alTocar: () => showAboutDialog(
                   context: context,
                   applicationName: 'YupanaPay',
-                  applicationVersion: '0.2.0 · Fase 1',
+                  applicationVersion: '0.2.0 · Fase 2',
                   children: const [
                     Text(
                       'Tu dinero, claro y ordenado.\n\n'

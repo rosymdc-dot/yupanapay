@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
+import '../../dominio/lectores_mensajes.dart';
 import '../componentes/botones.dart';
 import '../componentes/didacticos.dart';
 import '../componentes/tarjeta.dart';
@@ -20,6 +21,7 @@ class PermisosPantalla extends ConsumerWidget {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final activo = ref.watch(permisoDeAvisosProvider).asData?.value ?? false;
+    final ajustes = ref.watch(ajustesProvider);
     final sinAhorro = ref.watch(sinRestriccionDeBateriaProvider).asData?.value ?? false;
 
     return Scaffold(
@@ -114,6 +116,26 @@ class PermisosPantalla extends ConsumerWidget {
                         'actualiza sola.',
               ),
               if (activo) ...[
+                const TituloSeccion('¿Qué avisos anota?'),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: ajustes.leerYape,
+                  onChanged: (valor) => ref.read(ajustesProvider.notifier).cambiarLeerFuente(FuenteAviso.yape, valor),
+                  title: Text('Yape', style: textos.titleSmall),
+                  subtitle: Text('Los pagos que recibes en Yape.', style: textos.bodySmall),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: ajustes.leerBancoNacion,
+                  onChanged: (valor) =>
+                      ref.read(ajustesProvider.notifier).cambiarLeerFuente(FuenteAviso.bancoNacion, valor),
+                  title: Text('Banco de la Nación', style: textos.titleSmall),
+                  subtitle: Text('Los SMS del 20705: transferencias recibidas y enviadas.', style: textos.bodySmall),
+                ),
+                Text(
+                  'Si apagas uno, sus avisos se descartan: no se anotan ni se guardan.',
+                  style: textos.bodySmall,
+                ),
                 const TituloSeccion('Para que no deje de escuchar'),
                 Text(
                   sinAhorro

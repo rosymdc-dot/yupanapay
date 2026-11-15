@@ -4,6 +4,36 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 2, parte 2F: encender por banco, "Pagué con Yape" y limpieza
+
+Estado: **falta que Ismael la pruebe en su celular.** Con esto la Fase 2 queda completa en
+el código; lo que sigue es usarla y corregir lo que aparezca.
+
+- **Ismael confirmó que la app ya registra sola** sus avisos, y pidió seguir avanzando y
+  tener dónde avisar si algo no se registra.
+- **Dónde avisar de un problema:** sección nueva al inicio de `docs/PENDIENTES.md` ("Avisos
+  que no se registraron o se registraron mal") y una plantilla de Issue en GitHub
+  (`.github/ISSUE_TEMPLATE/aviso-no-registrado.md`). Claude los revisa al empezar cada sesión.
+- **Encender o apagar por banco:** en Ajustes > Registro automático hay dos interruptores,
+  Yape y Banco de la Nación. Si apagas uno, sus avisos se descartan: no se anotan ni se
+  guardan. Empiezan encendidos.
+- **"Pagué con Yape":** botón nuevo en Inicio. Yape no manda notificación cuando tú pagas,
+  así que esos gastos se anotan a mano; el botón abre el formulario con "Yape/Plin" ya
+  elegido, y solo falta el monto y la categoría.
+- **Se quitó lo temporal:** la fila 'Prueba: crear un movimiento "por revisar"' de Ajustes y
+  el botón "Registrar como si acabara de llegar" de la pantalla de prueba. "Probar lector de
+  mensajes" vuelve a ser solo para mirar: no guarda nada.
+- **Ajustes > Información de la app** ahora dice "Fase 2".
+- **Probado:** 178 pruebas automáticas pasan (antes 179: se quitaron las 6 del botón
+  temporal y se agregaron 5 nuevas) y la app compila para Android.
+  **No probado:** nada de esta parte en el celular.
+- **Archivos nuevos:** `.github/ISSUE_TEMPLATE/aviso-no-registrado.md`.
+- **Archivos modificados:** `lib/ui/estado/proveedores.dart`, `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/agregar_movimiento_pantalla.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `lib/ui/pantallas/inicio_pantalla.dart`, `lib/ui/pantallas/permisos_pantalla.dart`,
+  `lib/ui/pantallas/probar_lector_pantalla.dart`, `test/avisos_del_celular_test.dart`,
+  `test/marcas_fase2_test.dart`, `test/probar_lector_test.dart`, `docs/PENDIENTES.md`.
+
 ## 2026-11-15 · Fase 2, parte 2E: que la escucha de avisos no se detenga
 
 Estado: **falta que Ismael la pruebe en su celular** (junto con la 2D).

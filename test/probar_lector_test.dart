@@ -1,8 +1,7 @@
 // Qué hace: PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un
 //           mensaje conocido muestra los datos leídos, que con uno desconocido avisa que
 //           no lo reconoce, y que no se desborda en un celular pequeño con letra grande.
-//           También el botón "Registrar", la pantalla "Mensajes que no entendí" y su
-//           aviso en Inicio.
+//           También la pantalla "Mensajes que no entendí" y su aviso en Inicio.
 // Lenguaje: Dart (flutter_test).
 import 'dart:io';
 
@@ -14,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yupanapay/core/tema/app_tema.dart';
 import 'package:yupanapay/datos/base_de_datos/base_de_datos.dart';
 import 'package:yupanapay/datos/registrador_avisos.dart';
-import 'package:yupanapay/datos/repositorio_drift.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
 import 'package:yupanapay/ui/pantallas/inicio_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/mensajes_no_entendidos_pantalla.dart';
@@ -87,16 +85,6 @@ Future<BaseDeDatos> _montar(
   return bd;
 }
 
-/// Toca el botón temporal "Registrar" y espera a que termine.
-Future<void> _registrar(WidgetTester tester) async {
-  final boton = find.text('Registrar como si acabara de llegar');
-  await tester.ensureVisible(boton);
-  await tester.pump();
-  await tester.tap(boton);
-  await _esperar(tester);
-  expect(tester.takeException(), isNull);
-}
-
 Future<void> _leer(WidgetTester tester, String mensaje) async {
   await tester.enterText(find.byType(TextField), mensaje);
   await tester.pump();
@@ -159,56 +147,6 @@ void main() {
     expect(find.text('BANCO DE CREDITO DEL PERU'), findsOneWidget);
   });
 
-  group('Botón "Registrar"', () {
-    testWidgets('un Yape de otra persona se guarda como movimiento por revisar', (tester) async {
-      final bd = await _montar(tester);
-      await _leer(tester, yape);
-      await _registrar(tester);
-      expect(find.textContaining('Se registró como movimiento "por revisar"'), findsOneWidget);
-      final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
-      expect(guardados!.single.montoCentimos, 2210);
-      expect(guardados.single.porRevisar, isTrue);
-    });
-
-    testWidgets('una transferencia con mi nombre se guarda como "entre mis cuentas"', (tester) async {
-      final bd = await _montar(tester);
-      await _leer(
-        tester,
-        'Has recibido una transferencia por S/ 24.00 de ANA LUCIA TORRES RUIZ desde BANCO DE CREDITO DEL PERU.',
-      );
-      await _registrar(tester);
-      expect(find.textContaining('el nombre del aviso es el tuyo'), findsOneWidget);
-      final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
-      expect(guardados!.single.entreMisCuentas, isTrue);
-    });
-
-    testWidgets('registrar dos veces la misma transferencia enviada no la duplica', (tester) async {
-      final bd = await _montar(tester, avisosPrevios: [enviada]);
-      await _leer(tester, enviada);
-      await _registrar(tester);
-      expect(find.textContaining('ya estaba registrado'), findsOneWidget);
-      final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
-      expect(guardados!.length, 1);
-    });
-
-    testWidgets('un mensaje desconocido no crea movimiento y va a "Mensajes que no entendí"', (tester) async {
-      final bd = await _montar(tester);
-      await _leer(tester, 'Efectuaste un(a) Retiro en/via Cajero de S/ 50.00');
-      await _registrar(tester);
-      expect(find.textContaining('Quedó guardado en "Mensajes que no entendí"'), findsOneWidget);
-      final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
-      expect(guardados, isEmpty);
-      final pendientes = await tester.runAsync(() => RegistradorAvisos(bd).noEntendidos());
-      expect(pendientes!.single.texto, 'Efectuaste un(a) Retiro en/via Cajero de S/ 50.00');
-    });
-
-    testWidgets('sin nombre completo guardado, la pantalla recuerda escribirlo', (tester) async {
-      await _montar(tester, nombreCompleto: '');
-      await _leer(tester, yape);
-      expect(find.textContaining('escribe tu nombre completo en Ajustes'), findsOneWidget);
-    });
-  });
-
   group('Mensajes que no entendí', () {
     const raro = 'Efectuaste un(a) Retiro en/via Cajero de S/ 50.00';
 
@@ -243,13 +181,10 @@ void main() {
   });
 
   testWidgets('un mensaje pegado con la hora y el título igual se lee, y se avisa', (tester) async {
-    final bd = await _montar(tester);
+    await _montar(tester);
     await _leer(tester, '8:57 p.m.\n\nConfirmación de Pago\n\nYape! ANA TORRES te envió un\npago por S/4.00');
     expect(find.text('Mensaje reconocido'), findsOneWidget);
     expect(find.text('S/ 4.00'), findsOneWidget);
     expect(find.textContaining('traía texto de más'), findsOneWidget);
-    await _registrar(tester);
-    final guardados = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
-    expect(guardados!.single.entreMisCuentas, isTrue, reason: 'ANA TORRES es el nombre del dueño en esta prueba');
   });
 }

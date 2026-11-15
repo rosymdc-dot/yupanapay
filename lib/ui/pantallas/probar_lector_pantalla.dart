@@ -1,38 +1,31 @@
 // Qué hace: pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de
-//           Yape o del Banco de la Nación y muestra qué datos entendió la app. Con el botón
-//           temporal "Registrar" lo procesa como si acabara de llegar al celular.
+//           Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda
+//           nada: ni el mensaje ni un movimiento.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
-import '../../datos/registrador_avisos.dart';
 import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../componentes/botones.dart';
-import '../componentes/didacticos.dart';
 import '../componentes/tarjeta.dart';
-import '../estado/proveedores.dart';
 
-class ProbarLectorPantalla extends ConsumerStatefulWidget {
+class ProbarLectorPantalla extends StatefulWidget {
   const ProbarLectorPantalla({super.key});
 
   @override
-  ConsumerState<ProbarLectorPantalla> createState() => _ProbarLectorState();
+  State<ProbarLectorPantalla> createState() => _ProbarLectorState();
 }
 
-class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
+class _ProbarLectorState extends State<ProbarLectorPantalla> {
   final _texto = TextEditingController();
 
   /// True cuando ya se tocó "Leer mensaje" (para mostrar el resultado).
   bool _leyo = false;
   AvisoPegado? _resultado;
-
-  /// Qué pasó al tocar "Registrar". Null si todavía no se tocó.
-  ResultadoAviso? _registro;
 
   @override
   void dispose() {
@@ -44,7 +37,6 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
     FocusScope.of(context).unfocus();
     setState(() {
       _leyo = true;
-      _registro = null;
       _resultado = leerAvisoPegado(_texto.text);
     });
   }
@@ -56,44 +48,19 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
     setState(() {
       _texto.text = texto;
       _leyo = false;
-      _registro = null;
     });
   }
 
   void _borrar() => setState(() {
         _texto.clear();
         _leyo = false;
-        _registro = null;
-      });
-
-  /// TEMPORAL (parte 2C): registra el mensaje como si acabara de llegar al celular, para
-  /// probar las reglas antes de que la app lea notificaciones de verdad (parte 2D).
-  Future<void> _registrar() async {
-    final resultado = await ref.read(accionesAvisosProvider).procesar(_resultado?.fragmento ?? _texto.text);
-    if (!mounted) return;
-    setState(() => _registro = resultado);
-  }
-
-  /// Explica en simple qué pasó al registrar.
-  static String _explicar(ResultadoAviso resultado) => switch (resultado) {
-        ResultadoAviso.registrado => 'Se registró como movimiento "por revisar". Míralo en Inicio o en Historial.',
-        ResultadoAviso.registradoEntreMisCuentas =>
-          'Se registró como dinero "entre mis cuentas": el nombre del aviso es el tuyo. No cuenta en los totales.',
-        ResultadoAviso.unidoConOtro =>
-          'Es la otra mitad de un envío de tu banco a tu Yape que ya estaba registrado. '
-              'Quedó un solo movimiento "entre mis cuentas".',
-        ResultadoAviso.repetido => 'Este aviso ya estaba registrado. No se hizo nada.',
-        ResultadoAviso.noEntendido =>
-          'No se registró. Quedó guardado en "Mensajes que no entendí" y verás el aviso en Inicio.',
-        ResultadoAviso.noEntendidoRepetido => 'Ya estaba en "Mensajes que no entendí". No se hizo nada.',
-      };
+        });
 
   @override
   Widget build(BuildContext context) {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final hayTexto = _texto.text.trim().isNotEmpty;
-    final miNombre = ref.watch(ajustesProvider.select((a) => a.nombreCompleto));
     OutlineInputBorder borde(Color color, [double ancho = 1.5]) => OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radios.campo),
           borderSide: BorderSide(color: color, width: ancho),
@@ -114,7 +81,7 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
             children: [
               Text(
                 'Pega aquí el texto de una notificación de Yape o de un SMS del Banco de la '
-                'Nación y mira qué entiende la app. Solo se guarda algo si tocas "Registrar".',
+                'Nación y mira qué entiende la app. Aquí no se guarda nada.',
                 style: textos.bodyMedium,
               ),
               const SizedBox(height: Espacio.l),
@@ -124,10 +91,7 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
                 maxLines: 8,
                 maxLength: 600,
                 style: TextStyle(fontSize: 16, color: c.texto),
-                onChanged: (_) => setState(() {
-                  _leyo = false;
-                  _registro = null;
-                }),
+                onChanged: (_) => setState(() => _leyo = false),
                 decoration: InputDecoration(
                   labelText: 'Texto del mensaje',
                   alignLabelWithHint: true,
@@ -172,23 +136,6 @@ class _ProbarLectorState extends ConsumerState<ProbarLectorPantalla> {
                   Text(
                     'Lo que pegaste traía texto de más (como la hora o el título). Lo ignoré y leí solo esto: '
                     '"${_resultado!.fragmento}"',
-                    style: textos.bodySmall,
-                  ),
-                ],
-                const SizedBox(height: Espacio.l),
-                if (_registro == null)
-                  BotonSecundario(
-                    texto: 'Registrar como si acabara de llegar',
-                    icono: Icons.playlist_add_check_rounded,
-                    alPresionar: _registrar,
-                  )
-                else
-                  DatoDidactico(_explicar(_registro!)),
-                if (miNombre.isEmpty) ...[
-                  const SizedBox(height: Espacio.s),
-                  Text(
-                    'Para que la app reconozca el dinero entre tus cuentas, escribe tu nombre '
-                    'completo en Ajustes > Tu nombre completo.',
                     style: textos.bodySmall,
                   ),
                 ],

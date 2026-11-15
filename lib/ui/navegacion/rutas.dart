@@ -54,7 +54,11 @@ GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
       path: '/agregar',
       builder: (context, state) {
         final extra = state.extra;
-        return AgregarMovimientoPantalla(existente: extra is Movimiento ? extra : null);
+        // Puede llegar un movimiento (para editarlo) o un método de pago ya elegido.
+        return AgregarMovimientoPantalla(
+          existente: extra is Movimiento ? extra : null,
+          metodoInicial: extra is MetodoPago ? extra : null,
+        );
       },
     ),
     GoRoute(

@@ -122,7 +122,7 @@ Carpeta: `lib/ui/pantallas/`
 | `mensajes_no_entendidos_pantalla.dart` | Pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que la app no supo leer, para que la persona los anote a mano, copie el texto (y así pedir que se agregue ese formato) o los descarte. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
 | `permisos_pantalla.dart` | Pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si está activado y lleva a los ajustes del celular para activarlo o quitarlo. |
-| `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. Con el botón temporal "Registrar" lo procesa como si acabara de llegar al celular. |
+| `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda nada: ni el mensaje ni un movimiento. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
 | `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella. |
 | `sistema_diseno_pantalla.dart` | Muestra el SISTEMA DE DISEÑO de YupanaPay en una sola pantalla: colores, tipografía, espaciado y componentes base. Se abre desde Ajustes. |
@@ -143,7 +143,7 @@ Carpeta: `test/`
 | `excel_test.dart` | PRUEBAS de la exportación a Excel. Comprueban que el archivo se crea, que trae las hojas pedidas con los montos correctos, que los textos raros (&, <, emojis) no lo rompen, y que solo entran los movimientos de las fechas elegidas. |
 | `lectores_mensajes_test.dart` | PRUEBAS de los lectores de mensajes. Usan los mensajes reales que pegó Ismael (mismo formato exacto; solo se cambiaron los nombres de personas por inventados) y comprueban que se lee bien el monto, el tipo, la persona y la fecha, y que un mensaje desconocido o apenas distinto NO se reconoce. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
-| `probar_lector_test.dart` | PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un mensaje conocido muestra los datos leídos, que con uno desconocido avisa que no lo reconoce, y que no se desborda en un celular pequeño con letra grande. También el botón "Registrar", la pantalla "Mensajes que no entendí" y su aviso en Inicio. |
+| `probar_lector_test.dart` | PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un mensaje conocido muestra los datos leídos, que con uno desconocido avisa que no lo reconoce, y que no se desborda en un celular pequeño con letra grande. También la pantalla "Mensajes que no entendí" y su aviso en Inicio. |
 | `reglas_avisos_test.dart` | PRUEBAS de las reglas de la parte 2C: reconocer el nombre del dueño de la app, no registrar dos veces el mismo aviso, unir el SMS del banco con la notificación de Yape de un mismo envío, y guardar aparte lo que no se entiende. Los mensajes tienen el formato real; los nombres son inventados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |
@@ -159,6 +159,7 @@ Carpeta: `test/`
 | `assets/google_fonts/` | Lugar opcional para los archivos de la tipografía Nunito. |
 | `README.md` | Presentación del proyecto. |
 | `GUIA_PASO_A_PASO.md` | Guía de instalación y lista de revisión de la Fase 0 (Parte F). |
+| `.github/ISSUE_TEMPLATE/` | Plantilla para avisar en GitHub que un aviso no se registró o se registró mal. |
 | `docs/CAMBIOS.md` | Registro de cada modificación. |
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
 

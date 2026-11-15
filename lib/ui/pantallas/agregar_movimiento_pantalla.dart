@@ -21,10 +21,14 @@ import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
 
 class AgregarMovimientoPantalla extends ConsumerStatefulWidget {
-  const AgregarMovimientoPantalla({super.key, this.existente});
+  const AgregarMovimientoPantalla({super.key, this.existente, this.metodoInicial});
 
   /// Si llega un movimiento, la pantalla funciona en modo "editar".
   final Movimiento? existente;
+
+  /// Método de pago que viene ya elegido al abrir (por ejemplo Yape, desde el botón
+  /// "Pagué con Yape" de Inicio). Si no se indica, empieza en efectivo.
+  final MetodoPago? metodoInicial;
 
   @override
   ConsumerState<AgregarMovimientoPantalla> createState() => _AgregarState();
@@ -57,7 +61,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
     _nota = TextEditingController(text: e?.nota ?? '');
     _categoriaId = e?.categoriaId;
     _fecha = e?.fecha ?? DateTime.now();
-    _metodo = e?.metodo ?? MetodoPago.efectivo;
+    _metodo = e?.metodo ?? widget.metodoInicial ?? MetodoPago.efectivo;
     _entreMisCuentas = e?.entreMisCuentas ?? false;
   }
 

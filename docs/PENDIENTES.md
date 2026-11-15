@@ -12,8 +12,10 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 - [ ] **Probar las partes 2D y 2E con avisos de verdad:** recibir un Yape, enviar del Banco
       de la Nación a Yape (debe quedar un solo movimiento "entre mis cuentas"), y repetirlo
       con la app cerrada y después de reiniciar el celular.
-- [ ] Después: parte 2F (encender o apagar por banco, registro rápido para pagos con Yape y
-      quitar los botones temporales).
+- [ ] **Probar la parte 2F:** apagar y encender Yape en Registro automático, y anotar un
+      pago con el botón "Pagué con Yape" de Inicio.
+- [ ] Con eso confirmado, la Fase 2 queda cerrada y se decide qué sigue (ver "Fases
+      siguientes").
 - [ ] Por comprobar con un SMS real del 20705: cómo entrega la app Mensajes ese aviso. El
       código está preparado para las dos formas habituales, pero no se ha visto ninguno.
 - [ ] Para repartir la app como APK: Android trata el "acceso a notificaciones" como
@@ -42,8 +44,8 @@ Marca: `[ ]` pendiente · `[x]` hecho.
       app "Mensajes". **Sin permiso de SMS** (Ismael quiere poder publicar en Play Store).
 - [ ] **2E · Que no falle** (hecha; falta confirmarla en el celular): app cerrada, reinicio
       del celular, ahorro de batería de Samsung.
-- [ ] **2F · Ajustes y registro rápido:** encender o apagar por banco, registro rápido para
-      los pagos con Yape, y quitar lo temporal (el botón de prueba de Ajustes).
+- [ ] **2F · Ajustes y registro rápido** (hecha; falta confirmarla en el celular): encender
+      o apagar por banco, botón "Pagué con Yape" y quitar lo temporal.
 
 Pendiente dentro de la Fase 2, sin fecha:
 
@@ -61,6 +63,18 @@ Pendiente dentro de la Fase 2, sin fecha:
 - [x] Conectar la carpeta con GitHub y abrirla en Visual Studio Code con Claude Code.
 - [x] Proponer el plan de la Fase 2 en partes.
 - [x] Ismael entregó sus mensajes reales de Yape y Banco de la Nación (15 nov 2026).
+
+## Avisos que no se registraron o se registraron mal (escribe aquí, Ismael)
+
+Si un Yape o un SMS del banco no se anota solo, se anota mal o cae en "Mensajes que no
+entendí", déjalo aquí (botón del lápiz en GitHub) o crea un "Issue" con la plantilla
+"Un aviso no se registró". Claude lo revisa al empezar cada sesión y lo corrige.
+
+Qué poner: el texto del aviso tal como llegó (cópialo desde Ajustes > Mensajes que no
+entendí), cuándo llegó y qué hizo la app. **Antes de pegarlo, cambia por XXXX los números de
+cuenta, DNI y celular.**
+
+- 
 
 ## Ideas y cosas que faltan (escribe aquí, Ismael)
 

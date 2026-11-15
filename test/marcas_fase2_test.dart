@@ -275,6 +275,30 @@ void main() {
       expect(revisado.origen, OrigenDato.notificacion);
     });
 
+    testWidgets('"Pagué con Yape" abre el formulario con Yape ya elegido y guarda un gasto', (tester) async {
+      final bd = await _montar(tester, const AgregarMovimientoPantalla(metodoInicial: MetodoPago.yapePlin), const []);
+      await tester.enterText(find.byType(TextField).first, '12.50');
+      await tester.pump();
+      await tester.ensureVisible(find.text('Comida'));
+      await tester.tap(find.text('Comida'));
+      await tester.pump();
+      await tester.tap(find.text('Guardar'));
+      await _esperar(tester);
+      expect(tester.takeException(), isNull);
+      final guardado = (await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos()))!.single;
+      expect(guardado.tipo, TipoMovimiento.gasto);
+      expect(guardado.montoCentimos, 1250);
+      expect(guardado.metodo, MetodoPago.yapePlin);
+      expect(guardado.banco, 'Yape/Plin');
+      expect(guardado.porRevisar, isFalse);
+    });
+
+    testWidgets('Inicio muestra el botón "Pagué con Yape"', (tester) async {
+      await _montar(tester, const InicioPantalla(), datos, tamano: const Size(320, 700), tamanoLetra: 1.3);
+      await tester.dragUntilVisible(find.text('Pagué con Yape'), find.byType(Scrollable).first, const Offset(0, -200));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('marcar "entre mis cuentas" al editar lo guarda así', (tester) async {
       final bd = await _montar(tester, AgregarMovimientoPantalla(existente: datos[1]), datos);
       await tester.tap(find.text('Es dinero entre mis cuentas'));
