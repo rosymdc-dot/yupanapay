@@ -1246,18 +1246,482 @@ class PreferenciasCompanion extends UpdateCompanion<FilaPreferencia> {
   }
 }
 
+class $AvisosTable extends Avisos with TableInfo<$AvisosTable, FilaAviso> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AvisosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _idAndroidMeta =
+      const VerificationMeta('idAndroid');
+  @override
+  late final GeneratedColumn<String> idAndroid = GeneratedColumn<String>(
+      'id_android', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  late final GeneratedColumnWithTypeConverter<FuenteAviso?, String> fuente =
+      GeneratedColumn<String>('fuente', aliasedName, true,
+              type: DriftSqlType.string, requiredDuringInsert: false)
+          .withConverter<FuenteAviso?>($AvisosTable.$converterfuenten);
+  static const VerificationMeta _senaMeta = const VerificationMeta('sena');
+  @override
+  late final GeneratedColumn<String> sena = GeneratedColumn<String>(
+      'sena', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _textoOriginalMeta =
+      const VerificationMeta('textoOriginal');
+  @override
+  late final GeneratedColumn<String> textoOriginal = GeneratedColumn<String>(
+      'texto_original', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _recibidoEnMeta =
+      const VerificationMeta('recibidoEn');
+  @override
+  late final GeneratedColumn<DateTime> recibidoEn = GeneratedColumn<DateTime>(
+      'recibido_en', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _reconocidoMeta =
+      const VerificationMeta('reconocido');
+  @override
+  late final GeneratedColumn<bool> reconocido = GeneratedColumn<bool>(
+      'reconocido', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("reconocido" IN (0, 1))'));
+  static const VerificationMeta _movimientoIdMeta =
+      const VerificationMeta('movimientoId');
+  @override
+  late final GeneratedColumn<String> movimientoId = GeneratedColumn<String>(
+      'movimiento_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        idAndroid,
+        fuente,
+        sena,
+        textoOriginal,
+        recibidoEn,
+        reconocido,
+        movimientoId
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'avisos';
+  @override
+  VerificationContext validateIntegrity(Insertable<FilaAviso> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('id_android')) {
+      context.handle(_idAndroidMeta,
+          idAndroid.isAcceptableOrUnknown(data['id_android']!, _idAndroidMeta));
+    }
+    if (data.containsKey('sena')) {
+      context.handle(
+          _senaMeta, sena.isAcceptableOrUnknown(data['sena']!, _senaMeta));
+    }
+    if (data.containsKey('texto_original')) {
+      context.handle(
+          _textoOriginalMeta,
+          textoOriginal.isAcceptableOrUnknown(
+              data['texto_original']!, _textoOriginalMeta));
+    }
+    if (data.containsKey('recibido_en')) {
+      context.handle(
+          _recibidoEnMeta,
+          recibidoEn.isAcceptableOrUnknown(
+              data['recibido_en']!, _recibidoEnMeta));
+    } else if (isInserting) {
+      context.missing(_recibidoEnMeta);
+    }
+    if (data.containsKey('reconocido')) {
+      context.handle(
+          _reconocidoMeta,
+          reconocido.isAcceptableOrUnknown(
+              data['reconocido']!, _reconocidoMeta));
+    } else if (isInserting) {
+      context.missing(_reconocidoMeta);
+    }
+    if (data.containsKey('movimiento_id')) {
+      context.handle(
+          _movimientoIdMeta,
+          movimientoId.isAcceptableOrUnknown(
+              data['movimiento_id']!, _movimientoIdMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaAviso map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaAviso(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idAndroid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id_android']),
+      fuente: $AvisosTable.$converterfuenten.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}fuente'])),
+      sena: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sena'])!,
+      textoOriginal: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}texto_original'])!,
+      recibidoEn: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}recibido_en'])!,
+      reconocido: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}reconocido'])!,
+      movimientoId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}movimiento_id']),
+    );
+  }
+
+  @override
+  $AvisosTable createAlias(String alias) {
+    return $AvisosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FuenteAviso, String, String> $converterfuente =
+      const EnumNameConverter<FuenteAviso>(FuenteAviso.values);
+  static JsonTypeConverter2<FuenteAviso?, String?, String?> $converterfuenten =
+      JsonTypeConverter2.asNullable($converterfuente);
+}
+
+class FilaAviso extends DataClass implements Insertable<FilaAviso> {
+  final String id;
+
+  /// Identificador que le pone Android a la notificación (llega en la parte 2D). Null si
+  /// el aviso se pegó a mano en la pantalla de prueba.
+  final String? idAndroid;
+
+  /// De qué app vino (Yape o Banco de la Nación). Null si no se sabe.
+  final FuenteAviso? fuente;
+
+  /// La "seña" que hace único al aviso (ver dominio/reglas_avisos.dart). Vacía si no tiene.
+  final String sena;
+
+  /// El texto del aviso, SOLO si no se entendió. Vacío en los demás.
+  final String textoOriginal;
+  final DateTime recibidoEn;
+
+  /// True si algún lector lo entendió.
+  final bool reconocido;
+
+  /// El movimiento que se registró (o al que se unió) con este aviso.
+  final String? movimientoId;
+  const FilaAviso(
+      {required this.id,
+      this.idAndroid,
+      this.fuente,
+      required this.sena,
+      required this.textoOriginal,
+      required this.recibidoEn,
+      required this.reconocido,
+      this.movimientoId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || idAndroid != null) {
+      map['id_android'] = Variable<String>(idAndroid);
+    }
+    if (!nullToAbsent || fuente != null) {
+      map['fuente'] =
+          Variable<String>($AvisosTable.$converterfuenten.toSql(fuente));
+    }
+    map['sena'] = Variable<String>(sena);
+    map['texto_original'] = Variable<String>(textoOriginal);
+    map['recibido_en'] = Variable<DateTime>(recibidoEn);
+    map['reconocido'] = Variable<bool>(reconocido);
+    if (!nullToAbsent || movimientoId != null) {
+      map['movimiento_id'] = Variable<String>(movimientoId);
+    }
+    return map;
+  }
+
+  AvisosCompanion toCompanion(bool nullToAbsent) {
+    return AvisosCompanion(
+      id: Value(id),
+      idAndroid: idAndroid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(idAndroid),
+      fuente:
+          fuente == null && nullToAbsent ? const Value.absent() : Value(fuente),
+      sena: Value(sena),
+      textoOriginal: Value(textoOriginal),
+      recibidoEn: Value(recibidoEn),
+      reconocido: Value(reconocido),
+      movimientoId: movimientoId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movimientoId),
+    );
+  }
+
+  factory FilaAviso.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaAviso(
+      id: serializer.fromJson<String>(json['id']),
+      idAndroid: serializer.fromJson<String?>(json['idAndroid']),
+      fuente: $AvisosTable.$converterfuenten
+          .fromJson(serializer.fromJson<String?>(json['fuente'])),
+      sena: serializer.fromJson<String>(json['sena']),
+      textoOriginal: serializer.fromJson<String>(json['textoOriginal']),
+      recibidoEn: serializer.fromJson<DateTime>(json['recibidoEn']),
+      reconocido: serializer.fromJson<bool>(json['reconocido']),
+      movimientoId: serializer.fromJson<String?>(json['movimientoId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'idAndroid': serializer.toJson<String?>(idAndroid),
+      'fuente': serializer
+          .toJson<String?>($AvisosTable.$converterfuenten.toJson(fuente)),
+      'sena': serializer.toJson<String>(sena),
+      'textoOriginal': serializer.toJson<String>(textoOriginal),
+      'recibidoEn': serializer.toJson<DateTime>(recibidoEn),
+      'reconocido': serializer.toJson<bool>(reconocido),
+      'movimientoId': serializer.toJson<String?>(movimientoId),
+    };
+  }
+
+  FilaAviso copyWith(
+          {String? id,
+          Value<String?> idAndroid = const Value.absent(),
+          Value<FuenteAviso?> fuente = const Value.absent(),
+          String? sena,
+          String? textoOriginal,
+          DateTime? recibidoEn,
+          bool? reconocido,
+          Value<String?> movimientoId = const Value.absent()}) =>
+      FilaAviso(
+        id: id ?? this.id,
+        idAndroid: idAndroid.present ? idAndroid.value : this.idAndroid,
+        fuente: fuente.present ? fuente.value : this.fuente,
+        sena: sena ?? this.sena,
+        textoOriginal: textoOriginal ?? this.textoOriginal,
+        recibidoEn: recibidoEn ?? this.recibidoEn,
+        reconocido: reconocido ?? this.reconocido,
+        movimientoId:
+            movimientoId.present ? movimientoId.value : this.movimientoId,
+      );
+  FilaAviso copyWithCompanion(AvisosCompanion data) {
+    return FilaAviso(
+      id: data.id.present ? data.id.value : this.id,
+      idAndroid: data.idAndroid.present ? data.idAndroid.value : this.idAndroid,
+      fuente: data.fuente.present ? data.fuente.value : this.fuente,
+      sena: data.sena.present ? data.sena.value : this.sena,
+      textoOriginal: data.textoOriginal.present
+          ? data.textoOriginal.value
+          : this.textoOriginal,
+      recibidoEn:
+          data.recibidoEn.present ? data.recibidoEn.value : this.recibidoEn,
+      reconocido:
+          data.reconocido.present ? data.reconocido.value : this.reconocido,
+      movimientoId: data.movimientoId.present
+          ? data.movimientoId.value
+          : this.movimientoId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaAviso(')
+          ..write('id: $id, ')
+          ..write('idAndroid: $idAndroid, ')
+          ..write('fuente: $fuente, ')
+          ..write('sena: $sena, ')
+          ..write('textoOriginal: $textoOriginal, ')
+          ..write('recibidoEn: $recibidoEn, ')
+          ..write('reconocido: $reconocido, ')
+          ..write('movimientoId: $movimientoId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, idAndroid, fuente, sena, textoOriginal,
+      recibidoEn, reconocido, movimientoId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaAviso &&
+          other.id == this.id &&
+          other.idAndroid == this.idAndroid &&
+          other.fuente == this.fuente &&
+          other.sena == this.sena &&
+          other.textoOriginal == this.textoOriginal &&
+          other.recibidoEn == this.recibidoEn &&
+          other.reconocido == this.reconocido &&
+          other.movimientoId == this.movimientoId);
+}
+
+class AvisosCompanion extends UpdateCompanion<FilaAviso> {
+  final Value<String> id;
+  final Value<String?> idAndroid;
+  final Value<FuenteAviso?> fuente;
+  final Value<String> sena;
+  final Value<String> textoOriginal;
+  final Value<DateTime> recibidoEn;
+  final Value<bool> reconocido;
+  final Value<String?> movimientoId;
+  final Value<int> rowid;
+  const AvisosCompanion({
+    this.id = const Value.absent(),
+    this.idAndroid = const Value.absent(),
+    this.fuente = const Value.absent(),
+    this.sena = const Value.absent(),
+    this.textoOriginal = const Value.absent(),
+    this.recibidoEn = const Value.absent(),
+    this.reconocido = const Value.absent(),
+    this.movimientoId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AvisosCompanion.insert({
+    required String id,
+    this.idAndroid = const Value.absent(),
+    this.fuente = const Value.absent(),
+    this.sena = const Value.absent(),
+    this.textoOriginal = const Value.absent(),
+    required DateTime recibidoEn,
+    required bool reconocido,
+    this.movimientoId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        recibidoEn = Value(recibidoEn),
+        reconocido = Value(reconocido);
+  static Insertable<FilaAviso> custom({
+    Expression<String>? id,
+    Expression<String>? idAndroid,
+    Expression<String>? fuente,
+    Expression<String>? sena,
+    Expression<String>? textoOriginal,
+    Expression<DateTime>? recibidoEn,
+    Expression<bool>? reconocido,
+    Expression<String>? movimientoId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (idAndroid != null) 'id_android': idAndroid,
+      if (fuente != null) 'fuente': fuente,
+      if (sena != null) 'sena': sena,
+      if (textoOriginal != null) 'texto_original': textoOriginal,
+      if (recibidoEn != null) 'recibido_en': recibidoEn,
+      if (reconocido != null) 'reconocido': reconocido,
+      if (movimientoId != null) 'movimiento_id': movimientoId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AvisosCompanion copyWith(
+      {Value<String>? id,
+      Value<String?>? idAndroid,
+      Value<FuenteAviso?>? fuente,
+      Value<String>? sena,
+      Value<String>? textoOriginal,
+      Value<DateTime>? recibidoEn,
+      Value<bool>? reconocido,
+      Value<String?>? movimientoId,
+      Value<int>? rowid}) {
+    return AvisosCompanion(
+      id: id ?? this.id,
+      idAndroid: idAndroid ?? this.idAndroid,
+      fuente: fuente ?? this.fuente,
+      sena: sena ?? this.sena,
+      textoOriginal: textoOriginal ?? this.textoOriginal,
+      recibidoEn: recibidoEn ?? this.recibidoEn,
+      reconocido: reconocido ?? this.reconocido,
+      movimientoId: movimientoId ?? this.movimientoId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (idAndroid.present) {
+      map['id_android'] = Variable<String>(idAndroid.value);
+    }
+    if (fuente.present) {
+      map['fuente'] =
+          Variable<String>($AvisosTable.$converterfuenten.toSql(fuente.value));
+    }
+    if (sena.present) {
+      map['sena'] = Variable<String>(sena.value);
+    }
+    if (textoOriginal.present) {
+      map['texto_original'] = Variable<String>(textoOriginal.value);
+    }
+    if (recibidoEn.present) {
+      map['recibido_en'] = Variable<DateTime>(recibidoEn.value);
+    }
+    if (reconocido.present) {
+      map['reconocido'] = Variable<bool>(reconocido.value);
+    }
+    if (movimientoId.present) {
+      map['movimiento_id'] = Variable<String>(movimientoId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AvisosCompanion(')
+          ..write('id: $id, ')
+          ..write('idAndroid: $idAndroid, ')
+          ..write('fuente: $fuente, ')
+          ..write('sena: $sena, ')
+          ..write('textoOriginal: $textoOriginal, ')
+          ..write('recibidoEn: $recibidoEn, ')
+          ..write('reconocido: $reconocido, ')
+          ..write('movimientoId: $movimientoId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BaseDeDatos extends GeneratedDatabase {
   _$BaseDeDatos(QueryExecutor e) : super(e);
   $BaseDeDatosManager get managers => $BaseDeDatosManager(this);
   late final $MovimientosTable movimientos = $MovimientosTable(this);
   late final $CategoriasTable categorias = $CategoriasTable(this);
   late final $PreferenciasTable preferencias = $PreferenciasTable(this);
+  late final $AvisosTable avisos = $AvisosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [movimientos, categorias, preferencias];
+      [movimientos, categorias, preferencias, avisos];
 }
 
 typedef $$MovimientosTableCreateCompanionBuilder = MovimientosCompanion
@@ -1907,6 +2371,224 @@ typedef $$PreferenciasTableProcessedTableManager = ProcessedTableManager<
     ),
     FilaPreferencia,
     PrefetchHooks Function()>;
+typedef $$AvisosTableCreateCompanionBuilder = AvisosCompanion Function({
+  required String id,
+  Value<String?> idAndroid,
+  Value<FuenteAviso?> fuente,
+  Value<String> sena,
+  Value<String> textoOriginal,
+  required DateTime recibidoEn,
+  required bool reconocido,
+  Value<String?> movimientoId,
+  Value<int> rowid,
+});
+typedef $$AvisosTableUpdateCompanionBuilder = AvisosCompanion Function({
+  Value<String> id,
+  Value<String?> idAndroid,
+  Value<FuenteAviso?> fuente,
+  Value<String> sena,
+  Value<String> textoOriginal,
+  Value<DateTime> recibidoEn,
+  Value<bool> reconocido,
+  Value<String?> movimientoId,
+  Value<int> rowid,
+});
+
+class $$AvisosTableFilterComposer
+    extends Composer<_$BaseDeDatos, $AvisosTable> {
+  $$AvisosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get idAndroid => $composableBuilder(
+      column: $table.idAndroid, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FuenteAviso?, FuenteAviso, String>
+      get fuente => $composableBuilder(
+          column: $table.fuente,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get sena => $composableBuilder(
+      column: $table.sena, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get textoOriginal => $composableBuilder(
+      column: $table.textoOriginal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get recibidoEn => $composableBuilder(
+      column: $table.recibidoEn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get reconocido => $composableBuilder(
+      column: $table.reconocido, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get movimientoId => $composableBuilder(
+      column: $table.movimientoId, builder: (column) => ColumnFilters(column));
+}
+
+class $$AvisosTableOrderingComposer
+    extends Composer<_$BaseDeDatos, $AvisosTable> {
+  $$AvisosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get idAndroid => $composableBuilder(
+      column: $table.idAndroid, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fuente => $composableBuilder(
+      column: $table.fuente, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sena => $composableBuilder(
+      column: $table.sena, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get textoOriginal => $composableBuilder(
+      column: $table.textoOriginal,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get recibidoEn => $composableBuilder(
+      column: $table.recibidoEn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get reconocido => $composableBuilder(
+      column: $table.reconocido, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get movimientoId => $composableBuilder(
+      column: $table.movimientoId,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$AvisosTableAnnotationComposer
+    extends Composer<_$BaseDeDatos, $AvisosTable> {
+  $$AvisosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get idAndroid =>
+      $composableBuilder(column: $table.idAndroid, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FuenteAviso?, String> get fuente =>
+      $composableBuilder(column: $table.fuente, builder: (column) => column);
+
+  GeneratedColumn<String> get sena =>
+      $composableBuilder(column: $table.sena, builder: (column) => column);
+
+  GeneratedColumn<String> get textoOriginal => $composableBuilder(
+      column: $table.textoOriginal, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recibidoEn => $composableBuilder(
+      column: $table.recibidoEn, builder: (column) => column);
+
+  GeneratedColumn<bool> get reconocido => $composableBuilder(
+      column: $table.reconocido, builder: (column) => column);
+
+  GeneratedColumn<String> get movimientoId => $composableBuilder(
+      column: $table.movimientoId, builder: (column) => column);
+}
+
+class $$AvisosTableTableManager extends RootTableManager<
+    _$BaseDeDatos,
+    $AvisosTable,
+    FilaAviso,
+    $$AvisosTableFilterComposer,
+    $$AvisosTableOrderingComposer,
+    $$AvisosTableAnnotationComposer,
+    $$AvisosTableCreateCompanionBuilder,
+    $$AvisosTableUpdateCompanionBuilder,
+    (FilaAviso, BaseReferences<_$BaseDeDatos, $AvisosTable, FilaAviso>),
+    FilaAviso,
+    PrefetchHooks Function()> {
+  $$AvisosTableTableManager(_$BaseDeDatos db, $AvisosTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvisosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AvisosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AvisosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String?> idAndroid = const Value.absent(),
+            Value<FuenteAviso?> fuente = const Value.absent(),
+            Value<String> sena = const Value.absent(),
+            Value<String> textoOriginal = const Value.absent(),
+            Value<DateTime> recibidoEn = const Value.absent(),
+            Value<bool> reconocido = const Value.absent(),
+            Value<String?> movimientoId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AvisosCompanion(
+            id: id,
+            idAndroid: idAndroid,
+            fuente: fuente,
+            sena: sena,
+            textoOriginal: textoOriginal,
+            recibidoEn: recibidoEn,
+            reconocido: reconocido,
+            movimientoId: movimientoId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            Value<String?> idAndroid = const Value.absent(),
+            Value<FuenteAviso?> fuente = const Value.absent(),
+            Value<String> sena = const Value.absent(),
+            Value<String> textoOriginal = const Value.absent(),
+            required DateTime recibidoEn,
+            required bool reconocido,
+            Value<String?> movimientoId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AvisosCompanion.insert(
+            id: id,
+            idAndroid: idAndroid,
+            fuente: fuente,
+            sena: sena,
+            textoOriginal: textoOriginal,
+            recibidoEn: recibidoEn,
+            reconocido: reconocido,
+            movimientoId: movimientoId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$AvisosTable, FilaAviso>(table),
+                    BaseReferences<_$BaseDeDatos, $AvisosTable, FilaAviso>(
+                        db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AvisosTableProcessedTableManager = ProcessedTableManager<
+    _$BaseDeDatos,
+    $AvisosTable,
+    FilaAviso,
+    $$AvisosTableFilterComposer,
+    $$AvisosTableOrderingComposer,
+    $$AvisosTableAnnotationComposer,
+    $$AvisosTableCreateCompanionBuilder,
+    $$AvisosTableUpdateCompanionBuilder,
+    (FilaAviso, BaseReferences<_$BaseDeDatos, $AvisosTable, FilaAviso>),
+    FilaAviso,
+    PrefetchHooks Function()>;
 
 class $BaseDeDatosManager {
   final _$BaseDeDatos _db;
@@ -1917,4 +2599,6 @@ class $BaseDeDatosManager {
       $$CategoriasTableTableManager(_db, _db.categorias);
   $$PreferenciasTableTableManager get preferencias =>
       $$PreferenciasTableTableManager(_db, _db.preferencias);
+  $$AvisosTableTableManager get avisos =>
+      $$AvisosTableTableManager(_db, _db.avisos);
 }

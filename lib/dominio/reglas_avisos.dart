@@ -1,0 +1,108 @@
+// Qué hace: las REGLAS para registrar un aviso ya leído: saber si el nombre del aviso es
+//           el del dueño de la app (dinero entre sus cuentas), armar la "seña" que permite
+//           notar un aviso repetido, y escribir la nota del movimiento. No guarda nada:
+//           solo decide.
+// Lenguaje: Dart.
+import 'lectores_mensajes.dart';
+import 'modelos.dart';
+
+/// Cuánto pueden separarse dos avisos de la misma operación (el SMS del banco y la
+/// notificación de Yape) para considerarlos una sola.
+const ventanaParaUnirAvisos = Duration(minutes: 5);
+
+/// Deja un nombre en MAYÚSCULAS, sin tildes ni signos, separado en palabras.
+/// La última palabra puede venir cortada con "*" (así los escribe Yape: "Rosa Dia*").
+List<String> _palabras(String nombre) {
+  const conTilde = 'ÁÉÍÓÚÜ';
+  const sinTilde = 'AEIOUU';
+  final mayusculas = nombre.toUpperCase();
+  final limpio = StringBuffer();
+  for (final letra in mayusculas.split('')) {
+    final i = conTilde.indexOf(letra);
+    limpio.write(i >= 0 ? sinTilde[i] : letra);
+  }
+  return limpio
+      .toString()
+      .replaceAll(RegExp(r'[^A-ZÑ* ]'), ' ')
+      .split(' ')
+      .where((p) => p.replaceAll('*', '').isNotEmpty)
+      .toList();
+}
+
+/// True si [personaDelAviso] es el dueño de la app, cuyo nombre completo es [miNombre].
+///
+/// Los bancos escriben el nombre de distintas formas ("ANA TORRES", "ANA LUCIA TORRES
+/// RUIZ", "Ana Tor*"). La regla: el aviso debe traer al menos dos palabras, y TODAS deben
+/// estar en mi nombre completo. Una palabra cortada con "*" vale si alguna palabra de mi
+/// nombre empieza así.
+bool esMiNombre(String personaDelAviso, String miNombre) {
+  final mias = _palabras(miNombre).map((p) => p.replaceAll('*', '')).toSet();
+  final delAviso = _palabras(personaDelAviso);
+  if (mias.length < 2 || delAviso.length < 2) return false;
+  for (final palabra in delAviso) {
+    if (palabra.endsWith('*')) {
+      final inicio = palabra.replaceAll('*', '');
+      if (!mias.any((mia) => mia.startsWith(inicio))) return false;
+    } else if (!mias.contains(palabra)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// La "seña" de un aviso: un texto corto que es igual solo si el aviso es el mismo.
+class SenaDeAviso {
+  const SenaDeAviso(this.texto, {this.vigencia});
+  final String texto;
+
+  /// Por cuánto tiempo otra seña igual se considera repetida. Null = siempre.
+  final Duration? vigencia;
+}
+
+/// Arma la seña de un aviso, o null si el aviso no trae nada que lo haga único.
+///
+/// - Transferencia enviada del banco: trae fecha y hora al segundo. Otra igual es, sin
+///   duda, el mismo aviso repetido.
+/// - Yape con código de seguridad: misma persona, monto y código dentro de una hora es el
+///   mismo aviso (el código tiene solo 3 números, así que con más tiempo podría repetirse
+///   en un pago distinto).
+/// - Los otros dos formatos no traen hora ni código: dos avisos iguales pueden ser dos
+///   pagos distintos, así que no tienen seña y se registran ambos.
+SenaDeAviso? senaDeAviso(AvisoLeido aviso) => switch (aviso.formato) {
+      FormatoAviso.bnTransferenciaEnviada =>
+        SenaDeAviso('bn-enviada|${aviso.montoCentimos}|${aviso.fecha!.toIso8601String()}'),
+      FormatoAviso.yapeRecibidoConCodigo => SenaDeAviso(
+          'yape-codigo|${aviso.persona.toUpperCase()}|${aviso.montoCentimos}|${aviso.codigoSeguridad}',
+          vigencia: const Duration(hours: 1),
+        ),
+      FormatoAviso.yapeRecibidoDesdeBanco || FormatoAviso.bnTransferenciaRecibida => null,
+    };
+
+/// La nota con la que se guarda el movimiento de un aviso.
+String notaDeAviso(AvisoLeido aviso, {required bool entreMisCuentas}) {
+  if (entreMisCuentas) {
+    return switch (aviso.formato) {
+      FormatoAviso.bnTransferenciaRecibida => 'De otra cuenta mía al Banco de la Nación',
+      _ => 'De otra cuenta mía a mi Yape',
+    };
+  }
+  return switch (aviso.formato) {
+    FormatoAviso.yapeRecibidoConCodigo || FormatoAviso.yapeRecibidoDesdeBanco => 'Yape de ${aviso.persona}',
+    FormatoAviso.bnTransferenciaRecibida => 'Transferencia de ${aviso.persona}',
+    FormatoAviso.bnTransferenciaEnviada => 'Transferencia enviada',
+  };
+}
+
+/// Nota del movimiento cuando se unen el SMS del banco ("enviaste") y la notificación de
+/// Yape ("recibiste") de una misma operación.
+const notaBancoAYape = 'De mi Banco de la Nación a mi Yape';
+
+/// True si este aviso es el lado "recibí en Yape" de un envío desde mi banco: es el único
+/// caso visto en que una sola operación genera dos avisos.
+bool esLlegadaAYapeDesdeBanco(AvisoLeido aviso) => aviso.formato == FormatoAviso.yapeRecibidoDesdeBanco;
+
+/// True si este aviso es el lado "salió de mi banco".
+bool esSalidaDeMiBanco(AvisoLeido aviso) => aviso.formato == FormatoAviso.bnTransferenciaEnviada;
+
+/// Categoría con la que entra un movimiento registrado solo (la persona la cambia al revisar).
+String categoriaInicialDe(TipoMovimiento tipo) => tipo == TipoMovimiento.gasto ? 'otros' : 'otros_ingresos';

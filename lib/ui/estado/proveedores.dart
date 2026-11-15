@@ -10,10 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utilidades/formato.dart';
 import '../../datos/base_de_datos/base_de_datos.dart';
 import '../../datos/base_de_datos/conexion_cifrada.dart';
+import '../../datos/registrador_avisos.dart';
 import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
 import '../../datos/repositorio_preferencias.dart';
 import '../../datos/servicio_biometria.dart';
+import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../../dominio/seguridad.dart';
 
@@ -62,6 +64,45 @@ final movimientosProvider =
 /// True cuando el Historial debe mostrar solo los movimientos "por revisar" (los que la
 /// app registró sola). Inicio lo enciende al tocar el aviso "Tienes movimientos por revisar".
 final soloPorRevisarProvider = StateProvider<bool>((ref) => false);
+
+/// El que registra los avisos (notificaciones) aplicando las reglas de la Fase 2.
+final registradorAvisosProvider = Provider<RegistradorAvisos>(
+  (ref) => RegistradorAvisos(ref.watch(baseDeDatosProvider)),
+);
+
+/// Los avisos que la app no entendió y esperan que la persona los anote a mano.
+final avisosNoEntendidosProvider = FutureProvider<List<AvisoNoEntendido>>(
+  (ref) => ref.watch(registradorAvisosProvider).noEntendidos(),
+);
+
+/// Acciones sobre los avisos. Después de cada una se vuelven a leer los datos, para que
+/// todas las pantallas muestren lo mismo.
+class AccionesAvisos {
+  AccionesAvisos(this._ref);
+  final Ref _ref;
+
+  /// Procesa un aviso como si acabara de llegar al celular.
+  Future<ResultadoAviso> procesar(String texto, {FuenteAviso? fuente, String? idAndroid}) async {
+    final resultado = await _ref.read(registradorAvisosProvider).procesar(
+          texto: texto,
+          fuente: fuente,
+          recibidoEn: DateTime.now(),
+          idAndroid: idAndroid,
+          miNombre: _ref.read(ajustesProvider).nombreCompleto,
+        );
+    _ref.invalidate(movimientosProvider);
+    _ref.invalidate(avisosNoEntendidosProvider);
+    return resultado;
+  }
+
+  /// Quita un aviso de "Mensajes que no entendí".
+  Future<void> descartar(String id) async {
+    await _ref.read(registradorAvisosProvider).descartar(id);
+    _ref.invalidate(avisosNoEntendidosProvider);
+  }
+}
+
+final accionesAvisosProvider = Provider<AccionesAvisos>(AccionesAvisos.new);
 
 final categoriasProvider = FutureProvider<List<Categoria>>(
   (ref) => ref.read(repositorioProvider).obtenerCategorias(),
@@ -116,6 +157,7 @@ final servicioBiometriaProvider = Provider<ServicioBiometria>((ref) => ServicioB
 class Ajustes {
   const Ajustes({
     this.nombre = '',
+    this.nombreCompleto = '',
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -130,6 +172,10 @@ class Ajustes {
   });
 
   final String nombre;
+
+  /// Nombre completo, como aparece en los avisos del banco. Sirve para reconocer el dinero
+  /// que la persona pasa entre sus propias cuentas.
+  final String nombreCompleto;
   final bool modoOscuro;
   final Moneda moneda;
   final int? ingresoMensualCentimos;
@@ -156,6 +202,7 @@ class Ajustes {
 
   Ajustes copyWith({
     String? nombre,
+    String? nombreCompleto,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -170,6 +217,7 @@ class Ajustes {
   }) {
     return Ajustes(
       nombre: nombre ?? this.nombre,
+      nombreCompleto: nombreCompleto ?? this.nombreCompleto,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -187,6 +235,7 @@ class Ajustes {
   /// Copia de estos ajustes pero sin PIN (y, por lo tanto, sin entrada con huella).
   Ajustes sinPin() => Ajustes(
         nombre: nombre,
+        nombreCompleto: nombreCompleto,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -199,6 +248,7 @@ class Ajustes {
 
   // ── Nombres con los que cada dato se guarda en la base de datos ──
   static const _kNombre = 'nombre';
+  static const _kNombreCompleto = 'nombre_completo';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -223,6 +273,7 @@ class Ajustes {
     const base = Ajustes();
     return Ajustes(
       nombre: g[_kNombre] ?? '',
+      nombreCompleto: g[_kNombreCompleto] ?? '',
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -240,6 +291,7 @@ class Ajustes {
   /// Convierte los ajustes en pares "clave = valor" para guardarlos (null = borrar).
   Map<String, String?> paraGuardar() => {
         _kNombre: nombre,
+        _kNombreCompleto: nombreCompleto,
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -278,6 +330,10 @@ class AjustesNotifier extends Notifier<Ajustes> {
   }
 
   void cambiarNombre(String nombre) => unawaited(_aplicar(state.copyWith(nombre: nombre.trim())));
+
+  /// Cambia el nombre completo (el que aparece en los avisos del banco).
+  Future<void> cambiarNombreCompleto(String nombre) =>
+      _aplicar(state.copyWith(nombreCompleto: nombre.trim().replaceAll(RegExp(r'\s+'), ' ')));
 
   /// Cambia cuánto se quiere guardar cada mes (0 = nada).
   Future<void> cambiarApartarAlMes(int centimos) =>

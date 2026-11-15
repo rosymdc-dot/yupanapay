@@ -4,9 +4,56 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-15 · Fase 2, parte 2B: los cuatro lectores de mensajes
+## 2026-11-15 · Fase 2, parte 2C: las reglas para registrar un aviso
 
 Estado: **falta que Ismael la pruebe en su celular.**
+
+- **Parte 2B confirmada** por Ismael. Pidió tener presente que más adelante se agregarán más
+  variantes de mensajes: los lectores están en una lista (`_lectores`), así que sumar uno
+  nuevo no toca a los demás.
+- **Nuevo ajuste: Ajustes > Tu nombre completo.** Sirve para reconocer el dinero entre
+  cuentas propias. Si un aviso dice que el dinero viene de alguien con ese nombre, el
+  movimiento queda "entre mis cuentas" y no cuenta en los totales. Reconoce el nombre
+  aunque venga más corto ("ANA TORRES"), en mayúsculas, sin tildes o cortado con asterisco
+  ("Ana Tor*"). Regla: el aviso debe traer al menos dos palabras y todas deben estar en el
+  nombre completo.
+- **Del banco a mi Yape = un solo movimiento.** Esa operación genera dos avisos (el SMS del
+  banco "enviaste" y la notificación de Yape "recibiste" con mi nombre). Si tienen el mismo
+  monto y llegan con menos de 5 minutos de diferencia, quedan como un solo movimiento
+  "entre mis cuentas", llegue primero el que llegue. Mientras no llega la pareja, la
+  transferencia enviada cuenta como gasto "por revisar".
+- **Repetidos:** la transferencia enviada trae fecha y hora exactas, así que otra igual
+  nunca se registra dos veces. El Yape con código de seguridad no se repite dentro de una
+  hora. Los otros dos formatos no traen hora ni código: dos avisos iguales pueden ser dos
+  pagos distintos, así que se registran ambos "por revisar" (cuando la app lea las
+  notificaciones, Android dirá si es la misma notificación repetida).
+- **Mensajes que no entendí:** lo que ningún lector reconoce no se registra. Se guarda su
+  texto en una lista nueva (Ajustes > Mensajes que no entendí), Inicio avisa cuántos hay, y
+  cada uno se puede anotar a mano, copiar o descartar.
+- **Privacidad:** de los avisos que sí se entienden no se guarda el texto, solo una seña
+  corta para no repetirlos. El texto se guarda únicamente en los no entendidos, hasta que
+  se descartan.
+- **Botón TEMPORAL en "Probar lector de mensajes":** "Registrar como si acabara de llegar".
+  Permite probar estas reglas pegando mensajes. Se quita en la 2F.
+- **Cambio en la base de datos (versión 2 a 3):** tabla nueva `avisos`. Los datos
+  anteriores se conservan.
+- **Probado con pruebas automáticas:** reconocer el nombre, cada regla de arriba (incluidos
+  los casos en que NO se deben unir dos avisos), la actualización de la base de datos (en
+  memoria), el botón "Registrar", la lista de no entendidos y su aviso en Inicio.
+  **No probado:** nada en el celular; el diálogo de "Tu nombre completo" solo se probó a
+  mano de código, no tiene prueba automática.
+- **Archivos nuevos:** `lib/dominio/reglas_avisos.dart`, `lib/datos/registrador_avisos.dart`,
+  `lib/ui/pantallas/mensajes_no_entendidos_pantalla.dart`, `test/reglas_avisos_test.dart`.
+- **Archivos modificados:** `lib/dominio/lectores_mensajes.dart`,
+  `lib/datos/base_de_datos/base_de_datos.dart` (y su `.g.dart`),
+  `lib/ui/estado/proveedores.dart`, `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/ajustes_pantalla.dart`, `lib/ui/pantallas/inicio_pantalla.dart`,
+  `lib/ui/pantallas/probar_lector_pantalla.dart`, `test/probar_lector_test.dart`.
+- **Pruebas:** 161 pasan (antes 129).
+
+## 2026-11-15 · Fase 2, parte 2B: los cuatro lectores de mensajes
+
+Estado: **confirmada** por Ismael el 15 nov 2026.
 
 - **Parte 2A confirmada:** Ismael la probó en su celular (sus datos de antes siguen ahí, y
   las marcas "por revisar" y "entre mis cuentas" funcionan).

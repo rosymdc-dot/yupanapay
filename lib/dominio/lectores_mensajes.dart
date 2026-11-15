@@ -29,6 +29,24 @@ extension FuenteAvisoTexto on FuenteAviso {
       };
 }
 
+/// Los formatos de mensaje que la app conoce. Para agregar una variante nueva: se suma un
+/// valor aquí, su lector más abajo y se anota en la lista `_lectores`.
+enum FormatoAviso {
+  yapeRecibidoConCodigo,
+  yapeRecibidoDesdeBanco,
+  bnTransferenciaRecibida,
+  bnTransferenciaEnviada,
+}
+
+extension FormatoAvisoTexto on FormatoAviso {
+  String get etiqueta => switch (this) {
+        FormatoAviso.yapeRecibidoConCodigo => 'Yape: pago recibido',
+        FormatoAviso.yapeRecibidoDesdeBanco => 'Yape: pago recibido desde un banco',
+        FormatoAviso.bnTransferenciaRecibida => 'Banco de la Nación: transferencia recibida',
+        FormatoAviso.bnTransferenciaEnviada => 'Banco de la Nación: transferencia enviada',
+      };
+}
+
 /// Lo que un lector entendió de un aviso.
 class AvisoLeido {
   const AvisoLeido({
@@ -44,8 +62,8 @@ class AvisoLeido {
 
   final FuenteAviso fuente;
 
-  /// Nombre, en simple, del formato que calzó (por ejemplo "Yape: pago recibido").
-  final String formato;
+  /// Cuál de los formatos conocidos calzó.
+  final FormatoAviso formato;
 
   /// Ingreso (recibiste dinero) o gasto (salió dinero).
   final TipoMovimiento tipo;
@@ -122,7 +140,7 @@ AvisoLeido? _yapeRecibidoConCodigo(String texto) {
   if (m == null || centimos == null) return null;
   return AvisoLeido(
     fuente: FuenteAviso.yape,
-    formato: 'Yape: pago recibido',
+    formato: FormatoAviso.yapeRecibidoConCodigo,
     tipo: TipoMovimiento.ingreso,
     montoCentimos: centimos,
     persona: m.group(1)!.trim(),
@@ -140,7 +158,7 @@ AvisoLeido? _yapeRecibidoDesdeBanco(String texto) {
   if (m == null || centimos == null) return null;
   return AvisoLeido(
     fuente: FuenteAviso.yape,
-    formato: 'Yape: pago recibido desde un banco',
+    formato: FormatoAviso.yapeRecibidoDesdeBanco,
     tipo: TipoMovimiento.ingreso,
     montoCentimos: centimos,
     persona: m.group(1)!.trim(),
@@ -159,7 +177,7 @@ AvisoLeido? _bnTransferenciaRecibida(String texto) {
   if (m == null || centimos == null) return null;
   return AvisoLeido(
     fuente: FuenteAviso.bancoNacion,
-    formato: 'Banco de la Nación: transferencia recibida',
+    formato: FormatoAviso.bnTransferenciaRecibida,
     tipo: TipoMovimiento.ingreso,
     montoCentimos: centimos,
     persona: m.group(2)!.trim(),
@@ -187,7 +205,7 @@ AvisoLeido? _bnTransferenciaEnviada(String texto) {
   if (fecha.day != dia || fecha.month != mes || fecha.hour != hora || fecha.minute != minuto) return null;
   return AvisoLeido(
     fuente: FuenteAviso.bancoNacion,
-    formato: 'Banco de la Nación: transferencia enviada',
+    formato: FormatoAviso.bnTransferenciaEnviada,
     tipo: TipoMovimiento.gasto,
     montoCentimos: centimos,
     fecha: fecha,

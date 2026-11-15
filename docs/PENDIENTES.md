@@ -7,17 +7,20 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 
 ## Ahora
 
-- [ ] **Ismael prueba la parte 2B en su celular** (`flutter run`): Ajustes > Probar lector
-      de mensajes, pegando sus mensajes reales.
-- [ ] Después: parte 2C (las reglas).
+- [ ] **Ismael prueba la parte 2C en su celular** (`flutter run`): escribe su nombre
+      completo en Ajustes y registra mensajes desde "Probar lector de mensajes".
+- [ ] Después: parte 2D (leer notificaciones; primer código en Kotlin y primer permiso).
+- [ ] Para la 2D hará falta saber el nombre interno de la app Yape y de la app "Mensajes"
+      del celular de Ismael, y cómo entrega Android cada notificación. Se averigua en el
+      celular, no se inventa.
 
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
 - [x] **2A · Marcas "por revisar" y "entre mis cuentas"** (confirmada el 15 nov 2026).
-- [ ] **2B · Los cuatro lectores:** Yape al recibir (formatos A y B), Banco de la Nación
+- [x] **2B · Los cuatro lectores:** Yape al recibir (formatos A y B), Banco de la Nación
       transferencia recibida y transferencia enviada. Con pantalla para pegar un mensaje y
-      ver qué entendió. Hecha; falta confirmarla en el celular.
-- [ ] **2C · Las reglas:**
+      ver qué entendió (confirmada el 15 nov 2026). Más adelante se agregarán más variantes.
+- [ ] **2C · Las reglas** (hecha; falta confirmarla en el celular):
   - Mis propias cuentas: Ismael escribe su nombre completo en Ajustes; si el aviso viene de
     alguien con su nombre, queda "entre mis cuentas".
   - Transferencia enviada (el SMS no dice a quién): se registra como gasto "por revisar". Si

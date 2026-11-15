@@ -20,6 +20,60 @@ import '../estado/proveedores.dart';
 class AjustesPantalla extends ConsumerWidget {
   const AjustesPantalla({super.key});
 
+  /// Pide el nombre completo, que sirve para reconocer el dinero entre cuentas propias.
+  Future<void> _editarNombreCompleto(BuildContext context, WidgetRef ref, String actual) async {
+    final controlador = TextEditingController(text: actual);
+    final nuevo = await showDialog<String>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('Tu nombre completo'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Escríbelo con todos tus nombres y apellidos, como sale en tu DNI. Cuando un '
+              'aviso de Yape o del banco diga que el dinero viene de ti, la app sabrá que es '
+              'dinero entre tus cuentas y no lo contará como ingreso.',
+            ),
+            const SizedBox(height: Espacio.m),
+            CampoTexto(
+              controlador: controlador,
+              etiqueta: 'Nombres y apellidos',
+              pista: 'Ejemplo: Ana Lucía Torres Ruiz',
+              icono: Icons.badge_outlined,
+              maximoCaracteres: 80,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(contexto).pop(), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.of(contexto).pop(controlador.text),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (nuevo == null || !context.mounted) return;
+    final palabras = nuevo.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).length;
+    if (palabras == 1) {
+      mostrarAviso(
+        context,
+        'Escribe al menos un nombre y un apellido, o déjalo vacío para no usarlo.',
+        tipo: TipoAviso.error,
+      );
+      return;
+    }
+    await ref.read(ajustesProvider.notifier).cambiarNombreCompleto(nuevo);
+    if (!context.mounted) return;
+    mostrarAviso(
+      context,
+      palabras == 0 ? 'Listo. La app ya no buscará tu nombre en los avisos' : '¡Listo! Nombre completo guardado',
+      tipo: TipoAviso.exito,
+    );
+  }
+
   Future<void> _editarNombre(BuildContext context, WidgetRef ref, String actual) async {
     final controlador = TextEditingController(text: actual);
     final nuevo = await showDialog<String>(
@@ -181,6 +235,24 @@ class AjustesPantalla extends ConsumerWidget {
                 alTocar: () => context.push('/categorias'),
               ),
               const _Grupo('Captura automática'),
+              _Fila(
+                icono: Icons.badge_outlined,
+                titulo: 'Tu nombre completo',
+                detalle: ajustes.nombreCompleto.isEmpty
+                    ? 'Toca para escribirlo. Sirve para reconocer el dinero entre tus cuentas'
+                    : ajustes.nombreCompleto,
+                alTocar: () => _editarNombreCompleto(context, ref, ajustes.nombreCompleto),
+              ),
+              _Fila(
+                icono: Icons.help_outline,
+                titulo: 'Mensajes que no entendí',
+                detalle: switch (ref.watch(avisosNoEntendidosProvider).asData?.value.length ?? 0) {
+                  0 => 'Nada pendiente',
+                  1 => 'Hay 1 por anotar a mano',
+                  final n => 'Hay $n por anotar a mano',
+                },
+                alTocar: () => context.push('/mensajes-no-entendidos'),
+              ),
               _Fila(
                 icono: Icons.notifications_outlined,
                 titulo: 'Fuentes de datos y permisos',

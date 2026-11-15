@@ -96,6 +96,7 @@ class _Contenido extends StatelessWidget {
               'Para anotar un gasto o un ingreso, toca el botón morado "+" de abajo.',
         ),
         _TarjetaMes(gastoMes: gastoMes, ingresoMes: ingresoMes, saldo: saldo),
+        const _AvisoNoEntendidos(),
         if (movimientos.isEmpty)
           EstadoVacio(
             icono: Icons.receipt_long_outlined,
@@ -210,6 +211,45 @@ class _AvisoPorRevisar extends ConsumerWidget {
           ),
           Icon(Icons.chevron_right_rounded, color: c.textoSecundario),
         ],
+      ),
+    );
+  }
+}
+
+/// Aviso de que llegaron mensajes de Yape o del banco que la app no supo leer. No se
+/// dibuja nada si no hay ninguno.
+class _AvisoNoEntendidos extends ConsumerWidget {
+  const _AvisoNoEntendidos();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cantidad = ref.watch(avisosNoEntendidosProvider).asData?.value.length ?? 0;
+    if (cantidad == 0) return const SizedBox.shrink();
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    final titulo = cantidad == 1 ? 'Hay 1 mensaje que no entendí' : 'Hay $cantidad mensajes que no entendí';
+    return Padding(
+      padding: const EdgeInsets.only(top: Espacio.m),
+      child: Tarjeta(
+        padding: const EdgeInsets.all(Espacio.m),
+        etiquetaAccesible: '$titulo. Toca para verlos',
+        alTocar: () => context.push('/mensajes-no-entendidos'),
+        child: Row(
+          children: [
+            Icon(Icons.help_outline, color: c.gastoTexto),
+            const SizedBox(width: Espacio.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titulo, style: textos.titleSmall),
+                  Text('No se registraron. Toca para anotarlos tú.', style: textos.bodySmall),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.textoSecundario),
+          ],
+        ),
       ),
     );
   }

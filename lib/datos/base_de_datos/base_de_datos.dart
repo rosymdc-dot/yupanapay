@@ -4,6 +4,7 @@
 // Lenguaje: Dart (Drift sobre SQLite).
 import 'package:drift/drift.dart';
 
+import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../categorias_iniciales.dart';
 
@@ -68,13 +69,44 @@ class Preferencias extends Table {
   Set<Column<Object>> get primaryKey => {clave};
 }
 
-@DriftDatabase(tables: [Movimientos, Categorias, Preferencias])
+/// Cada fila es un aviso (notificación o SMS) que la app ya procesó. Sirve para dos cosas:
+/// no registrar dos veces el mismo aviso, y guardar los que no se entendieron para que la
+/// persona los anote a mano. De los avisos entendidos NO se guarda el texto.
+@DataClassName('FilaAviso')
+class Avisos extends Table {
+  TextColumn get id => text()();
+
+  /// Identificador que le pone Android a la notificación (llega en la parte 2D). Null si
+  /// el aviso se pegó a mano en la pantalla de prueba.
+  TextColumn get idAndroid => text().nullable()();
+
+  /// De qué app vino (Yape o Banco de la Nación). Null si no se sabe.
+  TextColumn get fuente => textEnum<FuenteAviso>().nullable()();
+
+  /// La "seña" que hace único al aviso (ver dominio/reglas_avisos.dart). Vacía si no tiene.
+  TextColumn get sena => text().withDefault(const Constant(''))();
+
+  /// El texto del aviso, SOLO si no se entendió. Vacío en los demás.
+  TextColumn get textoOriginal => text().withDefault(const Constant(''))();
+  DateTimeColumn get recibidoEn => dateTime()();
+
+  /// True si algún lector lo entendió.
+  BoolColumn get reconocido => boolean()();
+
+  /// El movimiento que se registró (o al que se unió) con este aviso.
+  TextColumn get movimientoId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Movimientos, Categorias, Preferencias, Avisos])
 class BaseDeDatos extends _$BaseDeDatos {
   BaseDeDatos(super.conexion);
 
   /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +117,10 @@ class BaseDeDatos extends _$BaseDeDatos {
           if (desde < 2) {
             await m.addColumn(movimientos, movimientos.porRevisar);
             await m.addColumn(movimientos, movimientos.entreMisCuentas);
+          }
+          // Versión 3 (parte 2C): tabla nueva para los avisos procesados.
+          if (desde < 3) {
+            await m.createTable(avisos);
           }
         },
         onCreate: (m) async {
