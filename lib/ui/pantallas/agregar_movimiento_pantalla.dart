@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
+import '../../datos/categorias_iniciales.dart';
 import '../../dominio/modelos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/botones.dart';
@@ -39,7 +40,13 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
   bool _tocoMonto = false;
   bool _guardando = false;
 
+  /// True si es dinero pasado entre cuentas propias (no cuenta como gasto ni ingreso).
+  late bool _entreMisCuentas;
+
   bool get _editando => widget.existente != null;
+
+  /// True si se está revisando un movimiento que la app registró sola.
+  bool get _revisando => widget.existente?.porRevisar ?? false;
 
   @override
   void initState() {
@@ -51,6 +58,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
     _categoriaId = e?.categoriaId;
     _fecha = e?.fecha ?? DateTime.now();
     _metodo = e?.metodo ?? MetodoPago.efectivo;
+    _entreMisCuentas = e?.entreMisCuentas ?? false;
   }
 
   @override
@@ -72,7 +80,8 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
     return null;
   }
 
-  bool get _valido => (_centimos ?? 0) > 0 && _categoriaId != null;
+  /// Si es "entre mis cuentas", la categoría no hace falta: se usa "Otros" si no se eligió.
+  bool get _valido => (_centimos ?? 0) > 0 && (_categoriaId != null || _entreMisCuentas);
 
   Future<void> _elegirOtraFecha() async {
     final hoy = DateTime.now();
@@ -92,7 +101,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
 
   Future<void> _guardar() async {
     final centimos = _centimos;
-    final categoriaId = _categoriaId;
+    final categoriaId = _categoriaId ?? (_entreMisCuentas ? idRespaldoPara(_tipo) : null);
     if (centimos == null || centimos <= 0 || categoriaId == null) return;
     FocusScope.of(context).unfocus();
     setState(() => _guardando = true);
@@ -113,6 +122,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
             nota: _nota.text.trim(),
             banco: bancoDeMetodo(_metodo),
             origen: OrigenDato.manual,
+            entreMisCuentas: _entreMisCuentas,
           ),
         );
       } else {
@@ -124,6 +134,9 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
             fecha: _fecha,
             metodo: _metodo,
             nota: _nota.text.trim(),
+            entreMisCuentas: _entreMisCuentas,
+            // Al guardar, la persona ya lo revisó: se quita la marca "por revisar".
+            porRevisar: false,
           ),
         );
       }
@@ -181,6 +194,13 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                       texto: 'Elige si fue un gasto o un ingreso, escribe el monto y toca una categoría. '
                           'Lo demás es opcional. Al final, toca "Guardar".',
                     ),
+                    if (_revisando) ...[
+                      const DatoDidactico(
+                        'Este movimiento se registró solo. Revisa que esté bien, ponle su '
+                        'categoría y toca "Guardar".',
+                      ),
+                      const SizedBox(height: Espacio.m),
+                    ],
                     // --- Selector Gasto / Ingreso ---
                     Container(
                       padding: const EdgeInsets.all(4),
@@ -258,8 +278,21 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                           ),
                         ],
                       ),
+                    // --- ¿Es dinero entre mis cuentas? ---
+                    const SizedBox(height: Espacio.m),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _entreMisCuentas,
+                      onChanged: (valor) => setState(() => _entreMisCuentas = valor),
+                      secondary: Icon(Icons.swap_horiz_rounded, color: c.textoSecundario),
+                      title: Text('Es dinero entre mis cuentas', style: textos.titleSmall),
+                      subtitle: Text(
+                        'Por ejemplo, de tu banco a tu Yape. No cuenta como gasto ni como ingreso.',
+                        style: textos.bodySmall,
+                      ),
+                    ),
                     // --- Categoría en cuadrícula ---
-                    const TituloSeccion('Categoría'),
+                    TituloSeccion(_entreMisCuentas ? 'Categoría (opcional)' : 'Categoría'),
                     GridView.count(
                       crossAxisCount: 4,
                       shrinkWrap: true,
@@ -344,7 +377,9 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: Espacio.s),
                         child: Text(
-                          'Para guardar, escribe el monto y elige una categoría.',
+                          _entreMisCuentas
+                              ? 'Para guardar, escribe el monto.'
+                              : 'Para guardar, escribe el monto y elige una categoría.',
                           style: textos.bodySmall,
                           textAlign: TextAlign.center,
                         ),

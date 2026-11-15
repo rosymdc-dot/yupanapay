@@ -86,7 +86,7 @@ _Hoja _movimientos(List<Movimiento> movimientos, Map<String, Categoria> categori
     hoja.filas.add([
       _Fecha(m.fecha),
       _Texto(horaCorta(m.fecha)),
-      _Texto(m.esGasto ? 'Gasto' : 'Ingreso'),
+      _Texto(m.entreMisCuentas ? 'Entre mis cuentas' : (m.esGasto ? 'Gasto' : 'Ingreso')),
       _Texto(_nombreCategoria(categorias, m.categoriaId)),
       _Dinero(m.montoCentimos),
       _Texto(m.metodo.etiqueta),
@@ -155,7 +155,8 @@ _Hoja _porCategoria(List<Movimiento> movimientos, Map<String, Categoria> categor
   final hoja = _Hoja(hojaPorCategoria, [20, 10, 16, 14, 16]);
   hoja.titulos(['Categoría', 'Tipo', 'Total (${simboloMoneda()})', 'Movimientos', '% de su tipo']);
   for (final tipo in TipoMovimiento.values) {
-    final delTipo = movimientos.where((m) => m.tipo == tipo).toList();
+    // Lo que es "entre mis cuentas" no es gasto ni ingreso: no entra en este resumen.
+    final delTipo = movimientos.where((m) => m.tipo == tipo && m.cuentaEnTotales).toList();
     final total = totalPorTipo(delTipo, tipo);
     final sumas = <String, int>{};
     final cuentas = <String, int>{};

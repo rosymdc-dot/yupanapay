@@ -200,7 +200,7 @@ class _EstadisticasState extends ConsumerState<EstadisticasPantalla> {
     // ── Resumen por método de pago y por banco ──
     final porMetodo = <MetodoPago, int>{};
     final porBanco = <String, int>{};
-    for (final m in delPeriodo.where((m) => m.esGasto)) {
+    for (final m in delPeriodo.where((m) => m.esGasto && m.cuentaEnTotales)) {
       porMetodo[m.metodo] = (porMetodo[m.metodo] ?? 0) + m.montoCentimos;
       final banco = m.banco ?? 'Sin banco (efectivo u otro)';
       porBanco[banco] = (porBanco[banco] ?? 0) + m.montoCentimos;

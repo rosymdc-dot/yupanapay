@@ -79,6 +79,7 @@ class _Contenido extends StatelessWidget {
       categoriaTop = categoriaPorId(categorias, mayor.key).nombre;
     }
     final porDia = disponiblePorDia(saldo, hoy, apartarCentimos: apartar);
+    final porRevisar = movimientos.where((m) => m.porRevisar).length;
     final saludo = nombre.isEmpty ? '¡Hola! 👋' : '¡Hola, $nombre! 👋';
 
     return ListView(
@@ -104,6 +105,10 @@ class _Contenido extends StatelessWidget {
             alPresionar: () => context.push('/agregar'),
           )
         else ...[
+          if (porRevisar > 0) ...[
+            const SizedBox(height: Espacio.m),
+            _AvisoPorRevisar(cantidad: porRevisar),
+          ],
           const SizedBox(height: Espacio.m),
           Row(
             children: [
@@ -168,6 +173,44 @@ class _Contenido extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Aviso de que hay movimientos que la app registró sola y falta revisar. Al tocarlo,
+/// abre el Historial mostrando solo esos.
+class _AvisoPorRevisar extends ConsumerWidget {
+  const _AvisoPorRevisar({required this.cantidad});
+  final int cantidad;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colores;
+    final textos = Theme.of(context).textTheme;
+    final titulo = cantidad == 1 ? 'Tienes 1 movimiento por revisar' : 'Tienes $cantidad movimientos por revisar';
+    return Tarjeta(
+      padding: const EdgeInsets.all(Espacio.m),
+      etiquetaAccesible: '$titulo. Toca para verlos',
+      alTocar: () {
+        ref.read(soloPorRevisarProvider.notifier).state = true;
+        context.go('/historial');
+      },
+      child: Row(
+        children: [
+          Icon(Icons.fact_check_outlined, color: c.primarioTexto),
+          const SizedBox(width: Espacio.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: textos.titleSmall),
+                Text('Se registraron solos. Toca para ponerles categoría.', style: textos.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: c.textoSecundario),
+        ],
+      ),
     );
   }
 }

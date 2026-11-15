@@ -4,6 +4,44 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 2, parte 2A: marcas "por revisar" y "entre mis cuentas"
+
+Estado: **falta que Ismael la pruebe en su celular.**
+
+- **Plan de la Fase 2 aprobado por Ismael** (6 partes, 2A a 2F; está en `docs/PENDIENTES.md`).
+  Ismael entregó sus mensajes reales de Yape y del Banco de la Nación.
+- **Marca "por revisar":** para los movimientos que la app registre sola. Sí cuentan en los
+  totales y en "Disponible por día". Se ven con la etiqueta "Por revisar" en las listas.
+  Al abrir uno, editarlo y tocar "Guardar", la marca se quita.
+- **Marca "entre mis cuentas":** para el dinero que pasas de una cuenta tuya a otra (por
+  ejemplo, del banco a tu Yape). Se ve en el Historial en gris, pero **no cuenta** como gasto
+  ni como ingreso: no cambia los totales, los gráficos ni el "Disponible por día". Se pone
+  o se quita con un interruptor al agregar o editar un movimiento.
+- **Inicio avisa** "Tienes N movimientos por revisar". Al tocarlo, abre el Historial
+  mostrando solo esos. El Historial tiene un filtro nuevo "Por revisar" (aparece solo si
+  hay alguno).
+- **Excel:** en la hoja Movimientos, el tipo dice "Entre mis cuentas" cuando corresponde, y
+  esos movimientos no entran en la hoja "Por categoría".
+- **Cambio en la base de datos (versión 1 a 2):** se agregaron dos columnas a la tabla de
+  movimientos. Al actualizar la app, los datos que ya tenías se conservan.
+- **Botón TEMPORAL en Ajustes:** 'Prueba: crear un movimiento "por revisar"'. Crea un
+  ingreso de prueba de S/ 10.00 como si lo hubiera registrado la app. Se quita en la 2F.
+- **Todavía no se lee nada del celular:** eso llega en la parte 2D.
+- **Probado con pruebas automáticas:** los cálculos, guardar y leer las marcas, actualizar
+  una base de datos de la versión anterior (en memoria), el aviso de Inicio, el filtro del
+  Historial (también en pantalla de 320 de ancho con letra al 130%) y que guardar quita la
+  marca. **No probado:** nada en el celular todavía; en particular, la actualización de la
+  base de datos cifrada real de Ismael.
+- **Archivo nuevo:** `test/marcas_fase2_test.dart`.
+- **Archivos modificados:** `lib/dominio/modelos.dart`, `lib/dominio/calculos.dart`,
+  `lib/datos/base_de_datos/base_de_datos.dart` (y su `.g.dart` generado),
+  `lib/datos/repositorio_drift.dart`, `lib/datos/exportador_excel.dart`,
+  `lib/ui/estado/proveedores.dart`, `lib/ui/componentes/movimiento_widgets.dart`,
+  `lib/ui/pantallas/agregar_movimiento_pantalla.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `lib/ui/pantallas/estadisticas_pantalla.dart`, `lib/ui/pantallas/historial_pantalla.dart`,
+  `lib/ui/pantallas/inicio_pantalla.dart`.
+- **Pruebas:** 112 pasan (antes 101).
+
 ## 2026-11-15 · Fase 1 cerrada; el trabajo pasa a Visual Studio Code
 
 - **Confirmado por Ismael en su celular:** "Guardar cada mes" y la exportación a Excel

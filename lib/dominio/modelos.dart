@@ -81,6 +81,8 @@ class Movimiento {
     this.banco,
     this.origen = OrigenDato.manual,
     this.esGastoFijo = false,
+    this.porRevisar = false,
+    this.entreMisCuentas = false,
   });
 
   final String id;
@@ -100,7 +102,18 @@ class Movimiento {
   final OrigenDato origen;
   final bool esGastoFijo;
 
+  /// True si la app lo registró sola (desde un aviso del banco) y la persona todavía no
+  /// lo revisó para ponerle su categoría. Igual cuenta en los totales.
+  final bool porRevisar;
+
+  /// True si es dinero que la persona pasó entre sus propias cuentas (por ejemplo, de su
+  /// banco a su Yape). Se ve en el historial, pero NO cuenta como gasto ni como ingreso.
+  final bool entreMisCuentas;
+
   bool get esGasto => tipo == TipoMovimiento.gasto;
+
+  /// True si este movimiento suma en los totales y en "Disponible por día".
+  bool get cuentaEnTotales => !entreMisCuentas;
 
   Movimiento copyWith({
     TipoMovimiento? tipo,
@@ -109,6 +122,8 @@ class Movimiento {
     DateTime? fecha,
     MetodoPago? metodo,
     String? nota,
+    bool? porRevisar,
+    bool? entreMisCuentas,
   }) {
     return Movimiento(
       id: id,
@@ -124,6 +139,8 @@ class Movimiento {
       banco: metodo == null ? banco : bancoDeMetodo(metodo),
       origen: origen,
       esGastoFijo: esGastoFijo,
+      porRevisar: porRevisar ?? this.porRevisar,
+      entreMisCuentas: entreMisCuentas ?? this.entreMisCuentas,
     );
   }
 }

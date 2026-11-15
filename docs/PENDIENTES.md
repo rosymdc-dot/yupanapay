@@ -5,15 +5,48 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
-## Ahora (pasar a Visual Studio Code y empezar la Fase 2)
+## Ahora
 
-- [ ] Ejecutar `conectar_con_github.bat` (Escritorio) para conectar la carpeta con GitHub.
-- [ ] Abrir `Escritorio\YupanaPay` en Visual Studio Code e instalar las extensiones
-      "Flutter" y "Claude Code".
-- [ ] En el panel de Claude Code, pedirle que lea `CLAUDE.md` y `docs/PENDIENTES.md` y que
-      proponga el plan de la Fase 2 en partes.
-- [ ] Ismael entrega los mensajes reales que haya juntado (Yape, Banco de la Nación,
-      Cuenta DNI), sin números de cuenta, DNI ni celular.
+- [ ] **Ismael prueba la parte 2A en su celular** (`flutter run`) y confirma.
+- [ ] Después: parte 2B (los cuatro lectores de mensajes).
+
+## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
+
+- [ ] **2A · Marcas "por revisar" y "entre mis cuentas".** Hecha; falta confirmarla en el
+      celular.
+- [ ] **2B · Los cuatro lectores:** Yape al recibir (formatos A y B), Banco de la Nación
+      transferencia recibida y transferencia enviada. Con pantalla temporal para pegar un
+      mensaje y ver qué entendió.
+- [ ] **2C · Las reglas:**
+  - Mis propias cuentas: Ismael escribe su nombre completo en Ajustes; si el aviso viene de
+    alguien con su nombre, queda "entre mis cuentas".
+  - Transferencia enviada (el SMS no dice a quién): se registra como gasto "por revisar". Si
+    en un par de minutos llega un aviso de Yape con su nombre y el mismo monto, se juntan en
+    un solo movimiento "entre mis cuentas".
+  - Duplicados: el mismo aviso dos veces se registra una vez. Si hay duda de si son dos
+    operaciones distintas, se registran las dos "por revisar".
+  - No reconocidos: no se registran; van a una lista "Mensajes que no entendí" con aviso en
+    Inicio.
+- [ ] **2D · Leer notificaciones** (primer Kotlin): solo las de Yape y las del 20705 en la
+      app "Mensajes". **Sin permiso de SMS** (Ismael quiere poder publicar en Play Store).
+- [ ] **2E · Que no falle:** app cerrada, reinicio del celular, ahorro de batería de Samsung.
+- [ ] **2F · Ajustes y registro rápido:** encender o apagar por banco, registro rápido para
+      los pagos con Yape, y quitar lo temporal (el botón de prueba de Ajustes).
+
+Pendiente dentro de la Fase 2, sin fecha:
+
+- [ ] Pagos hechos con Yape: Yape no manda notificación al pagar, solo un correo que no
+      genera notificación. Por ahora se anotan a mano. Buscar otra forma.
+- [ ] Correo del Banco de la Nación: sí genera notificación de Gmail. Falta una captura de
+      cómo se ve esa notificación en el celular.
+- [ ] Faltan ejemplos reales de: retiro, compra con tarjeta, Cuenta DNI y otros ingresos al
+      Banco de la Nación que no sean transferencia. No inventar esos formatos.
+
+## Antes de empezar la Fase 2 (hecho)
+
+- [x] Conectar la carpeta con GitHub y abrirla en Visual Studio Code con Claude Code.
+- [x] Proponer el plan de la Fase 2 en partes.
+- [x] Ismael entregó sus mensajes reales de Yape y Banco de la Nación (15 nov 2026).
 
 ## Ideas y cosas que faltan (escribe aquí, Ismael)
 

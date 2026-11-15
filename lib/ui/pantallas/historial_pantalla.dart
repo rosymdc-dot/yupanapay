@@ -43,6 +43,7 @@ class _HistorialState extends ConsumerState<HistorialPantalla> {
   }
 
   bool get _hayFiltros =>
+      ref.read(soloPorRevisarProvider) ||
       _tipo != null ||
       _categoriaId != null ||
       _metodo != null ||
@@ -51,6 +52,7 @@ class _HistorialState extends ConsumerState<HistorialPantalla> {
       _busqueda.text.trim().isNotEmpty;
 
   void _limpiar() => setState(() {
+        ref.read(soloPorRevisarProvider.notifier).state = false;
         _tipo = null;
         _categoriaId = null;
         _metodo = null;
@@ -61,7 +63,9 @@ class _HistorialState extends ConsumerState<HistorialPantalla> {
 
   List<Movimiento> _filtrar(List<Movimiento> todos) {
     final texto = _busqueda.text.trim().toLowerCase();
+    final soloPorRevisar = ref.watch(soloPorRevisarProvider);
     var lista = todos.where((m) {
+      if (soloPorRevisar && !m.porRevisar) return false;
       if (_tipo != null && m.tipo != _tipo) return false;
       if (_categoriaId != null && m.categoriaId != _categoriaId) return false;
       if (_metodo != null && m.metodo != _metodo) return false;
@@ -221,6 +225,16 @@ class _HistorialState extends ConsumerState<HistorialPantalla> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
+                        // Solo aparece si hay algo por revisar (o si el filtro está puesto).
+                        if (ref.watch(soloPorRevisarProvider) || todos.any((m) => m.porRevisar)) ...[
+                          ChipSeleccion(
+                            texto: etiquetaPorRevisar,
+                            icono: Icons.fact_check_outlined,
+                            seleccionado: ref.watch(soloPorRevisarProvider),
+                            alTocar: () => ref.read(soloPorRevisarProvider.notifier).update((v) => !v),
+                          ),
+                          const SizedBox(width: Espacio.s),
+                        ],
                         ChipSeleccion(
                           texto: 'Gastos',
                           seleccionado: _tipo == TipoMovimiento.gasto,
@@ -451,6 +465,18 @@ Future<void> mostrarDetalleMovimiento(BuildContext context, Movimiento m, Catego
                 if (m.comercio.isNotEmpty)
                   _FilaDetalle(icono: Icons.storefront_outlined, etiqueta: 'Comercio o persona', valor: m.comercio),
                 _FilaDetalle(icono: m.origen.icono, etiqueta: '¿De dónde vino este dato?', valor: m.origen.etiqueta),
+                if (m.porRevisar)
+                  const _FilaDetalle(
+                    icono: Icons.fact_check_outlined,
+                    etiqueta: etiquetaPorRevisar,
+                    valor: 'Se registró solo. Toca "Editar" para revisarlo y ponerle categoría',
+                  ),
+                if (m.entreMisCuentas)
+                  const _FilaDetalle(
+                    icono: Icons.swap_horiz_rounded,
+                    etiqueta: etiquetaEntreMisCuentas,
+                    valor: 'No cuenta como gasto ni como ingreso',
+                  ),
                 if (m.esGastoFijo)
                   const _FilaDetalle(
                     icono: Icons.event_repeat_outlined,

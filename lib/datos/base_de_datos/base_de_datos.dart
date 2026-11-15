@@ -27,6 +27,12 @@ class Movimientos extends Table {
   TextColumn get origen => textEnum<OrigenDato>()();
   BoolColumn get esGastoFijo => boolean().withDefault(const Constant(false))();
 
+  /// La app lo registró sola y falta que la persona lo revise (Fase 2).
+  BoolColumn get porRevisar => boolean().withDefault(const Constant(false))();
+
+  /// Dinero pasado entre cuentas propias: no cuenta como gasto ni ingreso (Fase 2).
+  BoolColumn get entreMisCuentas => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -68,10 +74,19 @@ class BaseDeDatos extends _$BaseDeDatos {
 
   /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        // Cuando la app se actualiza en un celular que ya tenía datos: se agregan las
+        // columnas nuevas SIN borrar nada. Los movimientos que ya existían quedan como
+        // "ya revisados" y "no son entre mis cuentas".
+        onUpgrade: (m, desde, hasta) async {
+          if (desde < 2) {
+            await m.addColumn(movimientos, movimientos.porRevisar);
+            await m.addColumn(movimientos, movimientos.entreMisCuentas);
+          }
+        },
         onCreate: (m) async {
           await m.createAll();
           // La primera vez, se copian las categorías iniciales.

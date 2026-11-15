@@ -59,6 +59,10 @@ class MovimientosNotifier extends AsyncNotifier<List<Movimiento>> {
 final movimientosProvider =
     AsyncNotifierProvider<MovimientosNotifier, List<Movimiento>>(MovimientosNotifier.new);
 
+/// True cuando el Historial debe mostrar solo los movimientos "por revisar" (los que la
+/// app registró sola). Inicio lo enciende al tocar el aviso "Tienes movimientos por revisar".
+final soloPorRevisarProvider = StateProvider<bool>((ref) => false);
+
 final categoriasProvider = FutureProvider<List<Categoria>>(
   (ref) => ref.read(repositorioProvider).obtenerCategorias(),
 );

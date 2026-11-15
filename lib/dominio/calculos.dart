@@ -4,8 +4,11 @@
 // Lenguaje: Dart.
 import 'modelos.dart';
 
+// Regla para todo este archivo: los movimientos "entre mis cuentas" (dinero que la persona
+// pasa de una cuenta suya a otra) no son gasto ni ingreso, así que no entran en ninguna suma.
+
 int totalPorTipo(Iterable<Movimiento> movimientos, TipoMovimiento tipo) => movimientos
-    .where((m) => m.tipo == tipo)
+    .where((m) => m.tipo == tipo && m.cuentaEnTotales)
     .fold(0, (suma, m) => suma + m.montoCentimos);
 
 int totalGastos(Iterable<Movimiento> movimientos) =>
@@ -30,7 +33,7 @@ List<Movimiento> entreFechas(Iterable<Movimiento> movimientos, DateTime desde, D
 /// Suma de gastos por categoría: {'comida': 12050, ...}
 Map<String, int> gastoPorCategoria(Iterable<Movimiento> movimientos) {
   final mapa = <String, int>{};
-  for (final m in movimientos.where((m) => m.esGasto)) {
+  for (final m in movimientos.where((m) => m.esGasto && m.cuentaEnTotales)) {
     mapa[m.categoriaId] = (mapa[m.categoriaId] ?? 0) + m.montoCentimos;
   }
   return mapa;
@@ -39,7 +42,7 @@ Map<String, int> gastoPorCategoria(Iterable<Movimiento> movimientos) {
 /// Suma de gastos por día (la clave es la fecha sin hora).
 Map<DateTime, int> gastoPorDia(Iterable<Movimiento> movimientos) {
   final mapa = <DateTime, int>{};
-  for (final m in movimientos.where((m) => m.esGasto)) {
+  for (final m in movimientos.where((m) => m.esGasto && m.cuentaEnTotales)) {
     final dia = DateTime(m.fecha.year, m.fecha.month, m.fecha.day);
     mapa[dia] = (mapa[dia] ?? 0) + m.montoCentimos;
   }
@@ -104,8 +107,9 @@ ComparacionMensual compararMeses(
   bool mismosDias = false,
 }) {
   final anterior = primerDiaMesAnterior(hoy);
-  final gastosActual = delMes(movimientos, hoy).where((m) => m.esGasto).toList();
-  var gastosAnterior = delMes(movimientos, anterior).where((m) => m.esGasto).toList();
+  bool esGastoReal(Movimiento m) => m.esGasto && m.cuentaEnTotales;
+  final gastosActual = delMes(movimientos, hoy).where(esGastoReal).toList();
+  var gastosAnterior = delMes(movimientos, anterior).where(esGastoReal).toList();
   if (mismosDias) {
     gastosAnterior = gastosAnterior.where((m) => m.fecha.day <= hoy.day).toList();
   }

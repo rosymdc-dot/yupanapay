@@ -41,6 +41,8 @@ class RepositorioDrift implements RepositorioFinanzas {
         banco: f.banco,
         origen: f.origen,
         esGastoFijo: f.esGastoFijo,
+        porRevisar: f.porRevisar,
+        entreMisCuentas: f.entreMisCuentas,
       );
 
   MovimientosCompanion _aFila(Movimiento m) => MovimientosCompanion.insert(
@@ -56,6 +58,8 @@ class RepositorioDrift implements RepositorioFinanzas {
         banco: Value(m.banco),
         origen: m.origen,
         esGastoFijo: Value(m.esGastoFijo),
+        porRevisar: Value(m.porRevisar),
+        entreMisCuentas: Value(m.entreMisCuentas),
       );
 
   Categoria _aCategoria(FilaCategoria f) => Categoria(

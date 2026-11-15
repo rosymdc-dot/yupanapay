@@ -81,6 +81,26 @@ class $MovimientosTable extends Movimientos
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("es_gasto_fijo" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _porRevisarMeta =
+      const VerificationMeta('porRevisar');
+  @override
+  late final GeneratedColumn<bool> porRevisar = GeneratedColumn<bool>(
+      'por_revisar', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("por_revisar" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _entreMisCuentasMeta =
+      const VerificationMeta('entreMisCuentas');
+  @override
+  late final GeneratedColumn<bool> entreMisCuentas = GeneratedColumn<bool>(
+      'entre_mis_cuentas', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("entre_mis_cuentas" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -94,7 +114,9 @@ class $MovimientosTable extends Movimientos
         comercio,
         banco,
         origen,
-        esGastoFijo
+        esGastoFijo,
+        porRevisar,
+        entreMisCuentas
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -151,6 +173,18 @@ class $MovimientosTable extends Movimientos
           esGastoFijo.isAcceptableOrUnknown(
               data['es_gasto_fijo']!, _esGastoFijoMeta));
     }
+    if (data.containsKey('por_revisar')) {
+      context.handle(
+          _porRevisarMeta,
+          porRevisar.isAcceptableOrUnknown(
+              data['por_revisar']!, _porRevisarMeta));
+    }
+    if (data.containsKey('entre_mis_cuentas')) {
+      context.handle(
+          _entreMisCuentasMeta,
+          entreMisCuentas.isAcceptableOrUnknown(
+              data['entre_mis_cuentas']!, _entreMisCuentasMeta));
+    }
     return context;
   }
 
@@ -188,6 +222,10 @@ class $MovimientosTable extends Movimientos
           .read(DriftSqlType.string, data['${effectivePrefix}origen'])!),
       esGastoFijo: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}es_gasto_fijo'])!,
+      porRevisar: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}por_revisar'])!,
+      entreMisCuentas: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}entre_mis_cuentas'])!,
     );
   }
 
@@ -221,6 +259,12 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
   final String? banco;
   final OrigenDato origen;
   final bool esGastoFijo;
+
+  /// La app lo registró sola y falta que la persona lo revise (Fase 2).
+  final bool porRevisar;
+
+  /// Dinero pasado entre cuentas propias: no cuenta como gasto ni ingreso (Fase 2).
+  final bool entreMisCuentas;
   const FilaMovimiento(
       {required this.id,
       required this.tipo,
@@ -233,7 +277,9 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
       required this.comercio,
       this.banco,
       required this.origen,
-      required this.esGastoFijo});
+      required this.esGastoFijo,
+      required this.porRevisar,
+      required this.entreMisCuentas});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -263,6 +309,8 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
           Variable<String>($MovimientosTable.$converterorigen.toSql(origen));
     }
     map['es_gasto_fijo'] = Variable<bool>(esGastoFijo);
+    map['por_revisar'] = Variable<bool>(porRevisar);
+    map['entre_mis_cuentas'] = Variable<bool>(entreMisCuentas);
     return map;
   }
 
@@ -281,6 +329,8 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
           banco == null && nullToAbsent ? const Value.absent() : Value(banco),
       origen: Value(origen),
       esGastoFijo: Value(esGastoFijo),
+      porRevisar: Value(porRevisar),
+      entreMisCuentas: Value(entreMisCuentas),
     );
   }
 
@@ -304,6 +354,8 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
       origen: $MovimientosTable.$converterorigen
           .fromJson(serializer.fromJson<String>(json['origen'])),
       esGastoFijo: serializer.fromJson<bool>(json['esGastoFijo']),
+      porRevisar: serializer.fromJson<bool>(json['porRevisar']),
+      entreMisCuentas: serializer.fromJson<bool>(json['entreMisCuentas']),
     );
   }
   @override
@@ -326,6 +378,8 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
       'origen': serializer
           .toJson<String>($MovimientosTable.$converterorigen.toJson(origen)),
       'esGastoFijo': serializer.toJson<bool>(esGastoFijo),
+      'porRevisar': serializer.toJson<bool>(porRevisar),
+      'entreMisCuentas': serializer.toJson<bool>(entreMisCuentas),
     };
   }
 
@@ -341,7 +395,9 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
           String? comercio,
           Value<String?> banco = const Value.absent(),
           OrigenDato? origen,
-          bool? esGastoFijo}) =>
+          bool? esGastoFijo,
+          bool? porRevisar,
+          bool? entreMisCuentas}) =>
       FilaMovimiento(
         id: id ?? this.id,
         tipo: tipo ?? this.tipo,
@@ -355,6 +411,8 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
         banco: banco.present ? banco.value : this.banco,
         origen: origen ?? this.origen,
         esGastoFijo: esGastoFijo ?? this.esGastoFijo,
+        porRevisar: porRevisar ?? this.porRevisar,
+        entreMisCuentas: entreMisCuentas ?? this.entreMisCuentas,
       );
   FilaMovimiento copyWithCompanion(MovimientosCompanion data) {
     return FilaMovimiento(
@@ -374,6 +432,11 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
       origen: data.origen.present ? data.origen.value : this.origen,
       esGastoFijo:
           data.esGastoFijo.present ? data.esGastoFijo.value : this.esGastoFijo,
+      porRevisar:
+          data.porRevisar.present ? data.porRevisar.value : this.porRevisar,
+      entreMisCuentas: data.entreMisCuentas.present
+          ? data.entreMisCuentas.value
+          : this.entreMisCuentas,
     );
   }
 
@@ -391,14 +454,29 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
           ..write('comercio: $comercio, ')
           ..write('banco: $banco, ')
           ..write('origen: $origen, ')
-          ..write('esGastoFijo: $esGastoFijo')
+          ..write('esGastoFijo: $esGastoFijo, ')
+          ..write('porRevisar: $porRevisar, ')
+          ..write('entreMisCuentas: $entreMisCuentas')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, tipo, montoCentimos, moneda, categoriaId,
-      fecha, metodo, nota, comercio, banco, origen, esGastoFijo);
+  int get hashCode => Object.hash(
+      id,
+      tipo,
+      montoCentimos,
+      moneda,
+      categoriaId,
+      fecha,
+      metodo,
+      nota,
+      comercio,
+      banco,
+      origen,
+      esGastoFijo,
+      porRevisar,
+      entreMisCuentas);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -414,7 +492,9 @@ class FilaMovimiento extends DataClass implements Insertable<FilaMovimiento> {
           other.comercio == this.comercio &&
           other.banco == this.banco &&
           other.origen == this.origen &&
-          other.esGastoFijo == this.esGastoFijo);
+          other.esGastoFijo == this.esGastoFijo &&
+          other.porRevisar == this.porRevisar &&
+          other.entreMisCuentas == this.entreMisCuentas);
 }
 
 class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
@@ -430,6 +510,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
   final Value<String?> banco;
   final Value<OrigenDato> origen;
   final Value<bool> esGastoFijo;
+  final Value<bool> porRevisar;
+  final Value<bool> entreMisCuentas;
   final Value<int> rowid;
   const MovimientosCompanion({
     this.id = const Value.absent(),
@@ -444,6 +526,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
     this.banco = const Value.absent(),
     this.origen = const Value.absent(),
     this.esGastoFijo = const Value.absent(),
+    this.porRevisar = const Value.absent(),
+    this.entreMisCuentas = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MovimientosCompanion.insert({
@@ -459,6 +543,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
     this.banco = const Value.absent(),
     required OrigenDato origen,
     this.esGastoFijo = const Value.absent(),
+    this.porRevisar = const Value.absent(),
+    this.entreMisCuentas = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         tipo = Value(tipo),
@@ -481,6 +567,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
     Expression<String>? banco,
     Expression<String>? origen,
     Expression<bool>? esGastoFijo,
+    Expression<bool>? porRevisar,
+    Expression<bool>? entreMisCuentas,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -496,6 +584,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
       if (banco != null) 'banco': banco,
       if (origen != null) 'origen': origen,
       if (esGastoFijo != null) 'es_gasto_fijo': esGastoFijo,
+      if (porRevisar != null) 'por_revisar': porRevisar,
+      if (entreMisCuentas != null) 'entre_mis_cuentas': entreMisCuentas,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -513,6 +603,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
       Value<String?>? banco,
       Value<OrigenDato>? origen,
       Value<bool>? esGastoFijo,
+      Value<bool>? porRevisar,
+      Value<bool>? entreMisCuentas,
       Value<int>? rowid}) {
     return MovimientosCompanion(
       id: id ?? this.id,
@@ -527,6 +619,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
       banco: banco ?? this.banco,
       origen: origen ?? this.origen,
       esGastoFijo: esGastoFijo ?? this.esGastoFijo,
+      porRevisar: porRevisar ?? this.porRevisar,
+      entreMisCuentas: entreMisCuentas ?? this.entreMisCuentas,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -574,6 +668,12 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
     if (esGastoFijo.present) {
       map['es_gasto_fijo'] = Variable<bool>(esGastoFijo.value);
     }
+    if (porRevisar.present) {
+      map['por_revisar'] = Variable<bool>(porRevisar.value);
+    }
+    if (entreMisCuentas.present) {
+      map['entre_mis_cuentas'] = Variable<bool>(entreMisCuentas.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -595,6 +695,8 @@ class MovimientosCompanion extends UpdateCompanion<FilaMovimiento> {
           ..write('banco: $banco, ')
           ..write('origen: $origen, ')
           ..write('esGastoFijo: $esGastoFijo, ')
+          ..write('porRevisar: $porRevisar, ')
+          ..write('entreMisCuentas: $entreMisCuentas, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1172,6 +1274,8 @@ typedef $$MovimientosTableCreateCompanionBuilder = MovimientosCompanion
   Value<String?> banco,
   required OrigenDato origen,
   Value<bool> esGastoFijo,
+  Value<bool> porRevisar,
+  Value<bool> entreMisCuentas,
   Value<int> rowid,
 });
 typedef $$MovimientosTableUpdateCompanionBuilder = MovimientosCompanion
@@ -1188,6 +1292,8 @@ typedef $$MovimientosTableUpdateCompanionBuilder = MovimientosCompanion
   Value<String?> banco,
   Value<OrigenDato> origen,
   Value<bool> esGastoFijo,
+  Value<bool> porRevisar,
+  Value<bool> entreMisCuentas,
   Value<int> rowid,
 });
 
@@ -1243,6 +1349,13 @@ class $$MovimientosTableFilterComposer
 
   ColumnFilters<bool> get esGastoFijo => $composableBuilder(
       column: $table.esGastoFijo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get porRevisar => $composableBuilder(
+      column: $table.porRevisar, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get entreMisCuentas => $composableBuilder(
+      column: $table.entreMisCuentas,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$MovimientosTableOrderingComposer
@@ -1290,6 +1403,13 @@ class $$MovimientosTableOrderingComposer
 
   ColumnOrderings<bool> get esGastoFijo => $composableBuilder(
       column: $table.esGastoFijo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get porRevisar => $composableBuilder(
+      column: $table.porRevisar, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get entreMisCuentas => $composableBuilder(
+      column: $table.entreMisCuentas,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$MovimientosTableAnnotationComposer
@@ -1336,6 +1456,12 @@ class $$MovimientosTableAnnotationComposer
 
   GeneratedColumn<bool> get esGastoFijo => $composableBuilder(
       column: $table.esGastoFijo, builder: (column) => column);
+
+  GeneratedColumn<bool> get porRevisar => $composableBuilder(
+      column: $table.porRevisar, builder: (column) => column);
+
+  GeneratedColumn<bool> get entreMisCuentas => $composableBuilder(
+      column: $table.entreMisCuentas, builder: (column) => column);
 }
 
 class $$MovimientosTableTableManager extends RootTableManager<
@@ -1376,6 +1502,8 @@ class $$MovimientosTableTableManager extends RootTableManager<
             Value<String?> banco = const Value.absent(),
             Value<OrigenDato> origen = const Value.absent(),
             Value<bool> esGastoFijo = const Value.absent(),
+            Value<bool> porRevisar = const Value.absent(),
+            Value<bool> entreMisCuentas = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               MovimientosCompanion(
@@ -1391,6 +1519,8 @@ class $$MovimientosTableTableManager extends RootTableManager<
             banco: banco,
             origen: origen,
             esGastoFijo: esGastoFijo,
+            porRevisar: porRevisar,
+            entreMisCuentas: entreMisCuentas,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -1406,6 +1536,8 @@ class $$MovimientosTableTableManager extends RootTableManager<
             Value<String?> banco = const Value.absent(),
             required OrigenDato origen,
             Value<bool> esGastoFijo = const Value.absent(),
+            Value<bool> porRevisar = const Value.absent(),
+            Value<bool> entreMisCuentas = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               MovimientosCompanion.insert(
@@ -1421,6 +1553,8 @@ class $$MovimientosTableTableManager extends RootTableManager<
             banco: banco,
             origen: origen,
             esGastoFijo: esGastoFijo,
+            porRevisar: porRevisar,
+            entreMisCuentas: entreMisCuentas,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

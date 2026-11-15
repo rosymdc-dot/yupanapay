@@ -97,7 +97,7 @@ Carpeta: `lib/ui/componentes/`
 | `didacticos.dart` | Piezas DIDÁCTICAS: estado vacío con ilustración, explicación de primera vez, botón "ⓘ" de ayuda y la tarjeta de "dato didáctico". |
 | `esqueleto.dart` | "skeletons": bloques grises que laten mientras cargan los datos, para que se entienda qué va a aparecer (en vez de solo un círculo girando). |
 | `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo. |
-| `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas. |
+| `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas, con sus marcas "Por revisar" y "Entre mis cuentas". |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
 
 ## Pantallas
@@ -130,6 +130,7 @@ Carpeta: `test/`
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
 | `categorias_test.dart` | PRUEBAS de las categorías. Comprueban que se pueden crear, editar y eliminar, que al eliminar una sus movimientos pasan a "Otros" (no se borran), que no se aceptan nombres vacíos o repetidos, y que la pantalla de Categorías funciona. |
 | `datos_reales_test.dart` | PRUEBAS con datos "de la vida real". Comprueban que Inicio, Historial y Estadísticas no fallan ni se desbordan con pocos datos, con solo ingresos, con gastos solo del mes pasado, con montos enormes, en un celular pequeño y con la letra agrandada; y que la moneda elegida se usa en toda la app. |
+| `marcas_fase2_test.dart` | PRUEBAS de la parte 2A. Comprueban las dos marcas nuevas de un movimiento: "por revisar" (lo registró la app sola; sí cuenta en los totales) y "entre mis cuentas" (no cuenta como gasto ni ingreso). También que una base de datos de la versión anterior se actualiza sin perder nada. |
 | `excel_test.dart` | PRUEBAS de la exportación a Excel. Comprueban que el archivo se crea, que trae las hojas pedidas con los montos correctos, que los textos raros (&, <, emojis) no lo rompen, y que solo entran los movimientos de las fechas elegidas. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
