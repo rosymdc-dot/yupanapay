@@ -23,9 +23,12 @@ Estado: **falta que Ismael la pruebe en su celular** (junto con la 2D).
 - **Registro técnico:** el servicio anota en el registro interno de Android cuándo se
   conecta y de qué app vino cada aviso (nunca lo que dice). Sirve para revisar por el cable
   USB si está funcionando.
-- **Instalada en el celular de Ismael por USB.** Se intentó comprobar con sus avisos reales
-  de Yape, pero el permiso de notificaciones todavía no estaba activado, así que **la
-  lectura real sigue sin comprobarse**.
+- **Instalada en el celular de Ismael por USB y comprobada con un aviso real (15 nov 2026,
+  21:42):** Ismael activó el permiso. Revisando por el cable se vio que el servicio se
+  conectó, tomó el aviso de Yape que estaba en la barra de notificaciones, saltó el resumen
+  del grupo y la app lo recogió de la espera (la cola quedó vacía, sin errores). Falta que
+  Ismael confirme cómo quedó anotado en la app, y probar un Yape que llegue en vivo, un SMS
+  del 20705, la app cerrada y un reinicio.
 - **Probado:** la app compila e instala; 179 pruebas automáticas pasan (antes 177).
   **No probado:** nada de esto con notificaciones reales.
 - **Archivos modificados:** `ServicioNotificaciones.kt`, `ActividadPrincipal.kt`,

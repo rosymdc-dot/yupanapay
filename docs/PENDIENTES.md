@@ -7,9 +7,8 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 
 ## Ahora
 
-- [ ] **Ismael activa el permiso en su celular** (la app nueva ya está instalada): YupanaPay
-      > Ajustes > Registro automático > "Activar en los ajustes del celular". Después, Claude
-      puede comprobar por el cable USB que los avisos reales de Yape se leen.
+- [x] Permiso activado y primer aviso real de Yape leído (comprobado por USB el 15 nov 2026).
+- [ ] Ismael confirma cómo quedó anotado ese aviso en Inicio o Historial.
 - [ ] **Probar las partes 2D y 2E con avisos de verdad:** recibir un Yape, enviar del Banco
       de la Nación a Yape (debe quedar un solo movimiento "entre mis cuentas"), y repetirlo
       con la app cerrada y después de reiniciar el celular.
