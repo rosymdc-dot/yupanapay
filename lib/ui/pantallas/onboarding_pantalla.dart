@@ -2,8 +2,8 @@
 //           PIN y huella, y explicación de permisos. Al terminar abre el tutorial.
 // Lenguaje: Dart (Flutter).
 //
-// El nombre, la moneda, los bancos y el PIN se guardan de verdad. La huella y los
-// permisos todavía son de muestra (llegan en las siguientes partes y fases).
+// El nombre, la moneda, los bancos, el PIN y la huella se guardan de verdad. Los
+// permisos todavía son de muestra (llegan en las Fases 2 y 3).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +75,19 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
   Moneda _moneda = Moneda.soles;
   final Set<String> _bancos = {'Banco de la Nación', 'Cuenta DNI'};
   final Map<String, bool> _respuestasPermisos = {};
+  bool _huella = false;
+
+  /// Si el celular tiene una huella registrada (se consulta al abrir la bienvenida).
+  bool _hayHuella = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(servicioBiometriaProvider).hayHuellaRegistrada().then((hay) {
+      if (mounted) setState(() => _hayHuella = hay);
+    });
+  }
 
   @override
   void dispose() {
@@ -141,7 +153,10 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
       bancos: {..._bancos},
     );
     // El PIN se guarda protegido (solo su huella matemática, nunca en texto simple).
-    if (_pin.text.isNotEmpty) await ajustes.definirPin(_pin.text);
+    if (_pin.text.isNotEmpty) {
+      await ajustes.definirPin(_pin.text);
+      if (_huella && _hayHuella) await ajustes.cambiarUsarHuella(true);
+    }
     await ajustes.marcarBienvenidaCompletada();
     if (!mounted) return;
     context.go('/tutorial');
@@ -367,15 +382,19 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
             maximoCaracteres: 6,
           ),
           const SizedBox(height: Espacio.s),
-          const SwitchListTile(
+          SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            value: false,
-            onChanged: null,
-            secondary: Icon(Icons.fingerprint),
-            title: Text('Usar mi huella'),
-            subtitle: Text('Llegará en una próxima actualización'),
+            value: _huella && _hayHuella,
+            onChanged: _hayHuella ? (valor) => setState(() => _huella = valor) : null,
+            secondary: const Icon(Icons.fingerprint),
+            title: const Text('Entrar también con mi huella'),
+            subtitle: Text(
+              _hayHuella
+                  ? 'Solo se activa si creas un PIN'
+                  : 'Tu celular no tiene una huella registrada. Podrás activarla después en Ajustes',
+            ),
           ),
-          const _NotaMuestra('Anota tu PIN en un lugar seguro: por ahora no hay forma de recuperarlo si lo olvidas.'),
+          const _NotaMuestra('Si olvidas tu PIN, podrás quitarlo confirmando que eres tú con el bloqueo de tu celular.'),
         ],
       );
 

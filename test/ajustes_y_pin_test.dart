@@ -1,7 +1,8 @@
 // Qué hace: PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás
 //           ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera
-//           vez, que el PIN nunca se guarda en claro y que la pantalla de bloqueo solo
-//           abre con el PIN correcto.
+//           vez, que el PIN nunca se guarda en claro, que la pantalla de bloqueo solo
+//           abre con el PIN correcto o la huella, y que el PIN olvidado se puede quitar
+//           con el bloqueo del celular.
 // Lenguaje: Dart (flutter_test).
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -11,11 +12,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yupanapay/core/tema/app_tema.dart';
 import 'package:yupanapay/datos/base_de_datos/base_de_datos.dart';
 import 'package:yupanapay/datos/repositorio_preferencias.dart';
+import 'package:yupanapay/datos/servicio_biometria.dart';
 import 'package:yupanapay/dominio/modelos.dart';
 import 'package:yupanapay/dominio/seguridad.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
 import 'package:yupanapay/ui/navegacion/rutas.dart';
 import 'package:yupanapay/ui/pantallas/bloqueo_pantalla.dart';
+
+/// Celular de mentira para las pruebas: se le dice qué responder.
+class _CelularDePrueba implements ServicioBiometria {
+  _CelularDePrueba({this.hayHuella = true, this.hayBloqueo = true, this.huellaCorrecta = true, this.bloqueoCorrecto = true});
+
+  final bool hayHuella;
+  final bool hayBloqueo;
+  bool huellaCorrecta;
+  bool bloqueoCorrecto;
+  int vecesHuella = 0;
+  int vecesBloqueo = 0;
+
+  @override
+  Future<bool> hayHuellaRegistrada() async => hayHuella;
+  @override
+  Future<bool> hayBloqueoDelCelular() async => hayBloqueo;
+  @override
+  Future<bool> pedirHuella(String motivo) async {
+    vecesHuella++;
+    return huellaCorrecta;
+  }
+
+  @override
+  Future<bool> pedirBloqueoDelCelular(String motivo) async {
+    vecesBloqueo++;
+    return bloqueoCorrecto;
+  }
+}
 
 void main() {
   group('PIN', () {
@@ -101,6 +131,17 @@ void main() {
       expect((await reabrir()).bancos, isEmpty);
     });
 
+    test('la entrada con huella se recuerda y se apaga al quitar el PIN', () async {
+      final n = contenedor.read(ajustesProvider.notifier);
+      await n.definirPin('2580');
+      await n.cambiarUsarHuella(true);
+      expect((await reabrir()).usarHuella, isTrue);
+      await n.definirPin('1379'); // cambiar el PIN no apaga la huella
+      expect((await reabrir()).usarHuella, isTrue);
+      await n.quitarPin();
+      expect((await reabrir()).usarHuella, isFalse);
+    });
+
     test('crear, comprobar, cambiar y quitar el PIN; nunca se guarda en claro', () async {
       final n = contenedor.read(ajustesProvider.notifier);
       await n.definirPin('2580');
@@ -132,7 +173,7 @@ void main() {
   });
 
   group('Pantalla de bloqueo', () {
-    Future<void> montar(WidgetTester tester, Ajustes ajustes, BaseDeDatos bd) async {
+    Future<void> montar(WidgetTester tester, Ajustes ajustes, BaseDeDatos bd, {ServicioBiometria? celular}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -141,6 +182,7 @@ void main() {
           overrides: [
             baseDeDatosProvider.overrideWithValue(bd),
             ajustesInicialesProvider.overrideWithValue(ajustes),
+            servicioBiometriaProvider.overrideWithValue(celular ?? _CelularDePrueba(hayHuella: false)),
           ],
           child: MaterialApp(
             theme: construirTema(Brightness.light, usarNunito: false),
@@ -154,6 +196,12 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump();
+    }
+
+    Ajustes conPin(String pin, {bool usarHuella = false}) {
+      final sal = crearSal();
+      return Ajustes(nombre: 'Ana', pinSal: sal, pinHuella: calcularHuellaPin(pin, sal), usarHuella: usarHuella);
     }
 
     Future<void> escribir(WidgetTester tester, String pin) async {
@@ -198,6 +246,88 @@ void main() {
       expect(find.text('CONTENIDO DE LA APP'), findsOneWidget);
       expect(find.text('Escribe tu PIN para entrar'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('con huella activada, pide la huella al aparecer y abre si es correcta', (tester) async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final celular = _CelularDePrueba();
+      await montar(tester, conPin('2580', usarHuella: true), bd, celular: celular);
+      await tester.pump();
+      expect(celular.vecesHuella, 1);
+      expect(find.text('CONTENIDO DE LA APP'), findsOneWidget);
+    });
+
+    testWidgets('si la huella falla, la app sigue cerrada y el PIN sigue funcionando', (tester) async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final celular = _CelularDePrueba(huellaCorrecta: false);
+      await montar(tester, conPin('2580', usarHuella: true), bd, celular: celular);
+      await tester.pump();
+      expect(celular.vecesHuella, 1);
+      expect(find.text('CONTENIDO DE LA APP'), findsNothing);
+      expect(find.text('Pon tu huella o escribe tu PIN'), findsOneWidget);
+      expect(find.text('Entrar con mi huella'), findsOneWidget);
+
+      await escribir(tester, '2580');
+      expect(find.text('CONTENIDO DE LA APP'), findsOneWidget);
+    });
+
+    testWidgets('sin huella activada, nunca se pide la huella', (tester) async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final celular = _CelularDePrueba();
+      await montar(tester, conPin('2580'), bd, celular: celular);
+      await tester.pump();
+      expect(celular.vecesHuella, 0);
+      expect(find.text('Entrar con mi huella'), findsNothing);
+      expect(find.text('CONTENIDO DE LA APP'), findsNothing);
+    });
+
+    testWidgets('PIN olvidado: se quita solo si el bloqueo del celular confirma a la persona', (tester) async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final celular = _CelularDePrueba(bloqueoCorrecto: false);
+      await montar(tester, conPin('2580'), bd, celular: celular);
+
+      await tester.tap(find.text('¿Olvidaste tu PIN?'));
+      await tester.pump();
+      await tester.pump();
+      final boton = find.text('Quitar el PIN con el bloqueo de mi celular');
+      expect(boton, findsOneWidget);
+
+      // Si alguien cancela o falla el bloqueo del celular, nada cambia.
+      await tester.ensureVisible(boton);
+      await tester.tap(boton);
+      await tester.pump();
+      await tester.pump();
+      expect(celular.vecesBloqueo, 1);
+      expect(find.text('CONTENIDO DE LA APP'), findsNothing);
+
+      // Con el bloqueo del celular correcto, el PIN se quita y la app se abre.
+      celular.bloqueoCorrecto = true;
+      await tester.tap(boton);
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+      expect(celular.vecesBloqueo, 2);
+      expect(find.text('CONTENIDO DE LA APP'), findsOneWidget);
+      final guardado = Ajustes.desdeGuardado(await tester.runAsync(() => RepositorioPreferencias(bd).leerTodo()) ?? {});
+      expect(guardado.tienePin, isFalse);
+      expect(guardado.usarHuella, isFalse);
+      expect(guardado.nombre, 'Ana');
+    });
+
+    testWidgets('PIN olvidado en un celular sin bloqueo de pantalla: se explica y no se ofrece quitarlo', (tester) async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      await montar(tester, conPin('2580'), bd, celular: _CelularDePrueba(hayHuella: false, hayBloqueo: false));
+      await tester.tap(find.text('¿Olvidaste tu PIN?'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Quitar el PIN con el bloqueo de mi celular'), findsNothing);
+      expect(find.textContaining('no tiene un'), findsOneWidget);
     });
   });
 }

@@ -12,6 +12,7 @@ import '../../datos/base_de_datos/conexion_cifrada.dart';
 import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
 import '../../datos/repositorio_preferencias.dart';
+import '../../datos/servicio_biometria.dart';
 import '../../dominio/modelos.dart';
 import '../../dominio/seguridad.dart';
 
@@ -80,6 +81,9 @@ final repositorioPreferenciasProvider = Provider<RepositorioPreferencias>(
   (ref) => RepositorioPreferencias(ref.watch(baseDeDatosProvider)),
 );
 
+/// Acceso al lector de huella y al bloqueo del celular.
+final servicioBiometriaProvider = Provider<ServicioBiometria>((ref) => ServicioBiometriaReal());
+
 /// Datos personales y preferencias. Se guardan en la base de datos cifrada y se leen
 /// una vez al abrir la app (ver main.dart).
 @immutable
@@ -95,6 +99,7 @@ class Ajustes {
     this.bienvenidaCompletada = false,
     this.pinSal,
     this.pinHuella,
+    this.usarHuella = false,
   });
 
   final String nombre;
@@ -114,6 +119,9 @@ class Ajustes {
   final String? pinSal;
   final String? pinHuella;
 
+  /// True si la persona eligió entrar también con su huella (solo vale si hay PIN).
+  final bool usarHuella;
+
   bool get tienePin => pinSal != null && pinHuella != null;
 
   Ajustes copyWith({
@@ -127,6 +135,7 @@ class Ajustes {
     bool? bienvenidaCompletada,
     String? pinSal,
     String? pinHuella,
+    bool? usarHuella,
   }) {
     return Ajustes(
       nombre: nombre ?? this.nombre,
@@ -139,10 +148,11 @@ class Ajustes {
       bienvenidaCompletada: bienvenidaCompletada ?? this.bienvenidaCompletada,
       pinSal: pinSal ?? this.pinSal,
       pinHuella: pinHuella ?? this.pinHuella,
+      usarHuella: usarHuella ?? this.usarHuella,
     );
   }
 
-  /// Copia de estos ajustes pero sin PIN.
+  /// Copia de estos ajustes pero sin PIN (y, por lo tanto, sin entrada con huella).
   Ajustes sinPin() => Ajustes(
         nombre: nombre,
         modoOscuro: modoOscuro,
@@ -165,6 +175,7 @@ class Ajustes {
   static const _kBienvenida = 'bienvenida_completada';
   static const _kPinSal = 'pin_sal';
   static const _kPinHuella = 'pin_huella';
+  static const _kUsarHuella = 'usar_huella';
   static const _separador = '|';
 
   /// Arma los ajustes a partir de lo guardado. Lo que falte toma su valor inicial.
@@ -187,6 +198,7 @@ class Ajustes {
       bienvenidaCompletada: g[_kBienvenida] == '1',
       pinSal: g[_kPinSal],
       pinHuella: g[_kPinHuella],
+      usarHuella: g[_kUsarHuella] == '1',
     );
   }
 
@@ -202,6 +214,7 @@ class Ajustes {
         _kBienvenida: bienvenidaCompletada ? '1' : '0',
         _kPinSal: pinSal,
         _kPinHuella: pinHuella,
+        _kUsarHuella: usarHuella ? '1' : '0',
       };
 }
 
@@ -261,6 +274,9 @@ class AjustesNotifier extends Notifier<Ajustes> {
     if (sal == null || huella == null) return true;
     return compute(comprobarPin, (pin: pin, sal: sal, huella: huella));
   }
+
+  /// Activa o desactiva la entrada con huella.
+  Future<void> cambiarUsarHuella(bool activo) => _aplicar(state.copyWith(usarHuella: activo));
 
   /// Quita el PIN: la app deja de pedirlo al abrir.
   Future<void> quitarPin() => _aplicar(state.sinPin());

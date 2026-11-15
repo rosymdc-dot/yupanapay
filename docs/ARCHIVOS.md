@@ -44,6 +44,7 @@ Carpeta: `lib/datos/`
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
 | `repositorio_preferencias.dart` | Guarda y lee los AJUSTES sueltos de la app (nombre, modo oscuro, si ya viste la bienvenida, la huella del PIN...) en la base de datos cifrada, como pares "clave = valor". |
+| `servicio_biometria.dart` | Habla con el LECTOR DE HUELLA y con el bloqueo del propio celular (patrón, PIN o contraseña del teléfono). La app nunca ve tu huella: solo le pregunta a Android "¿es el dueño?" y recibe un sí o un no. |
 
 ## Base de datos cifrada
 
@@ -106,14 +107,14 @@ Carpeta: `lib/ui/pantallas/`
 |---|---|
 | `agregar_movimiento_pantalla.dart` | Pantalla para AGREGAR (o editar) un gasto o un ingreso: monto grande, categoría en cuadrícula, fecha, método de pago y nota. |
 | `ajustes_pantalla.dart` | Pantalla de AJUSTES: tu nombre, categorías, fuentes de datos y permisos, seguridad, exportar a Excel, respaldo, modo oscuro, tutorial e información. |
-| `bloqueo_pantalla.dart` | BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto. |
+| `bloqueo_pantalla.dart` | BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto o ponga su huella. Si olvidó el PIN, puede quitarlo demostrando que es el dueño del celular (con el bloqueo del propio teléfono). |
 | `estadisticas_pantalla.dart` | Pantalla de ESTADÍSTICAS: selector Semana/Mes/Año, dona por categoría, barras con tendencia, comparación de los dos últimos meses, calendario de calor, resumen por método de pago y banco, y tarjetas con datos clave. |
 | `graficos.dart` | Los GRÁFICOS interactivos de Estadísticas: dona por categoría, barras con línea de tendencia, comparación de los dos últimos meses y calendario de calor. |
 | `historial_pantalla.dart` | Pantalla de HISTORIAL: lista de movimientos agrupada por día, con buscador, filtros, total del período, detalle para editar o eliminar y exportar a Excel. |
 | `inicio_pantalla.dart` | Pantalla de INICIO: saludo, tarjeta con lo gastado en el mes, mini resumen, accesos rápidos y los últimos 5 movimientos. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
-| `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo. Para cambiarlo o quitarlo hay que escribir el actual. |
+| `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella. |
 | `sistema_diseno_pantalla.dart` | Muestra el SISTEMA DE DISEÑO de YupanaPay en una sola pantalla: colores, tipografía, espaciado y componentes base. Se abre desde Ajustes. |
 | `tutorial_pantalla.dart` | TUTORIAL de 4 diapositivas deslizables (qué hace la app, cómo agregar un movimiento, cómo ver estadísticas y cómo exportar a Excel). |
 
@@ -123,7 +124,7 @@ Carpeta: `test/`
 
 | Archivo | Qué hace |
 |---|---|
-| `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro y que la pantalla de bloqueo solo abre con el PIN correcto. |
+| `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro, que la pantalla de bloqueo solo abre con el PIN correcto o la huella, y que el PIN olvidado se puede quitar con el bloqueo del celular. |
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |

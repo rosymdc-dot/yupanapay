@@ -4,9 +4,40 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-14 · Fase 1, parte 1B: ajustes guardados, bienvenida una sola vez y PIN
+## 2026-11-15 · Fase 1, parte 1B-2: huella y PIN olvidado
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Parte 1B confirmada:** Ismael probó en su celular el nombre guardado, la bienvenida una
+  sola vez y el PIN.
+- **Entrar con huella:** en Ajustes > PIN y huella (o en la bienvenida) se puede activar
+  "Entrar también con mi huella". Al abrir la app se pide la huella; el PIN sigue
+  funcionando como alternativa. Para activarla hay que poner la huella una vez.
+- **La app nunca ve tu huella:** solo le pregunta a Android si eres tú y recibe sí o no.
+- **PIN olvidado, resuelto:** en la pantalla de bloqueo, "¿Olvidaste tu PIN?" permite
+  quitar el PIN confirmando que eres tú con el bloqueo del propio celular (huella, patrón o
+  clave del teléfono). Los movimientos no se borran. Si el celular no tiene ningún bloqueo
+  de pantalla, se explica que no hay forma de recuperarlo.
+- **Cambios en la parte Android:**
+  - `AndroidManifest.xml`: permiso `USE_BIOMETRIC` y la actividad principal pasa a ser
+    `FlutterFragmentActivity` (lo exige el paquete de huella).
+  - `res/values/styles.xml` y `res/values-night/styles.xml`: el tema de arranque pasa a
+    `Theme.AppCompat.DayNight.NoActionBar` (evita cierres en Android 8 o anterior).
+  - `MainActivity.kt` ya no se usa. En GitHub se eliminó; en la carpeta del Escritorio
+    queda el archivo antiguo sin uso (no afecta), porque Claude no alcanza esa carpeta.
+- **Archivos nuevos:** `lib/datos/servicio_biometria.dart`.
+- **Archivos modificados:** `lib/ui/pantallas/bloqueo_pantalla.dart`,
+  `lib/ui/pantallas/seguridad_pantalla.dart`, `lib/ui/pantallas/onboarding_pantalla.dart`,
+  `lib/ui/pantallas/ajustes_pantalla.dart`, `lib/ui/estado/proveedores.dart`,
+  `pubspec.yaml` (paquete `local_auth`), `test/ajustes_y_pin_test.dart`.
+- **Pruebas:** 50 pasan (antes 44). Las nuevas usan un "celular de mentira" para comprobar
+  la huella correcta e incorrecta y el flujo del PIN olvidado.
+- **Sin probar todavía:** el lector de huella real y los cambios de Android, que solo se
+  pueden comprobar en el celular.
+
+## 2026-11-14 · Fase 1, parte 1B: ajustes guardados, bienvenida una sola vez y PIN
+
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Parte 1A confirmada:** Ismael probó en su celular que los montos se guardan y se
   mantienen al cerrar la app.
@@ -36,7 +67,6 @@ Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el cel
 - **Pruebas:** 44 pasan (antes 30). Las nuevas comprueban que los ajustes sobreviven al
   cerrar, que la bienvenida solo sale la primera vez, que el cálculo del PIN coincide con
   el estándar y que la pantalla de bloqueo solo abre con el PIN correcto.
-- **Sin probar todavía:** todo esto en el celular real.
 
 ## 2026-11-14 · Fase 1, parte 1A: base de datos cifrada
 

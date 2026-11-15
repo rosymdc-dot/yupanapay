@@ -1,5 +1,5 @@
 // Qué hace: pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN,
-//           cambiarlo o quitarlo. Para cambiarlo o quitarlo hay que escribir el actual.
+//           cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella.
 // Lenguaje: Dart (Flutter + Riverpod).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,6 +29,39 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
   String? _errorActual;
   String? _errorNuevo;
   bool _trabajando = false;
+
+  /// Si el celular tiene una huella registrada. Null = aún no se sabe.
+  bool? _hayHuella;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(servicioBiometriaProvider).hayHuellaRegistrada().then((hay) {
+      if (mounted) setState(() => _hayHuella = hay);
+    });
+  }
+
+  /// Activa o desactiva la entrada con huella. Para activarla hay que poner la huella.
+  Future<void> _cambiarHuella(bool activar) async {
+    final ajustes = ref.read(ajustesProvider.notifier);
+    if (activar) {
+      final correcto = await ref
+          .read(servicioBiometriaProvider)
+          .pedirHuella('Pon tu huella para activar la entrada con huella');
+      if (!mounted) return;
+      if (!correcto) {
+        mostrarAviso(context, 'No se pudo comprobar tu huella. Inténtalo otra vez.', tipo: TipoAviso.error);
+        return;
+      }
+    }
+    await ajustes.cambiarUsarHuella(activar);
+    if (!mounted) return;
+    mostrarAviso(
+      context,
+      activar ? '¡Listo! Ahora también puedes entrar con tu huella.' : 'Entrada con huella desactivada.',
+      tipo: TipoAviso.exito,
+    );
+  }
 
   @override
   void dispose() {
@@ -111,9 +144,10 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final tienePin = ref.watch(ajustesProvider.select((a) => a.tienePin));
+    final usarHuella = ref.watch(ajustesProvider.select((a) => a.usarHuella));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PIN')),
+      appBar: AppBar(title: const Text('PIN y huella')),
       body: SafeArea(
         child: AnchoMaximo(
           child: ListView(
@@ -163,10 +197,27 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
                   alPresionar: _trabajando ? null : _quitar,
                 ),
               ],
+              if (tienePin) ...[
+                const SizedBox(height: Espacio.l),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: usarHuella && _hayHuella == true,
+                  onChanged: (_hayHuella == true && !_trabajando) ? _cambiarHuella : null,
+                  secondary: const Icon(Icons.fingerprint),
+                  title: const Text('Entrar también con mi huella'),
+                  subtitle: Text(
+                    switch (_hayHuella) {
+                      null => 'Revisando tu celular...',
+                      true => 'Más rápido que escribir el PIN. El PIN sigue funcionando',
+                      false => 'Tu celular no tiene una huella registrada. Regístrala en los Ajustes del celular',
+                    },
+                  ),
+                ),
+              ],
               const SizedBox(height: Espacio.l),
               const DatoDidactico(
-                'Anota tu PIN en un lugar seguro. Por seguridad no se puede ver ni recuperar: '
-                'si lo olvidas, habría que borrar los datos de la app.',
+                'Si olvidas tu PIN, podrás quitarlo desde la pantalla de bloqueo confirmando que eres tú '
+                'con el bloqueo de tu celular (huella, patrón o clave del teléfono).',
               ),
             ],
           ),

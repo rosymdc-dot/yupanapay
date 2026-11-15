@@ -1,5 +1,7 @@
 // Qué hace: BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app
-//           al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto.
+//           al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto
+//           o ponga su huella. Si olvidó el PIN, puede quitarlo demostrando que es el
+//           dueño del celular (con el bloqueo del propio teléfono).
 // Lenguaje: Dart (Flutter + Riverpod).
 import 'dart:async';
 
@@ -94,10 +96,60 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
   int _segundosDeEspera = 0;
   Timer? _reloj;
 
+  /// Si el celular tiene bloqueo de pantalla (para ofrecer "olvidé mi PIN"). Null = aún no se sabe.
+  bool? _hayBloqueoDelCelular;
+
+  @override
+  void initState() {
+    super.initState();
+    // Si la persona eligió entrar con huella, se la pide apenas aparece esta pantalla.
+    if (ref.read(ajustesProvider).usarHuella) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _entrarConHuella());
+    }
+  }
+
   @override
   void dispose() {
     _reloj?.cancel();
     super.dispose();
+  }
+
+  Future<void> _entrarConHuella() async {
+    if (_comprobando || !mounted) return;
+    setState(() => _comprobando = true);
+    final servicio = ref.read(servicioBiometriaProvider);
+    final correcto = await servicio.pedirHuella('Pon tu huella para entrar a YupanaPay');
+    if (!mounted) return;
+    if (correcto) {
+      widget.alDesbloquear();
+    } else {
+      setState(() => _comprobando = false);
+    }
+  }
+
+  Future<void> _alternarAyuda() async {
+    setState(() => _mostrarAyuda = !_mostrarAyuda);
+    if (_mostrarAyuda && _hayBloqueoDelCelular == null) {
+      final hay = await ref.read(servicioBiometriaProvider).hayBloqueoDelCelular();
+      if (mounted) setState(() => _hayBloqueoDelCelular = hay);
+    }
+  }
+
+  /// "Olvidé mi PIN": si la persona demuestra que es la dueña del celular, se quita el PIN.
+  Future<void> _quitarPinOlvidado() async {
+    if (_comprobando) return;
+    setState(() => _comprobando = true);
+    final servicio = ref.read(servicioBiometriaProvider);
+    final correcto = await servicio.pedirBloqueoDelCelular(
+      'Confirma que eres tú para quitar el PIN de YupanaPay',
+    );
+    if (!mounted) return;
+    if (correcto) {
+      // Al quitar el PIN, la puerta de bloqueo se abre sola.
+      await ref.read(ajustesProvider.notifier).quitarPin();
+    } else {
+      setState(() => _comprobando = false);
+    }
   }
 
   bool get _enEspera => _segundosDeEspera > 0;
@@ -148,12 +200,13 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final nombre = ref.watch(ajustesProvider.select((a) => a.nombre));
+    final usarHuella = ref.watch(ajustesProvider.select((a) => a.usarHuella));
 
     final String mensaje;
     if (_enEspera) {
       mensaje = 'Demasiados intentos. Espera $_segundosDeEspera segundos.';
     } else {
-      mensaje = _error ?? 'Escribe tu PIN para entrar';
+      mensaje = _error ?? (usarHuella ? 'Pon tu huella o escribe tu PIN' : 'Escribe tu PIN para entrar');
     }
 
     return Scaffold(
@@ -229,17 +282,41 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
                     ],
                   ),
                   const SizedBox(height: Espacio.m),
+                  if (usarHuella)
+                    TextButton.icon(
+                      onPressed: _comprobando ? null : _entrarConHuella,
+                      icon: const Icon(Icons.fingerprint),
+                      label: const Text('Entrar con mi huella'),
+                    ),
                   TextButton(
-                    onPressed: () => setState(() => _mostrarAyuda = !_mostrarAyuda),
+                    onPressed: _alternarAyuda,
                     child: const Text('¿Olvidaste tu PIN?'),
                   ),
-                  if (_mostrarAyuda)
+                  if (_mostrarAyuda && _hayBloqueoDelCelular == true) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Espacio.xs),
+                      child: Text(
+                        'Por seguridad, el PIN no se puede ver. Pero puedes quitarlo si confirmas que '
+                        'eres tú con el bloqueo de tu celular (tu huella, patrón o clave del teléfono). '
+                        'Tus movimientos no se borran. Luego crea un PIN nuevo en Ajustes > PIN.',
+                        style: textos.bodyMedium?.copyWith(color: c.textoSecundario),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _comprobando ? null : _quitarPinOlvidado,
+                      icon: const Icon(Icons.lock_reset_outlined),
+                      label: const Text('Quitar el PIN con el bloqueo de mi celular'),
+                    ),
+                  ],
+                  if (_mostrarAyuda && _hayBloqueoDelCelular == false)
                     Padding(
                       padding: const EdgeInsets.only(top: Espacio.xs),
                       child: Text(
-                        'Por seguridad, el PIN no se puede ver ni recuperar. Si no lo recuerdas, la única '
-                        'salida por ahora es borrar los datos de la app desde los Ajustes de tu celular '
-                        '(Aplicaciones > YupanaPay > Almacenamiento), y eso borra tus movimientos.',
+                        'Por seguridad, el PIN no se puede ver ni recuperar, y tu celular no tiene un '
+                        'bloqueo de pantalla con el que confirmar que eres tú. La única salida es borrar '
+                        'los datos de la app desde los Ajustes del celular (Aplicaciones > YupanaPay > '
+                        'Almacenamiento), y eso borra tus movimientos.',
                         style: textos.bodyMedium?.copyWith(color: c.textoSecundario),
                         textAlign: TextAlign.center,
                       ),
