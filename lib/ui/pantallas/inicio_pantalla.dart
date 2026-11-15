@@ -25,6 +25,7 @@ class InicioPantalla extends ConsumerWidget {
     final movimientos = ref.watch(movimientosProvider);
     final categorias = ref.watch(categoriasProvider).asData?.value ?? const <Categoria>[];
     final nombre = ref.watch(ajustesProvider.select((a) => a.nombre));
+    final apartar = ref.watch(ajustesProvider.select((a) => a.apartarAlMesCentimos));
 
     return Scaffold(
       body: SafeArea(
@@ -40,7 +41,7 @@ class InicioPantalla extends ConsumerWidget {
                 alPresionar: () => ref.invalidate(movimientosProvider),
               ),
             ),
-            data: (lista) => _Contenido(nombre: nombre, movimientos: lista, categorias: categorias),
+            data: (lista) => _Contenido(nombre: nombre, movimientos: lista, categorias: categorias, apartar: apartar),
           ),
         ),
       ),
@@ -49,11 +50,14 @@ class InicioPantalla extends ConsumerWidget {
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.nombre, required this.movimientos, required this.categorias});
+  const _Contenido({required this.nombre, required this.movimientos, required this.categorias, required this.apartar});
 
   final String nombre;
   final List<Movimiento> movimientos;
   final List<Categoria> categorias;
+
+  /// Cuánto quiere la persona que le quede al terminar el mes, en céntimos (0 = nada).
+  final int apartar;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +78,7 @@ class _Contenido extends StatelessWidget {
       final mayor = porCategoria.entries.reduce((a, b) => a.value >= b.value ? a : b);
       categoriaTop = categoriaPorId(categorias, mayor.key).nombre;
     }
-    final porDia = disponiblePorDia(saldo, hoy);
+    final porDia = disponiblePorDia(saldo, hoy, apartarCentimos: apartar);
     final saludo = nombre.isEmpty ? '¡Hola! 👋' : '¡Hola, $nombre! 👋';
 
     return ListView(
@@ -116,6 +120,16 @@ class _Contenido extends StatelessWidget {
               Expanded(child: _MiniDato(icono: Icons.wb_sunny_outlined, etiqueta: 'Disponible por día', valor: formatoMonto(porDia))),
             ],
           ),
+          if (apartar > 0) ...[
+            const SizedBox(height: Espacio.m),
+            DatoDidactico(
+              saldo >= apartar
+                  ? 'Para que te queden ${formatoMonto(apartar)} al terminar el mes, puedes gastar '
+                      '${formatoMonto(porDia)} por día.'
+                  : 'Te queda menos de los ${formatoMonto(apartar)} que quieres guardar este mes. '
+                      'Lo ideal es no gastar más hasta tu próximo ingreso.',
+            ),
+          ],
           const TituloSeccion(
             'Accesos rápidos',
             accion: BotonInfo(

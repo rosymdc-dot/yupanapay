@@ -54,6 +54,13 @@ void main() {
     // Del 13 al 30 de noviembre quedan 18 días contando hoy.
     expect(disponiblePorDia(18000, hoy), 1000);
     expect(disponiblePorDia(-500, hoy), 0);
+    // Apartando una parte del mes, el gasto diario baja.
+    expect(disponiblePorDia(18000, hoy, apartarCentimos: 9000), 500);
+    // Si lo que queda no alcanza para lo que se quiere guardar, no hay nada por día.
+    expect(disponiblePorDia(18000, hoy, apartarCentimos: 18000), 0);
+    expect(disponiblePorDia(18000, hoy, apartarCentimos: 25000), 0);
+    // Un monto negativo por error no aumenta lo disponible.
+    expect(disponiblePorDia(18000, hoy, apartarCentimos: -5000), 1000);
   });
 
   test('comparación del mes actual contra el anterior', () {

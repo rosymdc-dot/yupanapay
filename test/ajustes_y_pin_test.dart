@@ -124,6 +124,17 @@ void main() {
       expect(ajustes.bienvenidaCompletada, isTrue);
     });
 
+    test('lo que se quiere guardar cada mes se recuerda y no se pierde al quitar el PIN', () async {
+      final n = contenedor.read(ajustesProvider.notifier);
+      await n.cambiarApartarAlMes(20000);
+      expect((await reabrir()).apartarAlMesCentimos, 20000);
+      await n.definirPin('2580');
+      await n.quitarPin();
+      expect((await reabrir()).apartarAlMesCentimos, 20000);
+      await n.cambiarApartarAlMes(0);
+      expect((await reabrir()).apartarAlMesCentimos, 0);
+    });
+
     test('se puede dejar sin ningún banco y eso también se recuerda', () async {
       final n = contenedor.read(ajustesProvider.notifier);
       n.guardarDatosIniciales(moneda: Moneda.soles, bancos: {});

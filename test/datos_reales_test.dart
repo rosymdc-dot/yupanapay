@@ -171,6 +171,40 @@ void main() {
     });
   }
 
+  group('Guardar cada mes', () {
+    // Ingreso de S/ 600 y sin gastos: quedan S/ 600 este mes.
+    final ingreso = [_mov('a', TipoMovimiento.ingreso, 60000, hoy, 'sueldo')];
+    final dias = DateTime(hoy.year, hoy.month + 1, 0).day - hoy.day + 1;
+
+    testWidgets('sin apartar nada, Inicio reparte todo lo que queda', (tester) async {
+      await _montar(tester, const InicioPantalla(), ingreso);
+      expect(find.text(formatoMonto(60000 ~/ dias)), findsOneWidget);
+      expect(find.textContaining('Para que te queden'), findsNothing);
+    });
+
+    testWidgets('apartando S/ 200, el disponible por día baja y Inicio lo explica', (tester) async {
+      await _montar(
+        tester,
+        const InicioPantalla(),
+        ingreso,
+        ajustes: const Ajustes(nombre: 'Ana', apartarAlMesCentimos: 20000),
+      );
+      expect(find.text(formatoMonto(40000 ~/ dias)), findsOneWidget);
+      expect(find.textContaining('Para que te queden S/ 200.00 al terminar el mes'), findsOneWidget);
+    });
+
+    testWidgets('si queda menos de lo que se quiere guardar, el disponible es cero y se avisa', (tester) async {
+      await _montar(
+        tester,
+        const InicioPantalla(),
+        ingreso,
+        ajustes: const Ajustes(nombre: 'Ana', apartarAlMesCentimos: 80000),
+      );
+      expect(find.text('S/ 0.00'), findsWidgets);
+      expect(find.textContaining('Te queda menos de los S/ 800.00'), findsOneWidget);
+    });
+  });
+
   group('Moneda', () {
     testWidgets('si elegiste dólares, Inicio muestra US\$ y no S/', (tester) async {
       await _montar(

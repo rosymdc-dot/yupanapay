@@ -122,6 +122,7 @@ class Ajustes {
     this.pinSal,
     this.pinHuella,
     this.usarHuella = false,
+    this.apartarAlMesCentimos = 0,
   });
 
   final String nombre;
@@ -144,6 +145,9 @@ class Ajustes {
   /// True si la persona eligió entrar también con su huella (solo vale si hay PIN).
   final bool usarHuella;
 
+  /// Cuánto quiere la persona que le quede al terminar el mes (0 = no aparta nada).
+  final int apartarAlMesCentimos;
+
   bool get tienePin => pinSal != null && pinHuella != null;
 
   Ajustes copyWith({
@@ -158,6 +162,7 @@ class Ajustes {
     String? pinSal,
     String? pinHuella,
     bool? usarHuella,
+    int? apartarAlMesCentimos,
   }) {
     return Ajustes(
       nombre: nombre ?? this.nombre,
@@ -171,6 +176,7 @@ class Ajustes {
       pinSal: pinSal ?? this.pinSal,
       pinHuella: pinHuella ?? this.pinHuella,
       usarHuella: usarHuella ?? this.usarHuella,
+      apartarAlMesCentimos: apartarAlMesCentimos ?? this.apartarAlMesCentimos,
     );
   }
 
@@ -184,6 +190,7 @@ class Ajustes {
         bancos: bancos,
         ayudasVistas: ayudasVistas,
         bienvenidaCompletada: bienvenidaCompletada,
+        apartarAlMesCentimos: apartarAlMesCentimos,
       );
 
   // ── Nombres con los que cada dato se guarda en la base de datos ──
@@ -198,6 +205,7 @@ class Ajustes {
   static const _kPinSal = 'pin_sal';
   static const _kPinHuella = 'pin_huella';
   static const _kUsarHuella = 'usar_huella';
+  static const _kApartar = 'apartar_al_mes_centimos';
   static const _separador = '|';
 
   /// Arma los ajustes a partir de lo guardado. Lo que falte toma su valor inicial.
@@ -221,6 +229,7 @@ class Ajustes {
       pinSal: g[_kPinSal],
       pinHuella: g[_kPinHuella],
       usarHuella: g[_kUsarHuella] == '1',
+      apartarAlMesCentimos: int.tryParse(g[_kApartar] ?? '') ?? 0,
     );
   }
 
@@ -237,6 +246,7 @@ class Ajustes {
         _kPinSal: pinSal,
         _kPinHuella: pinHuella,
         _kUsarHuella: usarHuella ? '1' : '0',
+        _kApartar: apartarAlMesCentimos.toString(),
       };
 }
 
@@ -264,6 +274,10 @@ class AjustesNotifier extends Notifier<Ajustes> {
   }
 
   void cambiarNombre(String nombre) => unawaited(_aplicar(state.copyWith(nombre: nombre.trim())));
+
+  /// Cambia cuánto se quiere guardar cada mes (0 = nada).
+  Future<void> cambiarApartarAlMes(int centimos) =>
+      _aplicar(state.copyWith(apartarAlMesCentimos: centimos < 0 ? 0 : centimos));
 
   /// Cambia la moneda de la app. Solo cambia el símbolo; no convierte montos.
   Future<void> cambiarMoneda(Moneda moneda) => _aplicar(state.copyWith(moneda: moneda));

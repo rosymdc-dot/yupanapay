@@ -55,10 +55,13 @@ DateTime inicioDeSemana(DateTime fecha) =>
     DateTime(fecha.year, fecha.month, fecha.day - (fecha.weekday - 1));
 
 /// Cuánto se puede gastar por día hasta fin de mes (contando hoy). Nunca negativo.
-int disponiblePorDia(int saldoCentimos, DateTime hoy) {
-  if (saldoCentimos <= 0) return 0;
+/// [apartarCentimos] es lo que la persona quiere que le quede al terminar el mes: se
+/// descuenta antes de repartir, así el gasto diario baja para poder guardarlo.
+int disponiblePorDia(int saldoCentimos, DateTime hoy, {int apartarCentimos = 0}) {
+  final paraGastar = saldoCentimos - (apartarCentimos > 0 ? apartarCentimos : 0);
+  if (paraGastar <= 0) return 0;
   final diasRestantes = diasDelMes(hoy) - hoy.day + 1;
-  return saldoCentimos ~/ diasRestantes;
+  return paraGastar ~/ diasRestantes;
 }
 
 /// Resultado de comparar el mes actual con el anterior (solo esos dos meses).

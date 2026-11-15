@@ -4,9 +4,35 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
-## 2026-11-15 · Fase 1, parte 1D: gráficos y totales con datos reales
+## 2026-11-15 · Fase 1, cierre: guardar una parte cada mes
 
 Estado: escrita y probada en el entorno de Claude. **Falta confirmarla en el celular.**
+
+- **Parte 1D confirmada:** Ismael revisó en su celular los totales, los gráficos y el
+  cambio de moneda.
+- **Pedido de Ismael:** que al terminar el mes le quede una parte, y que el gasto diario
+  baje por eso.
+- **Nueva fila Ajustes > Guardar cada mes:** ahí se escribe cuánto se quiere que quede al
+  terminar el mes. Vacío o 0 = no apartar nada.
+- **"Disponible por día" ahora descuenta ese monto:** (lo que te queda - lo que quieres
+  guardar) / días que faltan del mes. Ejemplo: te quedan S/ 600, quieres guardar S/ 200 y
+  faltan 16 días: S/ 25 por día en vez de S/ 37.50.
+- **Inicio lo explica** con una nota debajo de las tarjetas. Si lo que queda es menos de lo
+  que se quiere guardar, el disponible por día es S/ 0.00 y la nota lo avisa.
+- **Decisiones de Ismael (15 nov 2026):**
+  - Lo de dólares se queda como está por ahora (una sola moneda, cambia solo el símbolo);
+    se revisará más adelante.
+  - El Excel (1E) y la foto del comprobante (1F) se dejan para después de la Fase 2.
+  - Antes de empezar la Fase 2 hay que avisarle: desde ahí se trabajará con Visual Studio
+    Code en su laptop.
+- **Archivos modificados:** `lib/dominio/calculos.dart`, `lib/ui/estado/proveedores.dart`,
+  `lib/ui/pantallas/inicio_pantalla.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`,
+  `test/calculos_test.dart`, `test/ajustes_y_pin_test.dart`, `test/datos_reales_test.dart`.
+- **Pruebas:** 93 pasan (antes 89).
+
+## 2026-11-15 · Fase 1, parte 1D: gráficos y totales con datos reales
+
+Estado: **confirmada en el celular** por Ismael el 15 nov 2026.
 
 - **Parte 1C confirmada:** Ismael probó en su celular crear, editar y eliminar categorías.
 - Los gráficos ya usaban tus datos desde la parte 1A. En esta parte se revisó que todo

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
+import '../../core/utilidades/formato.dart';
 import '../../dominio/modelos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/campo_texto.dart';
@@ -51,6 +52,54 @@ class AjustesPantalla extends ConsumerWidget {
     }
     ref.read(ajustesProvider.notifier).cambiarNombre(nuevo);
     mostrarAviso(context, '¡Listo! Te llamaremos ${nuevo.trim()}', tipo: TipoAviso.exito);
+  }
+
+  Future<void> _editarApartar(BuildContext context, WidgetRef ref, int actual) async {
+    final controlador = TextEditingController(text: actual > 0 ? centimosATextoEditable(actual) : '');
+    final escrito = await showDialog<String>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('¿Cuánto quieres guardar cada mes?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Es lo que quieres que te quede al terminar el mes. Lo descontamos antes de '
+              'calcular cuánto puedes gastar por día. Déjalo vacío si no quieres apartar nada.',
+            ),
+            const SizedBox(height: Espacio.m),
+            CampoTexto(
+              controlador: controlador,
+              etiqueta: 'Monto en ${simboloMoneda()}',
+              pista: 'Ejemplo: 200',
+              icono: Icons.savings_outlined,
+              teclado: const TextInputType.numberWithOptions(decimal: true),
+              maximoCaracteres: 10,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(contexto).pop(), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.of(contexto).pop(controlador.text), child: const Text('Guardar')),
+        ],
+      ),
+    );
+    if (escrito == null || !context.mounted) return;
+    final centimos = escrito.trim().isEmpty ? 0 : textoACentimos(escrito);
+    if (centimos == null || centimos < 0) {
+      mostrarAviso(context, 'Escribe solo un número, por ejemplo 200 o 150.50.', tipo: TipoAviso.error);
+      return;
+    }
+    await ref.read(ajustesProvider.notifier).cambiarApartarAlMes(centimos);
+    if (!context.mounted) return;
+    mostrarAviso(
+      context,
+      centimos == 0
+          ? 'Listo. Ya no apartamos nada al calcular tu gasto por día.'
+          : '¡Listo! Apartaremos ${formatoMonto(centimos)} cada mes al calcular tu gasto por día.',
+      tipo: TipoAviso.exito,
+    );
   }
 
   Future<void> _elegirMoneda(BuildContext context, WidgetRef ref, Moneda actual) async {
@@ -115,6 +164,14 @@ class AjustesPantalla extends ConsumerWidget {
                 titulo: 'Moneda',
                 detalle: _nombreMoneda(ajustes.moneda),
                 alTocar: () => _elegirMoneda(context, ref, ajustes.moneda),
+              ),
+              _Fila(
+                icono: Icons.savings_outlined,
+                titulo: 'Guardar cada mes',
+                detalle: ajustes.apartarAlMesCentimos > 0
+                    ? 'Quieres que te queden ${formatoMonto(ajustes.apartarAlMesCentimos)} al terminar el mes'
+                    : 'Toca para decir cuánto quieres que te quede al terminar el mes',
+                alTocar: () => _editarApartar(context, ref, ajustes.apartarAlMesCentimos),
               ),
               _Fila(
                 icono: Icons.category_outlined,

@@ -5,14 +5,15 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
-## Ahora (Fase 1, parte 1D: gráficos y totales con datos reales)
+## Ahora (cierre de la Fase 1: guardar una parte cada mes)
 
 - [ ] Compilar en el celular con `paso3_probar_en_celular.bat`.
-- [ ] Anotar varios gastos e ingresos reales (en distintas categorías y días) y revisar que
-      los totales de Inicio y los gráficos de Estadísticas coincidan con lo anotado.
-- [ ] En Ajustes > Moneda, cambiar a dólares y volver a soles: el símbolo debe cambiar en
-      Inicio, Historial y Estadísticas.
-- [ ] Ismael confirma que la parte 1D funciona.
+- [ ] En Ajustes > Guardar cada mes, poner un monto. En Inicio, "Disponible por día" debe
+      bajar y debe aparecer una nota que lo explica.
+- [ ] Dejar el monto vacío: "Disponible por día" debe volver a como estaba.
+- [ ] Ismael confirma. Con eso se cierra la Fase 1.
+- [ ] **Avisar a Ismael antes de empezar la Fase 2** (se pasará a trabajar con Visual
+      Studio Code en su laptop).
 
 ## Ideas y cosas que faltan (escribe aquí, Ismael)
 
@@ -46,19 +47,17 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
 
 ## Pedidos de Ismael por ubicar en el plan
 
-- [ ] Apartar una parte del mes: poder decir cuánto quiere que le quede al final del mes y
-      que "Disponible por día" baje por eso. Propuesta: (lo que queda - lo que se quiere
-      guardar) / días que faltan. Falta que Ismael diga cuándo hacerlo.
+- [x] Apartar una parte del mes (hecho en el cierre de la Fase 1, falta confirmar).
+- [ ] Soles y dólares a la vez: por ahora la app maneja una sola moneda. Ismael pidió
+      dejarlo así y revisarlo más adelante.
 - [ ] Ismael quiere poder modificar el código él mismo más adelante, con Visual Studio Code.
       Cuando empiece a hacerlo seguido, convertir la carpeta del Escritorio en una copia
       conectada a GitHub para que sus cambios y los de Claude no se pisen.
 
 ## Por decidir
 
-- [ ] ¿Para qué se usa el "ingreso mensual" y el "día de pago" de la bienvenida? Hoy se
-      guardan pero no entran en ningún cálculo. Opciones: usarlos en "Te queda" y
-      "Disponible por día", dejarlos para Presupuestos y Consejos (Fases 4 y 5), o quitarlos
-      de la bienvenida.
+- [x] "Ingreso mensual" y "día de pago" de la bienvenida: se dejan guardados sin usar en
+      los cálculos; servirán para Presupuestos y Consejos (Fases 4 y 5).
 
 - [ ] Unión con otro proyecto (sobre todo la interfaz): qué proyecto es, dónde está
       su código y qué partes se quieren combinar.
@@ -71,10 +70,11 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
   - [x] 1B · Ajustes guardados, bienvenida solo la primera vez y PIN (confirmada el 15 nov 2026).
   - [x] 1B-2 · Huella y "olvidé mi PIN" con el bloqueo del celular (confirmada el 15 nov 2026).
   - [x] 1C · Categorías: crear, editar y eliminar desde Ajustes (confirmada el 15 nov 2026).
-  - [ ] 1D · Gráficos y totales con datos reales; moneda elegida en toda la app (escrita,
-        falta confirmar en el celular).
-  - [ ] 1E · Exportar a Excel de verdad.
-  - [ ] 1F · Foto del comprobante.
+  - [x] 1D · Gráficos y totales con datos reales; moneda elegida en toda la app
+        (confirmada el 15 nov 2026).
+  - [ ] Guardar una parte cada mes (escrita, falta confirmar en el celular).
+  - [ ] 1E · Exportar a Excel de verdad. **Pospuesta para después de la Fase 2.**
+  - [ ] 1F · Foto del comprobante. **Pospuesta para después de la Fase 2.**
 - [ ] **Fase 2:** notificaciones y SMS con parsers del Banco de la Nación y Cuenta DNI
       (solo con mensajes reales que pegue Ismael).
 - [ ] **Fase 3:** correo Gmail y Outlook.
