@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Permite usar internet. La app lo usa para una sola cosa que la persona activa a
+         mano: leer los correos de Yape y del Banco de la Nación (Ajustes > Correo).
+         Los movimientos y demás datos nunca salen del celular. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Permite pedir la huella o el bloqueo del celular para entrar a la app. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application

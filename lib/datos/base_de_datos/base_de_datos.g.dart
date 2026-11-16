@@ -1267,6 +1267,11 @@ class $AvisosTable extends Avisos with TableInfo<$AvisosTable, FilaAviso> {
       GeneratedColumn<String>('fuente', aliasedName, true,
               type: DriftSqlType.string, requiredDuringInsert: false)
           .withConverter<FuenteAviso?>($AvisosTable.$converterfuenten);
+  @override
+  late final GeneratedColumnWithTypeConverter<FormatoAviso?, String> formato =
+      GeneratedColumn<String>('formato', aliasedName, true,
+              type: DriftSqlType.string, requiredDuringInsert: false)
+          .withConverter<FormatoAviso?>($AvisosTable.$converterformaton);
   static const VerificationMeta _senaMeta = const VerificationMeta('sena');
   @override
   late final GeneratedColumn<String> sena = GeneratedColumn<String>(
@@ -1308,6 +1313,7 @@ class $AvisosTable extends Avisos with TableInfo<$AvisosTable, FilaAviso> {
         id,
         idAndroid,
         fuente,
+        formato,
         sena,
         textoOriginal,
         recibidoEn,
@@ -1381,6 +1387,9 @@ class $AvisosTable extends Avisos with TableInfo<$AvisosTable, FilaAviso> {
       fuente: $AvisosTable.$converterfuenten.fromSql(attachedDatabase
           .typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}fuente'])),
+      formato: $AvisosTable.$converterformaton.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}formato'])),
       sena: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}sena'])!,
       textoOriginal: attachedDatabase.typeMapping
@@ -1403,6 +1412,10 @@ class $AvisosTable extends Avisos with TableInfo<$AvisosTable, FilaAviso> {
       const EnumNameConverter<FuenteAviso>(FuenteAviso.values);
   static JsonTypeConverter2<FuenteAviso?, String?, String?> $converterfuenten =
       JsonTypeConverter2.asNullable($converterfuente);
+  static JsonTypeConverter2<FormatoAviso, String, String> $converterformato =
+      const EnumNameConverter<FormatoAviso>(FormatoAviso.values);
+  static JsonTypeConverter2<FormatoAviso?, String?, String?>
+      $converterformaton = JsonTypeConverter2.asNullable($converterformato);
 }
 
 class FilaAviso extends DataClass implements Insertable<FilaAviso> {
@@ -1414,6 +1427,11 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
 
   /// De qué app vino (Yape o Banco de la Nación). Null si no se sabe.
   final FuenteAviso? fuente;
+
+  /// Qué formato de mensaje era (Yape con código, SMS de transferencia enviada, correo…).
+  /// Sirve para saber qué avisos de una misma operación ya se juntaron. Null en los avisos
+  /// no entendidos y en los anteriores a la Fase 3.
+  final FormatoAviso? formato;
 
   /// La "seña" que hace único al aviso (ver dominio/reglas_avisos.dart). Vacía si no tiene.
   final String sena;
@@ -1431,6 +1449,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
       {required this.id,
       this.idAndroid,
       this.fuente,
+      this.formato,
       required this.sena,
       required this.textoOriginal,
       required this.recibidoEn,
@@ -1446,6 +1465,10 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
     if (!nullToAbsent || fuente != null) {
       map['fuente'] =
           Variable<String>($AvisosTable.$converterfuenten.toSql(fuente));
+    }
+    if (!nullToAbsent || formato != null) {
+      map['formato'] =
+          Variable<String>($AvisosTable.$converterformaton.toSql(formato));
     }
     map['sena'] = Variable<String>(sena);
     map['texto_original'] = Variable<String>(textoOriginal);
@@ -1465,6 +1488,9 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
           : Value(idAndroid),
       fuente:
           fuente == null && nullToAbsent ? const Value.absent() : Value(fuente),
+      formato: formato == null && nullToAbsent
+          ? const Value.absent()
+          : Value(formato),
       sena: Value(sena),
       textoOriginal: Value(textoOriginal),
       recibidoEn: Value(recibidoEn),
@@ -1483,6 +1509,8 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
       idAndroid: serializer.fromJson<String?>(json['idAndroid']),
       fuente: $AvisosTable.$converterfuenten
           .fromJson(serializer.fromJson<String?>(json['fuente'])),
+      formato: $AvisosTable.$converterformaton
+          .fromJson(serializer.fromJson<String?>(json['formato'])),
       sena: serializer.fromJson<String>(json['sena']),
       textoOriginal: serializer.fromJson<String>(json['textoOriginal']),
       recibidoEn: serializer.fromJson<DateTime>(json['recibidoEn']),
@@ -1498,6 +1526,8 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
       'idAndroid': serializer.toJson<String?>(idAndroid),
       'fuente': serializer
           .toJson<String?>($AvisosTable.$converterfuenten.toJson(fuente)),
+      'formato': serializer
+          .toJson<String?>($AvisosTable.$converterformaton.toJson(formato)),
       'sena': serializer.toJson<String>(sena),
       'textoOriginal': serializer.toJson<String>(textoOriginal),
       'recibidoEn': serializer.toJson<DateTime>(recibidoEn),
@@ -1510,6 +1540,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
           {String? id,
           Value<String?> idAndroid = const Value.absent(),
           Value<FuenteAviso?> fuente = const Value.absent(),
+          Value<FormatoAviso?> formato = const Value.absent(),
           String? sena,
           String? textoOriginal,
           DateTime? recibidoEn,
@@ -1519,6 +1550,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
         id: id ?? this.id,
         idAndroid: idAndroid.present ? idAndroid.value : this.idAndroid,
         fuente: fuente.present ? fuente.value : this.fuente,
+        formato: formato.present ? formato.value : this.formato,
         sena: sena ?? this.sena,
         textoOriginal: textoOriginal ?? this.textoOriginal,
         recibidoEn: recibidoEn ?? this.recibidoEn,
@@ -1531,6 +1563,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
       id: data.id.present ? data.id.value : this.id,
       idAndroid: data.idAndroid.present ? data.idAndroid.value : this.idAndroid,
       fuente: data.fuente.present ? data.fuente.value : this.fuente,
+      formato: data.formato.present ? data.formato.value : this.formato,
       sena: data.sena.present ? data.sena.value : this.sena,
       textoOriginal: data.textoOriginal.present
           ? data.textoOriginal.value
@@ -1551,6 +1584,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
           ..write('id: $id, ')
           ..write('idAndroid: $idAndroid, ')
           ..write('fuente: $fuente, ')
+          ..write('formato: $formato, ')
           ..write('sena: $sena, ')
           ..write('textoOriginal: $textoOriginal, ')
           ..write('recibidoEn: $recibidoEn, ')
@@ -1561,8 +1595,8 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
   }
 
   @override
-  int get hashCode => Object.hash(id, idAndroid, fuente, sena, textoOriginal,
-      recibidoEn, reconocido, movimientoId);
+  int get hashCode => Object.hash(id, idAndroid, fuente, formato, sena,
+      textoOriginal, recibidoEn, reconocido, movimientoId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1570,6 +1604,7 @@ class FilaAviso extends DataClass implements Insertable<FilaAviso> {
           other.id == this.id &&
           other.idAndroid == this.idAndroid &&
           other.fuente == this.fuente &&
+          other.formato == this.formato &&
           other.sena == this.sena &&
           other.textoOriginal == this.textoOriginal &&
           other.recibidoEn == this.recibidoEn &&
@@ -1581,6 +1616,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
   final Value<String> id;
   final Value<String?> idAndroid;
   final Value<FuenteAviso?> fuente;
+  final Value<FormatoAviso?> formato;
   final Value<String> sena;
   final Value<String> textoOriginal;
   final Value<DateTime> recibidoEn;
@@ -1591,6 +1627,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
     this.id = const Value.absent(),
     this.idAndroid = const Value.absent(),
     this.fuente = const Value.absent(),
+    this.formato = const Value.absent(),
     this.sena = const Value.absent(),
     this.textoOriginal = const Value.absent(),
     this.recibidoEn = const Value.absent(),
@@ -1602,6 +1639,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
     required String id,
     this.idAndroid = const Value.absent(),
     this.fuente = const Value.absent(),
+    this.formato = const Value.absent(),
     this.sena = const Value.absent(),
     this.textoOriginal = const Value.absent(),
     required DateTime recibidoEn,
@@ -1615,6 +1653,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
     Expression<String>? id,
     Expression<String>? idAndroid,
     Expression<String>? fuente,
+    Expression<String>? formato,
     Expression<String>? sena,
     Expression<String>? textoOriginal,
     Expression<DateTime>? recibidoEn,
@@ -1626,6 +1665,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
       if (id != null) 'id': id,
       if (idAndroid != null) 'id_android': idAndroid,
       if (fuente != null) 'fuente': fuente,
+      if (formato != null) 'formato': formato,
       if (sena != null) 'sena': sena,
       if (textoOriginal != null) 'texto_original': textoOriginal,
       if (recibidoEn != null) 'recibido_en': recibidoEn,
@@ -1639,6 +1679,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
       {Value<String>? id,
       Value<String?>? idAndroid,
       Value<FuenteAviso?>? fuente,
+      Value<FormatoAviso?>? formato,
       Value<String>? sena,
       Value<String>? textoOriginal,
       Value<DateTime>? recibidoEn,
@@ -1649,6 +1690,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
       id: id ?? this.id,
       idAndroid: idAndroid ?? this.idAndroid,
       fuente: fuente ?? this.fuente,
+      formato: formato ?? this.formato,
       sena: sena ?? this.sena,
       textoOriginal: textoOriginal ?? this.textoOriginal,
       recibidoEn: recibidoEn ?? this.recibidoEn,
@@ -1670,6 +1712,10 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
     if (fuente.present) {
       map['fuente'] =
           Variable<String>($AvisosTable.$converterfuenten.toSql(fuente.value));
+    }
+    if (formato.present) {
+      map['formato'] = Variable<String>(
+          $AvisosTable.$converterformaton.toSql(formato.value));
     }
     if (sena.present) {
       map['sena'] = Variable<String>(sena.value);
@@ -1698,6 +1744,7 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
           ..write('id: $id, ')
           ..write('idAndroid: $idAndroid, ')
           ..write('fuente: $fuente, ')
+          ..write('formato: $formato, ')
           ..write('sena: $sena, ')
           ..write('textoOriginal: $textoOriginal, ')
           ..write('recibidoEn: $recibidoEn, ')
@@ -2375,6 +2422,7 @@ typedef $$AvisosTableCreateCompanionBuilder = AvisosCompanion Function({
   required String id,
   Value<String?> idAndroid,
   Value<FuenteAviso?> fuente,
+  Value<FormatoAviso?> formato,
   Value<String> sena,
   Value<String> textoOriginal,
   required DateTime recibidoEn,
@@ -2386,6 +2434,7 @@ typedef $$AvisosTableUpdateCompanionBuilder = AvisosCompanion Function({
   Value<String> id,
   Value<String?> idAndroid,
   Value<FuenteAviso?> fuente,
+  Value<FormatoAviso?> formato,
   Value<String> sena,
   Value<String> textoOriginal,
   Value<DateTime> recibidoEn,
@@ -2412,6 +2461,11 @@ class $$AvisosTableFilterComposer
   ColumnWithTypeConverterFilters<FuenteAviso?, FuenteAviso, String>
       get fuente => $composableBuilder(
           column: $table.fuente,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<FormatoAviso?, FormatoAviso, String>
+      get formato => $composableBuilder(
+          column: $table.formato,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<String> get sena => $composableBuilder(
@@ -2448,6 +2502,9 @@ class $$AvisosTableOrderingComposer
   ColumnOrderings<String> get fuente => $composableBuilder(
       column: $table.fuente, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get formato => $composableBuilder(
+      column: $table.formato, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get sena => $composableBuilder(
       column: $table.sena, builder: (column) => ColumnOrderings(column));
 
@@ -2483,6 +2540,9 @@ class $$AvisosTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<FuenteAviso?, String> get fuente =>
       $composableBuilder(column: $table.fuente, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FormatoAviso?, String> get formato =>
+      $composableBuilder(column: $table.formato, builder: (column) => column);
 
   GeneratedColumn<String> get sena =>
       $composableBuilder(column: $table.sena, builder: (column) => column);
@@ -2526,6 +2586,7 @@ class $$AvisosTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String?> idAndroid = const Value.absent(),
             Value<FuenteAviso?> fuente = const Value.absent(),
+            Value<FormatoAviso?> formato = const Value.absent(),
             Value<String> sena = const Value.absent(),
             Value<String> textoOriginal = const Value.absent(),
             Value<DateTime> recibidoEn = const Value.absent(),
@@ -2537,6 +2598,7 @@ class $$AvisosTableTableManager extends RootTableManager<
             id: id,
             idAndroid: idAndroid,
             fuente: fuente,
+            formato: formato,
             sena: sena,
             textoOriginal: textoOriginal,
             recibidoEn: recibidoEn,
@@ -2548,6 +2610,7 @@ class $$AvisosTableTableManager extends RootTableManager<
             required String id,
             Value<String?> idAndroid = const Value.absent(),
             Value<FuenteAviso?> fuente = const Value.absent(),
+            Value<FormatoAviso?> formato = const Value.absent(),
             Value<String> sena = const Value.absent(),
             Value<String> textoOriginal = const Value.absent(),
             required DateTime recibidoEn,
@@ -2559,6 +2622,7 @@ class $$AvisosTableTableManager extends RootTableManager<
             id: id,
             idAndroid: idAndroid,
             fuente: fuente,
+            formato: formato,
             sena: sena,
             textoOriginal: textoOriginal,
             recibidoEn: recibidoEn,

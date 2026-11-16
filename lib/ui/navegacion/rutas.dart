@@ -11,6 +11,7 @@ import '../estado/proveedores.dart';
 import '../pantallas/agregar_movimiento_pantalla.dart';
 import '../pantallas/ajustes_pantalla.dart';
 import '../pantallas/categorias_pantalla.dart';
+import '../pantallas/correo_pantalla.dart';
 import '../pantallas/estadisticas_pantalla.dart';
 import '../pantallas/historial_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
@@ -70,6 +71,7 @@ GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
     GoRoute(path: '/seguridad', builder: (context, state) => const SeguridadPantalla()),
     GoRoute(path: '/categorias', builder: (context, state) => const CategoriasPantalla()),
     GoRoute(path: '/mensajes-no-entendidos', builder: (context, state) => const MensajesNoEntendidosPantalla()),
+    GoRoute(path: '/correo', builder: (context, state) => const CorreoPantalla()),
     GoRoute(path: '/permisos', builder: (context, state) => const PermisosPantalla()),
     GoRoute(path: '/probar-lector', builder: (context, state) => const ProbarLectorPantalla()),
   ],

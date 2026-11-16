@@ -83,6 +83,11 @@ class Avisos extends Table {
   /// De qué app vino (Yape o Banco de la Nación). Null si no se sabe.
   TextColumn get fuente => textEnum<FuenteAviso>().nullable()();
 
+  /// Qué formato de mensaje era (Yape con código, SMS de transferencia enviada, correo…).
+  /// Sirve para saber qué avisos de una misma operación ya se juntaron. Null en los avisos
+  /// no entendidos y en los anteriores a la Fase 3.
+  TextColumn get formato => textEnum<FormatoAviso>().nullable()();
+
   /// La "seña" que hace único al aviso (ver dominio/reglas_avisos.dart). Vacía si no tiene.
   TextColumn get sena => text().withDefault(const Constant(''))();
 
@@ -106,7 +111,7 @@ class BaseDeDatos extends _$BaseDeDatos {
 
   /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,6 +126,10 @@ class BaseDeDatos extends _$BaseDeDatos {
           // Versión 3 (parte 2C): tabla nueva para los avisos procesados.
           if (desde < 3) {
             await m.createTable(avisos);
+          } else if (desde < 4) {
+            // Versión 4 (Fase 3): se anota el formato de cada aviso. (Si la tabla se acaba
+            // de crear en el paso anterior, ya trae esta columna.)
+            await m.addColumn(avisos, avisos.formato);
           }
         },
         onCreate: (m) async {

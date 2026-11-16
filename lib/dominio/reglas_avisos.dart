@@ -108,6 +108,32 @@ String notaDeAviso(AvisoLeido aviso, {required bool entreMisCuentas}) {
   };
 }
 
+/// Nota cuando el dinero fue a otra cuenta propia que no es Yape.
+const notaAOtraCuentaMia = 'A otra cuenta mía';
+
+/// Los avisos que pueden hablar de UNA misma operación: enviar dinero desde mi Banco de la
+/// Nación. El banco avisa por SMS y por correo; y si el dinero fue a mi propio Yape, Yape
+/// avisa además que lo recibí.
+const _avisosDeUnEnvioDelBanco = {
+  FormatoAviso.bnTransferenciaEnviada,
+  FormatoAviso.correoBnTransferenciaEnviada,
+  FormatoAviso.yapeRecibidoDesdeBanco,
+};
+
+/// True si un aviso [nuevo] puede ser otra cara de una operación que ya tiene anotados los
+/// avisos [yaJuntados]. Deben ser todos del mismo grupo y no puede repetirse el formato
+/// (dos SMS "enviaste" son dos envíos distintos, no el mismo).
+bool puedeSerLaMismaOperacion(FormatoAviso nuevo, Set<FormatoAviso?> yaJuntados) =>
+    _avisosDeUnEnvioDelBanco.contains(nuevo) &&
+    yaJuntados.isNotEmpty &&
+    yaJuntados.every(_avisosDeUnEnvioDelBanco.contains) &&
+    !yaJuntados.contains(nuevo);
+
+/// Frases con las que empiezan los correos de operaciones. Si un correo no se pudo leer
+/// pero trae una de ellas, vale la pena avisar; si no, es publicidad u otra cosa y se ignora.
+bool pareceCorreoDeOperacion(String texto) =>
+    texto.contains('¡Acabas de yapear') || texto.contains('Su operación fue realizada con éxito');
+
 /// Nota del movimiento cuando se unen el SMS del banco ("enviaste") y la notificación de
 /// Yape ("recibiste") de una misma operación.
 const notaBancoAYape = 'De mi Banco de la Nación a mi Yape';

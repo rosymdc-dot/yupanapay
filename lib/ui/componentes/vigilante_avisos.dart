@@ -1,5 +1,5 @@
 // Qué hace: pieza invisible que envuelve la app y RECOGE los avisos del celular (los de
-//           Yape y del banco que guardó la parte nativa) en tres momentos: al abrir la app,
+//           Yape y del banco que guardó la parte nativa, y los correos) en tres momentos: al abrir la app,
 //           al volver a ella, y en el instante en que llega uno con la app abierta.
 // Lenguaje: Dart (Flutter).
 import 'dart:async';
@@ -48,7 +48,10 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
 
   void _recoger() {
     if (!mounted) return;
-    unawaited(ref.read(accionesAvisosProvider).recogerAvisosDelCelular());
+    final acciones = ref.read(accionesAvisosProvider);
+    unawaited(acciones.recogerAvisosDelCelular());
+    // Los correos se miran como mucho cada 5 minutos, y solo si hay un correo conectado.
+    unawaited(acciones.recogerCorreos());
   }
 
   @override

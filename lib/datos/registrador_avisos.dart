@@ -31,6 +31,9 @@ enum ResultadoAviso {
 
   /// Ningún lector lo entendió y ya estaba guardado: no se hizo nada.
   noEntendidoRepetido,
+
+  /// Era un correo que no es de una operación (publicidad, boletines…): se ignoró.
+  ignorado,
 }
 
 /// Un aviso que la app no entendió y espera que la persona lo anote a mano.
@@ -57,12 +60,15 @@ class RegistradorAvisos {
   /// - [recibidoEn]: cuándo llegó al celular.
   /// - [idAndroid]: identificador que Android le da a la notificación, si se tiene.
   /// - [miNombre]: nombre completo del dueño de la app (Ajustes), para reconocer sus cuentas.
+  /// - [esCorreo]: true si el texto es el cuerpo de un correo (se usan los lectores de
+  ///   correos). En ese caso [idAndroid] es el identificador del correo.
   Future<ResultadoAviso> procesar({
     required String texto,
     FuenteAviso? fuente,
     required DateTime recibidoEn,
     String? idAndroid,
     String miNombre = '',
+    bool esCorreo = false,
   }) {
     // Todo junto: o se guarda completo, o no se guarda nada.
     return _bd.transaction(() async {
@@ -73,9 +79,14 @@ class RegistradorAvisos {
       }
 
       // 2. ¿Algún lector lo entiende?
-      final aviso = leerAviso(texto, fuente: fuente);
+      final aviso = esCorreo ? leerCorreo(texto) : leerAviso(texto, fuente: fuente);
       if (aviso == null) {
-        final limpio = texto.trim();
+        // Un correo que no es de una operación no interesa: ni se guarda ni se avisa.
+        if (esCorreo && !pareceCorreoDeOperacion(texto)) return ResultadoAviso.ignorado;
+        var limpio = texto.trim();
+        // De un correo (que es largo) se guarda solo el comienzo, en una sola línea.
+        if (esCorreo) limpio = limpio.replaceAll(RegExp(r'\s+'), ' ');
+        if (limpio.length > 1500) limpio = limpio.substring(0, 1500);
         final ya = await (_bd.select(_bd.avisos)
               ..where((a) => a.reconocido.equals(false) & a.textoOriginal.equals(limpio)))
             .get();
@@ -112,6 +123,7 @@ class RegistradorAvisos {
               id: _idNuevo('a'),
               idAndroid: Value(idAndroid),
               fuente: Value(aviso.fuente),
+              formato: Value(aviso.formato),
               sena: Value(sena?.texto ?? ''),
               recibidoEn: recibidoEn,
               reconocido: true,
@@ -119,34 +131,16 @@ class RegistradorAvisos {
             ),
           );
 
-      // 4. ¿Es la otra mitad de una operación ya registrada? Pasar dinero de mi banco a mi
-      //    Yape genera dos avisos: el SMS del banco ("enviaste") y la notificación de Yape
-      //    ("recibiste", con mi nombre). Deben quedar como UN movimiento entre mis cuentas.
-      if (esLlegadaAYapeDesdeBanco(aviso) && esMio) {
-        final salida = await _buscarPareja(
-          tipo: TipoMovimiento.gasto,
-          metodo: MetodoPago.bancoNacion,
-          montoCentimos: aviso.montoCentimos,
-          fecha: fecha,
-          entreMisCuentas: false,
-        );
-        if (salida != null) {
-          await _marcarComoBancoAYape(salida.id);
-          await anotarAviso(salida.id);
-          return ResultadoAviso.unidoConOtro;
-        }
-      }
-      if (esSalidaDeMiBanco(aviso)) {
-        final llegada = await _buscarPareja(
-          tipo: TipoMovimiento.ingreso,
-          metodo: MetodoPago.yapePlin,
-          montoCentimos: aviso.montoCentimos,
-          fecha: fecha,
-          entreMisCuentas: true,
-        );
-        if (llegada != null) {
-          await _marcarComoBancoAYape(llegada.id);
-          await anotarAviso(llegada.id);
+      // 4. ¿Es otra cara de una operación ya registrada? Enviar dinero desde mi banco
+      //    genera hasta tres avisos: el SMS del banco, su correo y, si fue a mi propio Yape,
+      //    la notificación de Yape ("recibiste", con mi nombre). Deben quedar como UN
+      //    movimiento. El aviso de Yape solo cuenta si el nombre es el mío.
+      final esYapeDeOtro = aviso.formato == FormatoAviso.yapeRecibidoDesdeBanco && !esMio;
+      if (!esYapeDeOtro) {
+        final pareja = await _buscarMismaOperacion(aviso, fecha);
+        if (pareja != null) {
+          await _juntar(pareja.movimiento, pareja.formatos, aviso, esMio: esMio);
+          await anotarAviso(pareja.movimiento.id);
           return ResultadoAviso.unidoConOtro;
         }
       }
@@ -165,7 +159,7 @@ class RegistradorAvisos {
               nota: Value(notaDeAviso(aviso, entreMisCuentas: esMio)),
               comercio: Value(aviso.persona),
               banco: Value(bancoDeMetodo(aviso.fuente.metodo)),
-              origen: OrigenDato.notificacion,
+              origen: aviso.formato.esCorreo ? OrigenDato.correo : OrigenDato.notificacion,
               porRevisar: const Value(true),
               entreMisCuentas: Value(esMio),
             ),
@@ -175,38 +169,65 @@ class RegistradorAvisos {
     });
   }
 
-  /// Busca un movimiento registrado solo, del mismo monto y a pocos minutos, que todavía
-  /// no se haya unido con otro aviso (es decir, que tenga un solo aviso anotado).
-  Future<FilaMovimiento?> _buscarPareja({
-    required TipoMovimiento tipo,
-    required MetodoPago metodo,
-    required int montoCentimos,
-    required DateTime fecha,
-    required bool entreMisCuentas,
-  }) async {
+  /// Busca un movimiento registrado solo que pueda ser la misma operación que [aviso]:
+  /// mismo monto, a pocos minutos, y cuyos avisos ya juntados sean compatibles con este.
+  /// Si hay varios, se prefiere el más cercano en el tiempo.
+  Future<({FilaMovimiento movimiento, Set<FormatoAviso?> formatos})?> _buscarMismaOperacion(
+    AvisoLeido aviso,
+    DateTime fecha,
+  ) async {
     final candidatos = await (_bd.select(_bd.movimientos)
           ..where(
             (m) =>
-                m.tipo.equalsValue(tipo) &
-                m.metodo.equalsValue(metodo) &
-                m.montoCentimos.equals(montoCentimos) &
-                m.origen.equalsValue(OrigenDato.notificacion) &
-                m.entreMisCuentas.equals(entreMisCuentas) &
+                m.montoCentimos.equals(aviso.montoCentimos) &
+                m.origen.isInValues([OrigenDato.notificacion, OrigenDato.correo]) &
                 m.fecha.isBetweenValues(fecha.subtract(ventanaParaUnirAvisos), fecha.add(ventanaParaUnirAvisos)),
-          )
-          ..orderBy([(m) => OrderingTerm.desc(m.fecha)]))
+          ))
         .get();
+    candidatos.sort(
+      (a, b) => a.fecha.difference(fecha).abs().compareTo(b.fecha.difference(fecha).abs()),
+    );
     for (final candidato in candidatos) {
       final avisos = await (_bd.select(_bd.avisos)..where((a) => a.movimientoId.equals(candidato.id))).get();
-      if (avisos.length == 1) return candidato;
+      final formatos = avisos.map((a) => a.formato).toSet();
+      if (!puedeSerLaMismaOperacion(aviso.formato, formatos)) continue;
+      // Si ya tiene juntado un aviso de Yape, tiene que haber sido uno con mi nombre.
+      if (formatos.contains(FormatoAviso.yapeRecibidoDesdeBanco) && !candidato.entreMisCuentas) continue;
+      return (movimiento: candidato, formatos: formatos);
     }
     return null;
   }
 
-  Future<void> _marcarComoBancoAYape(String movimientoId) =>
-      (_bd.update(_bd.movimientos)..where((m) => m.id.equals(movimientoId))).write(
-        const MovimientosCompanion(entreMisCuentas: Value(true), nota: Value(notaBancoAYape)),
-      );
+  /// Completa un movimiento ya registrado con lo que aporta otro aviso de la misma
+  /// operación. Si la persona ya lo revisó, no se le cambia nada: solo se anota el aviso.
+  Future<void> _juntar(
+    FilaMovimiento movimiento,
+    Set<FormatoAviso?> formatos,
+    AvisoLeido aviso, {
+    required bool esMio,
+  }) async {
+    if (!movimiento.porRevisar) return;
+    final entreMisCuentas = movimiento.entreMisCuentas || esMio;
+    final fueAYape = formatos.contains(FormatoAviso.yapeRecibidoDesdeBanco) ||
+        aviso.formato == FormatoAviso.yapeRecibidoDesdeBanco ||
+        aviso.bancoDeDestino.toUpperCase() == 'YAPE' ||
+        movimiento.nota == notaBancoAYape;
+    // El correo del banco es el único que dice a quién se le envió.
+    final dicePersona = aviso.formato.esCorreo && aviso.persona.isNotEmpty;
+    String? nota;
+    if (entreMisCuentas) {
+      nota = fueAYape ? notaBancoAYape : notaAOtraCuentaMia;
+    } else if (dicePersona) {
+      nota = notaDeAviso(aviso, entreMisCuentas: false);
+    }
+    await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(movimiento.id))).write(
+      MovimientosCompanion(
+        entreMisCuentas: Value(entreMisCuentas),
+        nota: nota == null ? const Value.absent() : Value(nota),
+        comercio: dicePersona && movimiento.comercio.isEmpty ? Value(aviso.persona) : const Value.absent(),
+      ),
+    );
+  }
 
   // ── Mensajes que no entendí ──
 

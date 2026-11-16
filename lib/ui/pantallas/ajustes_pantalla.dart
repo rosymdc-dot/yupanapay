@@ -261,6 +261,14 @@ class AjustesPantalla extends ConsumerWidget {
                 alTocar: () => context.push('/permisos'),
               ),
               _Fila(
+                icono: Icons.mail_outline,
+                titulo: 'Correo (pagos con Yape)',
+                detalle: ajustes.tieneCorreo
+                    ? 'Conectado: ${ajustes.correoUsuario}'
+                    : 'Sin conectar. Sirve para anotar solos los pagos que haces con Yape',
+                alTocar: () => context.push('/correo'),
+              ),
+              _Fila(
                 icono: Icons.science_outlined,
                 titulo: 'Probar lector de mensajes',
                 detalle: 'Pega un mensaje de Yape o del banco y mira qué datos se leen',

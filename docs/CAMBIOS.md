@@ -4,6 +4,59 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 3, partes 3B y 3C: conectar Gmail y registrar los correos
+
+Estado: **falta que Ismael la pruebe en su celular.** Es imprescindible: la conexión real con
+Gmail no se pudo probar, porque necesita su cuenta y su contraseña de aplicación.
+
+- **Decisión de Ismael:** conectar Gmail con una "contraseña de aplicación". No usa Outlook.
+- **Paquete nuevo (avisado antes de descargar): `enough_mail` 3.0.0.** Sabe hablar con
+  servidores de correo y descifrar el formato de los correos. Trajo consigo 8 paquetes
+  pequeños que necesita (cifrado y lectura de formatos).
+- **Cambio en una decisión del proyecto:** la app ya no es "sin internet". Ahora tiene el
+  permiso de internet y lo usa para una sola cosa, que se activa a mano: leer el correo. Los
+  movimientos siguen guardados solo en el celular. `CLAUDE.md` quedó actualizado.
+- **Pantalla nueva: Ajustes > Correo (pagos con Yape).** Explica qué hace la app con el
+  correo, da los pasos para crear la contraseña de aplicación, y permite conectar, revisar
+  ahora y desconectar.
+- **Qué hace con el correo:**
+  - Solo busca correos de `notificaciones@yape.pe` y `BancaMovil_BN@bn.com.pe`.
+  - Abre el buzón en modo solo lectura: no borra, no mueve, no envía ni marca como leído.
+  - Solo cuenta los correos que llegan después de conectar; los anteriores no se anotan.
+  - Lo revisa al abrir la app o volver a ella, como mucho cada 5 minutos. Con la app cerrada
+    no lo revisa.
+- **La contraseña** se guarda en el almacén cifrado de Android (el mismo de la clave de la
+  base de datos), nunca en los ajustes ni en la base de datos. Al desconectar se borra.
+- **Reglas (3B):**
+  - El correo del banco y su SMS "Efectuaste…" se juntan en un solo movimiento, llegue
+    primero el que llegue. El movimiento gana el nombre del beneficiario, que el SMS no trae.
+  - Si el beneficiario eres tú, queda "entre mis cuentas". Los tres avisos de un envío a tu
+    propio Yape (SMS, notificación de Yape y correo) dan un solo movimiento.
+  - Si ya revisaste el movimiento, el correo no le cambia nada.
+  - Un correo no se registra dos veces (por su identificador y por el número de operación).
+  - La publicidad se ignora. Un correo de operación que no se entiende va a "Mensajes que no
+    entendí".
+  - Los interruptores de Yape y Banco de la Nación de Registro automático también valen para
+    los correos.
+- **Correos "con diseño":** se convierten a texto simple antes de leerlos
+  (`lib/datos/texto_de_correo.dart`). Si un correo trae dos versiones, se usa la que el
+  lector entienda.
+- **Base de datos (versión 3 a 4):** se anota el formato de cada aviso, para saber cuáles ya
+  se juntaron. Los datos anteriores se conservan.
+- **Probado:** 216 pruebas automáticas pasan (antes 194), con un Gmail de mentira; la app
+  compila para Android.
+- **No probado, y es lo importante:** entrar a un Gmail real, que el buscador de Gmail
+  encuentre esos correos, y que el texto que llega del servidor calce con los lectores (se
+  escribieron con el texto copiado desde Gmail). Es probable que haya que ajustar algo con el
+  primer correo real.
+- **Archivos nuevos:** `lib/datos/cliente_correo.dart`, `lib/datos/texto_de_correo.dart`,
+  `lib/ui/pantallas/correo_pantalla.dart`, `test/correos_test.dart`.
+- **Archivos modificados:** `pubspec.yaml`, `pubspec.lock`,
+  `android/app/src/main/AndroidManifest.xml`, `lib/datos/base_de_datos/base_de_datos.dart`
+  (y su `.g.dart`), `lib/datos/registrador_avisos.dart`, `lib/dominio/reglas_avisos.dart`,
+  `lib/ui/estado/proveedores.dart`, `lib/ui/componentes/vigilante_avisos.dart`,
+  `lib/ui/navegacion/rutas.dart`, `lib/ui/pantallas/ajustes_pantalla.dart`, `CLAUDE.md`.
+
 ## 2026-11-15 · Fase 3, parte 3A: lectores de los dos correos
 
 Estado: **falta que Ismael la pruebe en su celular.** Esta parte solo LEE el texto de un

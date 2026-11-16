@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utilidades/formato.dart';
 import '../../datos/base_de_datos/base_de_datos.dart';
 import '../../datos/base_de_datos/conexion_cifrada.dart';
+import '../../datos/cliente_correo.dart';
 import '../../datos/puente_avisos.dart';
 import '../../datos/registrador_avisos.dart';
 import '../../datos/repositorio_drift.dart';
@@ -78,6 +79,12 @@ final permisoDeAvisosProvider = FutureProvider<bool>(
 final sinRestriccionDeBateriaProvider = FutureProvider<bool>(
   (ref) => ref.watch(puenteAvisosProvider).sinRestriccionDeBateria(),
 );
+
+/// El que se conecta al correo (Gmail) para traer los correos de Yape y del banco.
+final clienteCorreoProvider = Provider<ClienteCorreo>((ref) => ClienteCorreoGmail());
+
+/// Dónde se guarda, cifrada, la contraseña de aplicación del correo.
+final almacenClaveCorreoProvider = Provider<AlmacenClaveCorreo>((ref) => AlmacenClaveCorreoSeguro());
 
 /// El que registra los avisos (notificaciones) aplicando las reglas de la Fase 2.
 final registradorAvisosProvider = Provider<RegistradorAvisos>(
@@ -177,6 +184,102 @@ class AccionesAvisos {
     return nuevos;
   }
 
+  bool _leyendoCorreo = false;
+  DateTime? _ultimaLecturaDeCorreo;
+
+  /// Conecta un correo: primero comprueba que se puede entrar; si sí, guarda la contraseña
+  /// cifrada y anota el correo. Lanza [ErrorDeCorreo] si no se pudo entrar.
+  Future<void> conectarCorreo(String usuario, String clave) async {
+    await _ref.read(clienteCorreoProvider).probar(usuario: usuario, clave: clave);
+    await _ref.read(almacenClaveCorreoProvider).guardar(clave);
+    await _ref.read(ajustesProvider.notifier).cambiarCorreo(usuario, desde: DateTime.now());
+    _ultimaLecturaDeCorreo = null;
+  }
+
+  /// Desconecta el correo y borra su contraseña del celular. Lo ya anotado no se borra.
+  Future<void> desconectarCorreo() async {
+    await _ref.read(almacenClaveCorreoProvider).borrar();
+    await _ref.read(ajustesProvider.notifier).cambiarCorreo('');
+  }
+
+  /// Trae los correos nuevos de Yape y del banco y los registra con las reglas. Devuelve
+  /// cuántos movimientos nuevos se crearon, o null si no se leyó (no hay correo conectado,
+  /// ya se estaba leyendo, o se leyó hace muy poco y no se pidió [aunqueSeaPronto]).
+  /// Lanza [ErrorDeCorreo] solo si se pidió [aunqueSeaPronto]; si no, falla en silencio.
+  Future<int?> recogerCorreos({bool aunqueSeaPronto = false}) async {
+    final ajustes = _ref.read(ajustesProvider);
+    if (!ajustes.tieneCorreo || _leyendoCorreo) return null;
+    final ultima = _ultimaLecturaDeCorreo;
+    if (!aunqueSeaPronto && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
+      return null;
+    }
+    _leyendoCorreo = true;
+    var nuevos = 0;
+    var huboCambios = false;
+    try {
+      final clave = await _ref.read(almacenClaveCorreoProvider).leer();
+      if (clave == null || clave.isEmpty) return null;
+      final desde = DateTime.fromMillisecondsSinceEpoch(ajustes.correoDesdeMs);
+      // El servidor busca por día completo, así que se pide desde el día de la conexión...
+      final correos = await _ref.read(clienteCorreoProvider).buscar(
+            usuario: ajustes.correoUsuario,
+            clave: clave,
+            desde: desde,
+          );
+      correos.sort((a, b) => a.fecha.compareTo(b.fecha));
+      final registrador = _ref.read(registradorAvisosProvider);
+      for (final correo in correos) {
+        // ...y aquí se descartan los de ese día que llegaron antes de conectar.
+        if (correo.fecha.isBefore(desde)) continue;
+        final encendida = switch (correo.fuente) {
+          FuenteAviso.yape => ajustes.leerYape,
+          FuenteAviso.bancoNacion => ajustes.leerBancoNacion,
+        };
+        if (!encendida) continue;
+        // De las versiones del correo (simple y "con diseño") se usa la que el lector entienda.
+        var texto = correo.textos.first;
+        for (final version in correo.textos) {
+          if (leerCorreo(version) != null) {
+            texto = version;
+            break;
+          }
+        }
+        final resultado = await registrador.procesar(
+          texto: texto,
+          fuente: correo.fuente,
+          recibidoEn: correo.fecha,
+          idAndroid: correo.id,
+          miNombre: ajustes.nombreCompleto,
+          esCorreo: true,
+        );
+        if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
+          nuevos++;
+        }
+        if (resultado != ResultadoAviso.repetido &&
+            resultado != ResultadoAviso.noEntendidoRepetido &&
+            resultado != ResultadoAviso.ignorado) {
+          huboCambios = true;
+        }
+      }
+      _ultimaLecturaDeCorreo = DateTime.now();
+    } on ErrorDeCorreo catch (error) {
+      debugPrint('No se pudo leer el correo: $error');
+      if (aunqueSeaPronto) rethrow;
+      return null;
+    } catch (error) {
+      debugPrint('No se pudieron registrar los correos: $error');
+      if (aunqueSeaPronto) throw const ErrorDeCorreo(FallaDeCorreo.otro);
+      return null;
+    } finally {
+      _leyendoCorreo = false;
+      if (huboCambios) {
+        _ref.invalidate(movimientosProvider);
+        _ref.invalidate(avisosNoEntendidosProvider);
+      }
+    }
+    return nuevos;
+  }
+
   /// Quita un aviso de "Mensajes que no entendí".
   Future<void> descartar(String id) async {
     await _ref.read(registradorAvisosProvider).descartar(id);
@@ -242,6 +345,8 @@ class Ajustes {
     this.nombreCompleto = '',
     this.leerYape = true,
     this.leerBancoNacion = true,
+    this.correoUsuario = '',
+    this.correoDesdeMs = 0,
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -265,6 +370,16 @@ class Ajustes {
   /// además está dado el permiso de notificaciones del celular.
   final bool leerYape;
   final bool leerBancoNacion;
+
+  /// Dirección de Gmail conectada para leer los correos de Yape y del banco. Vacía = no hay
+  /// correo conectado. (La contraseña NO va aquí: se guarda en el almacén cifrado.)
+  final String correoUsuario;
+
+  /// Desde cuándo se leen correos (el momento en que se conectó), en milisegundos. Los
+  /// correos anteriores no se registran.
+  final int correoDesdeMs;
+
+  bool get tieneCorreo => correoUsuario.isNotEmpty;
   final bool modoOscuro;
   final Moneda moneda;
   final int? ingresoMensualCentimos;
@@ -294,6 +409,8 @@ class Ajustes {
     String? nombreCompleto,
     bool? leerYape,
     bool? leerBancoNacion,
+    String? correoUsuario,
+    int? correoDesdeMs,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -311,6 +428,8 @@ class Ajustes {
       nombreCompleto: nombreCompleto ?? this.nombreCompleto,
       leerYape: leerYape ?? this.leerYape,
       leerBancoNacion: leerBancoNacion ?? this.leerBancoNacion,
+      correoUsuario: correoUsuario ?? this.correoUsuario,
+      correoDesdeMs: correoDesdeMs ?? this.correoDesdeMs,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -331,6 +450,8 @@ class Ajustes {
         nombreCompleto: nombreCompleto,
         leerYape: leerYape,
         leerBancoNacion: leerBancoNacion,
+        correoUsuario: correoUsuario,
+        correoDesdeMs: correoDesdeMs,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -346,6 +467,8 @@ class Ajustes {
   static const _kNombreCompleto = 'nombre_completo';
   static const _kLeerYape = 'leer_yape';
   static const _kLeerBancoNacion = 'leer_banco_nacion';
+  static const _kCorreoUsuario = 'correo_usuario';
+  static const _kCorreoDesde = 'correo_desde_ms';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -374,6 +497,8 @@ class Ajustes {
       // Si nunca se guardó, vale "sí": lo que manda de verdad es el permiso del celular.
       leerYape: g[_kLeerYape] != '0',
       leerBancoNacion: g[_kLeerBancoNacion] != '0',
+      correoUsuario: g[_kCorreoUsuario] ?? '',
+      correoDesdeMs: int.tryParse(g[_kCorreoDesde] ?? '') ?? 0,
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -394,6 +519,8 @@ class Ajustes {
         _kNombreCompleto: nombreCompleto,
         _kLeerYape: leerYape ? '1' : '0',
         _kLeerBancoNacion: leerBancoNacion ? '1' : '0',
+        _kCorreoUsuario: correoUsuario,
+        _kCorreoDesde: correoDesdeMs.toString(),
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -436,6 +563,11 @@ class AjustesNotifier extends Notifier<Ajustes> {
   /// Cambia el nombre completo (el que aparece en los avisos del banco).
   Future<void> cambiarNombreCompleto(String nombre) =>
       _aplicar(state.copyWith(nombreCompleto: nombre.trim().replaceAll(RegExp(r'\s+'), ' ')));
+
+  /// Anota qué correo quedó conectado y desde cuándo se leen sus correos. Con '' se desconecta.
+  Future<void> cambiarCorreo(String usuario, {DateTime? desde}) => _aplicar(
+        state.copyWith(correoUsuario: usuario.trim(), correoDesdeMs: desde?.millisecondsSinceEpoch ?? 0),
+      );
 
   /// Enciende o apaga el registro automático de una fuente (Yape o Banco de la Nación).
   Future<void> cambiarLeerFuente(FuenteAviso fuente, bool activo) => _aplicar(switch (fuente) {

@@ -7,7 +7,8 @@ las primeras entradas de `docs/CAMBIOS.md` (qué se hizo último).
 ## Qué es
 
 App Android de finanzas personales para Perú. Flutter/Dart para toda la app; Kotlin solo
-para la capa nativa (notificaciones, SMS, WorkManager). 100% local: sin servidor ni cuenta.
+para la capa nativa (notificaciones, SMS, WorkManager). Sin servidor propio: los datos se
+guardan solo en el celular. Usa internet únicamente para leer el correo, si se conecta.
 Base de datos SQLite con Drift, cifrada. El dueño es Ismael (GitHub `ismaelherrera2026`) y
 quiere que más adelante otras personas también puedan instalarla.
 
@@ -85,6 +86,9 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
 - Avisos (Fase 2): un `NotificationListenerService` en Kotlin filtra solo Yape y el 20705 y
   los deja en una cola; Dart los recoge por el canal `pe.yupanapay/avisos` y los registra con
   `RegistradorAvisos`. Sin permiso de SMS. Los lectores son estrictos (no adivinan).
+- Correos (Fase 3): Gmail por IMAP con "contraseña de aplicación" (paquete `enough_mail`),
+  solo lectura y solo de los remitentes de Yape y del Banco de la Nación. La contraseña va en
+  flutter_secure_storage, nunca en `preferencias`. Decidido por Ismael; no usa Outlook.
 - Categorías: al eliminar una, sus movimientos pasan a `otros` / `otros_ingresos`, que se
   pueden editar pero no eliminar. Íconos guardados por nombre corto
   (`lib/datos/catalogo_iconos.dart`).
