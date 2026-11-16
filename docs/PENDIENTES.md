@@ -20,7 +20,8 @@ ya reemplazado por `YupanaPay-0.9.0.apk`, firmado con la llave propia).
 
 - [ ] **Ismael: guardar dos copias de la carpeta `C:\Users\ASUS\yupanapay-llave\`** (un USB
       y otro lugar seguro, nunca GitHub ni WhatsApp). Sin esa llave no se puede actualizar
-      la app de nadie.
+      la app de nadie. **Avance (16 nov 2026): Ismael ya la copió a un USB.** Falta la
+      segunda copia en otro lugar.
 - [ ] Primera instalación en el celular de un familiar, con Ismael al lado y siguiendo
       `docs/GUIA_INSTALACION.md`. Anotar dónde se trabó (sobre todo el "ajuste restringido").
 - [ ] Anotar marca, modelo y app de SMS de cada celular que la pruebe. Hoy los SMS del banco
