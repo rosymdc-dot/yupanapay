@@ -4,6 +4,29 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Llave de firma propia y versión 0.9.0 para la familia de Ismael
+
+Estado: **el instalador nuevo no se probó en ningún celular** (el de Ismael ya no estaba
+conectado, y además no puede instalarlo sin desinstalar su versión de prueba).
+
+Ismael quiere que su familia instale la app para probarla con él. Decidió: que Claude cree la
+llave, dejar el identificador `pe.yupanapay.yupanapay` como definitivo, y que su propio
+celular siga con la versión de prueba hasta que exista la copia de seguridad.
+
+- **Llave de firma propia.** Se creó fuera del proyecto, en
+  `C:\Users\ASUS\yupanapay-llave\` (archivo `yupanapay-llave.jks` y `key.properties` con su
+  contraseña, generada al azar). Nada de eso está en GitHub ni en la conversación.
+  **Si se pierde, nunca más se podrá actualizar la app de quienes la instalaron.**
+- `android/app/build.gradle.kts`: la versión final se firma con esa llave, leyendo
+  `android/key.properties`. Si el archivo no existe, usa la llave de prueba.
+- Versión `0.9.0+10` en `pubspec.yaml` y en Ajustes > Acerca de.
+- Nueva `docs/GUIA_INSTALACION.md`: pasos para que otra persona instale el APK, dé el
+  permiso de notificaciones (incluido el "ajuste restringido") y escriba su nombre completo.
+- Se comprobó que el instalador quedó firmado con la llave nueva (certificado "YupanaPay").
+- **Probado:** las 257 pruebas automáticas, `flutter analyze` y la firma del instalador.
+  **No probado:** instalarlo y abrirlo en un celular. La primera instalación conviene
+  hacerla con Ismael al lado.
+
 ## 2026-11-16 · Pausa de desarrollo: Ismael prueba la app unos días
 
 No cambió código. Se dejó escrito en `docs/PENDIENTES.md` (sección "Dónde estamos") qué

@@ -14,7 +14,23 @@ sección "Avisos que no se registraron o se registraron mal".
 Qué quedó instalado en su celular: la versión de prueba ("debug") con todo lo hecho hasta el
 commit del refuerzo de seguridad. Además tiene, fuera del repositorio, el instalador
 `YupanaPay-prueba-2026-11-16.apk` (versión final, firmada todavía con la llave de prueba:
-sirve para su celular, **no para repartir**; falta la llave propia del bloque C).
+ya reemplazado por `YupanaPay-0.9.0.apk`, firmado con la llave propia).
+
+**Prueba con la familia (versión 0.9.0, firmada con la llave propia):**
+
+- [ ] **Ismael: guardar dos copias de la carpeta `C:\Users\ASUS\yupanapay-llave\`** (un USB
+      y otro lugar seguro, nunca GitHub ni WhatsApp). Sin esa llave no se puede actualizar
+      la app de nadie.
+- [ ] Primera instalación en el celular de un familiar, con Ismael al lado y siguiendo
+      `docs/GUIA_INSTALACION.md`. Anotar dónde se trabó (sobre todo el "ajuste restringido").
+- [ ] Anotar marca, modelo y app de SMS de cada celular que la pruebe. Hoy los SMS del banco
+      solo se leen desde Mensajes de Google y Samsung Mensajes.
+- [ ] El celular de Ismael sigue con la versión de prueba ("debug"): no puede instalar la
+      0.9.0 encima. Pasará a la definitiva cuando exista "Exportar/Importar copia".
+- [ ] Para enviar una actualización a la familia: subir el número después del `+` en
+      `pubspec.yaml`, `flutter build apk --release` y que la instalen encima (sin desinstalar).
+- [ ] Urgente antes de que anoten mucho: copia de seguridad (bloque C), porque quien
+      desinstale o cambie de celular lo pierde todo.
 
 Lista de lo que conviene que pruebe en estos días (el detalle está más abajo, por sección):
 

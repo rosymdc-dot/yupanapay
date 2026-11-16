@@ -179,6 +179,8 @@ Carpeta: `test/`
 | `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
 | `docs/SEGURIDAD.md` | Qué protege la app, qué no, qué consejos de seguridad web no aplican (y cuándo aplicarían) y cómo avisar de una falla. |
+| `docs/GUIA_INSTALACION.md` | Pasos, en simple, para que otra persona instale el APK de prueba y active el registro automático. |
+| `android/app/build.gradle.kts` | Configura cómo se arma la app para Android: identificador, versión y firma con la llave propia (leída de `android/key.properties`). |
 | `.github/dependabot.yml` | Le pide a GitHub que revise cada semana los paquetes de Dart y de Android y avise si alguno tiene una falla conocida. |
 | `android/app/src/main/res/mipmap-*/ic_launcher.png` y `ic_launcher_foreground.png` | El ÍCONO de la app (la llama), en los 5 tamaños que pide Android. El primero es el ícono clásico; el segundo, la capa del dibujo del ícono "adaptable". |
 | `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | Ícono "adaptable" (Android 8 en adelante): junta un fondo morado liso con el dibujo de la llama; cada celular lo recorta con su forma. |

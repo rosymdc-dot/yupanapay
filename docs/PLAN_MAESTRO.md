@@ -127,14 +127,16 @@ salvo P1 (avísale cuando P1 esté instalado).
 
 Objetivo: un archivo `yupanapay-1.0.0.apk` que un amigo de Ismael instale y configure solo.
 
-- [ ] **Identificador definitivo.** Hoy es `pe.yupanapay.yupanapay`. Una vez publicada, no
+- [x] **Identificador definitivo** (16 nov 2026: Ismael decidió dejar `pe.yupanapay.yupanapay`).
+      Texto original: Hoy es `pe.yupanapay.yupanapay`. Una vez publicada, no
       se puede cambiar nunca. Preguntarle a Ismael si se queda así o pasa a `pe.yupanapay.app`
       (cambiarlo ahora obliga a reinstalar y se pierden los datos del celular de prueba:
       exportar a Excel antes).
 - [ ] **Ícono propio** (hoy es el de Flutter) y pantalla de arranque. Pedirle a Ismael una
       idea o proponerle tres. El paquete `flutter_launcher_icons` lo genera; es una descarga
       nueva, avisar antes.
-- [ ] **Llave de firma.** Crear un archivo de llave propio y configurar la firma de la
+- [x] **Llave de firma** (creada el 16 nov 2026 en `C:\Users\ASUS\yupanapay-llave\`, fuera
+      del repositorio; falta que Ismael guarde dos copias). Texto original: Crear un archivo de llave propio y configurar la firma de la
       versión final en `android/app/build.gradle.kts` leyendo `android/key.properties`.
       Ver el error E7: la llave y sus contraseñas **nunca** van a GitHub, y perderla impide
       actualizar la app para siempre. Ismael debe guardar dos copias fuera de la laptop.

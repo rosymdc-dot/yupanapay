@@ -324,11 +324,11 @@ class AjustesPantalla extends ConsumerWidget {
               _Fila(
                 icono: Icons.info_outline,
                 titulo: 'Información de la app',
-                detalle: 'YupanaPay 0.2.0 · Fase 2 (anota sola tus avisos de Yape y del banco)',
+                detalle: 'YupanaPay 0.9.0 · versión de prueba para familia y amigos',
                 alTocar: () => showAboutDialog(
                   context: context,
                   applicationName: 'YupanaPay',
-                  applicationVersion: '0.2.0 · Fase 2',
+                  applicationVersion: '0.9.0 · versión de prueba',
                   children: const [
                     Text(
                       'Tu dinero, claro y ordenado.\n\n'

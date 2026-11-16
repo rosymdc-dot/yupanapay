@@ -76,6 +76,10 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
 
+- Identificador de Android `pe.yupanapay.yupanapay`: definitivo, no cambiarlo nunca. La
+  versión final se firma con la llave propia (`android/key.properties`, que apunta a
+  `C:\Users\ASUS\yupanapay-llave\`; nada de eso va a GitHub). El celular de Ismael usa la
+  versión de prueba ("debug"), que tiene otra firma: no se le puede instalar la final encima.
 - Paquete `yupanapay`, organización `pe.yupanapay`. Tipografía Nunito (google_fonts).
   flutter_riverpod 2.x, go_router 14.x, fl_chart 0.69.x.
 - Montos en céntimos (enteros). Una sola moneda en toda la app (soles o dólares): cambiarla

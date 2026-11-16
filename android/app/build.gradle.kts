@@ -1,7 +1,22 @@
+// Qué hace: configura cómo se arma la app para Android (nombre interno, versión y firma).
+//           La versión final se firma con la llave propia de YupanaPay, que se lee de
+//           android/key.properties. Ese archivo y la llave NUNCA se suben a GitHub.
+// Lenguaje: Kotlin (archivo de configuración de Gradle).
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Datos de la llave de firma. Si el archivo no existe (por ejemplo, en la computadora de
+// otra persona), la versión final se firma con la llave de prueba y solo sirve para probar.
+val datosDeLaLlave = Properties()
+val archivoDeLaLlave = rootProject.file("key.properties")
+val hayLlavePropia = archivoDeLaLlave.exists()
+if (hayLlavePropia) {
+    archivoDeLaLlave.inputStream().use { datosDeLaLlave.load(it) }
 }
 
 android {
@@ -15,7 +30,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Identificador definitivo, decidido por Ismael el 16 nov 2026. No cambiarlo nunca:
+        // para Android, otro identificador es otra app.
         applicationId = "pe.yupanapay.yupanapay"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +45,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hayLlavePropia) {
+            create("definitiva") {
+                keyAlias = datosDeLaLlave.getProperty("keyAlias")
+                keyPassword = datosDeLaLlave.getProperty("keyPassword")
+                storeFile = file(datosDeLaLlave.getProperty("storeFile"))
+                storePassword = datosDeLaLlave.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hayLlavePropia) "definitiva" else "debug")
         }
     }
 }

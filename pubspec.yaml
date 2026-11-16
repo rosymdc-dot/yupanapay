@@ -1,9 +1,10 @@
 # Qué hace: lista de "ingredientes" del proyecto (nombre, versión y paquetes que usa).
 # Lenguaje: YAML (archivo de configuración estándar de Flutter).
 name: yupanapay
-description: "YupanaPay: app de finanzas personales. Fase 1 (datos reales guardados y cifrados en el celular)."
+description: "YupanaPay: app de finanzas personales para Perú. Los datos se guardan cifrados solo en el celular."
 publish_to: 'none'
-version: 0.2.0+2
+# El número después del "+" sube en cada entrega y nunca se repite.
+version: 0.9.0+10
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
