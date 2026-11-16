@@ -13,6 +13,7 @@ import '../estado/proveedores.dart';
 import 'avisos.dart';
 import 'botones.dart';
 import 'chips.dart';
+import '../../core/utilidades/registro.dart';
 
 enum _Rango { todo, mes, anio, personalizado }
 
@@ -69,7 +70,7 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
     try {
       archivo = await ref.read(repositorioProvider).exportarExcel(desde: desde, hasta: hasta, hojas: _hojas);
     } catch (error) {
-      debugPrint('No se pudo crear el Excel: $error');
+      registrarFalla('No se pudo crear el Excel', error);
       if (!mounted) return;
       setState(() => _trabajando = false);
       mostrarAviso(context, 'No pudimos crear el archivo. Inténtalo otra vez.', tipo: TipoAviso.error);
@@ -92,7 +93,7 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
         ),
       );
     } catch (error) {
-      debugPrint('No se pudo abrir Compartir: $error');
+      registrarFalla('No se pudo abrir Compartir', error);
     }
   }
 
@@ -163,6 +164,22 @@ class _HojaExportarState extends ConsumerState<_HojaExportar> {
                 ),
               ),
             const SizedBox(height: Espacio.s),
+            // Dentro de la app los datos están cifrados; el archivo que sale, no.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lock_open_outlined, color: c.textoSecundario, size: 20),
+                const SizedBox(width: Espacio.s),
+                Expanded(
+                  child: Text(
+                    'Ojo: el archivo de Excel sale sin protección. Quien lo tenga puede abrirlo y ver '
+                    'tus movimientos, sin PIN. Guárdalo o envíalo solo a donde confíes.',
+                    style: textos.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Espacio.m),
             BotonPrincipal(
               texto: _trabajando ? 'Preparando…' : 'Exportar',
               icono: Icons.file_download_outlined,

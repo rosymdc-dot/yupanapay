@@ -7,11 +7,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../dominio/lectores_mensajes.dart';
 import 'texto_de_correo.dart';
+import '../core/utilidades/registro.dart';
 
 /// Direcciones desde las que llegan los correos que interesan (tomadas de los correos
 /// reales de Ismael). De cualquier otro remitente no se trae nada.
@@ -151,9 +151,18 @@ class ClienteCorreoGmail implements ClienteCorreo {
         ids.sort();
         final recientes = ids.length > _maximo ? ids.sublist(ids.length - _maximo) : ids;
 
+        // Primero se pregunta solo cuánto pesa cada correo, sin descargarlo. Los que pasan
+        // del tope no se bajan: un correo de operación nunca es tan grande.
+        final pesos = await cliente.uidFetchMessages(
+          MessageSequence.fromIds(recientes, isUid: true),
+          '(UID RFC822.SIZE)',
+        );
+        final livianos = idsDeCorreosLivianos([for (final m in pesos.messages) (uid: m.uid, peso: m.size)]);
+        if (livianos.isEmpty) return const <CorreoRecibido>[];
+
         // BODY.PEEK trae el correo completo SIN marcarlo como leído.
         final traidos = await cliente.uidFetchMessages(
-          MessageSequence.fromIds(recientes, isUid: true),
+          MessageSequence.fromIds(livianos, isUid: true),
           '(UID BODY.PEEK[])',
         );
         final correos = <CorreoRecibido>[];
@@ -168,7 +177,7 @@ class ClienteCorreoGmail implements ClienteCorreo {
     try {
       final fuente = remitentesDeCorreo[(mensaje.fromEmail ?? '').toLowerCase()];
       if (fuente == null) return null; // por si el servidor devolvió algo de otro remitente
-      final simple = mensaje.decodeTextPlainPart()?.trim() ?? '';
+      final simple = textoDeCorreoAcotado(mensaje.decodeTextPlainPart()?.trim() ?? '');
       final conDiseno = mensaje.decodeTextHtmlPart();
       final textos = [
         if (simple.isNotEmpty) simple,
@@ -184,7 +193,7 @@ class ClienteCorreoGmail implements ClienteCorreo {
         fecha: mensaje.decodeDate()?.toLocal() ?? DateTime.now(),
       );
     } catch (error) {
-      debugPrint('No se pudo leer un correo: $error');
+      registrarFalla('No se pudo leer un correo', error);
       return null;
     }
   }
@@ -208,7 +217,7 @@ class AlmacenClaveCorreoSeguro implements AlmacenClaveCorreo {
     try {
       return await _almacen.read(key: _nombre);
     } catch (error) {
-      debugPrint('No se pudo leer la contraseña del correo: $error');
+      registrarFalla('No se pudo leer la contraseña del correo', error);
       return null;
     }
   }
@@ -221,7 +230,15 @@ class AlmacenClaveCorreoSeguro implements AlmacenClaveCorreo {
     try {
       await _almacen.delete(key: _nombre);
     } catch (error) {
-      debugPrint('No se pudo borrar la contraseña del correo: $error');
+      registrarFalla('No se pudo borrar la contraseña del correo', error);
     }
   }
 }
+
+/// De una lista de correos (su número y su peso en bytes), devuelve los números de los que
+/// se pueden descargar: los que no pasan de [tamanoMaximoDeCorreo]. Si el servidor no dijo
+/// el peso de alguno, no se descarga.
+List<int> idsDeCorreosLivianos(Iterable<({int? uid, int? peso})> correos) => [
+      for (final c in correos)
+        if (c.uid != null && c.peso != null && c.peso! <= tamanoMaximoDeCorreo) c.uid!,
+    ];

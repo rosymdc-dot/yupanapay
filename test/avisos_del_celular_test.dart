@@ -42,6 +42,12 @@ class _CelularDePrueba implements PuenteAvisos {
   @override
   Stream<void> get alLlegarAvisos => _llegadas.stream;
 
+  /// Lo último que la app pidió sobre ocultar su contenido en capturas (null = nunca pidió).
+  bool? contenidoOculto;
+
+  @override
+  Future<void> ocultarContenido(bool activo) async => contenidoOculto = activo;
+
   @override
   Future<bool> tienePermiso() async => permiso;
 

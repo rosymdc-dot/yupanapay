@@ -145,6 +145,7 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
     final textos = Theme.of(context).textTheme;
     final tienePin = ref.watch(ajustesProvider.select((a) => a.tienePin));
     final usarHuella = ref.watch(ajustesProvider.select((a) => a.usarHuella));
+    final ocultarCapturas = ref.watch(ajustesProvider.select((a) => a.ocultarCapturas));
 
     return Scaffold(
       appBar: AppBar(title: const Text('PIN y huella')),
@@ -214,6 +215,20 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
                   ),
                 ),
               ],
+              const SizedBox(height: Espacio.l),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: ocultarCapturas,
+                onChanged: _trabajando
+                    ? null
+                    : (activo) => ref.read(ajustesProvider.notifier).cambiarOcultarCapturas(activo),
+                secondary: const Icon(Icons.visibility_off_outlined),
+                title: const Text('Ocultar la app en capturas'),
+                subtitle: const Text(
+                  'Nadie podrá hacer capturas de pantalla de YupanaPay (tú tampoco) y no se verá '
+                  'tu dinero en la lista de apps abiertas',
+                ),
+              ),
               const SizedBox(height: Espacio.l),
               const DatoDidactico(
                 'Si olvidas tu PIN, podrás quitarlo desde la pantalla de bloqueo confirmando que eres tú '

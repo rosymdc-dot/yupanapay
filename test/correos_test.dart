@@ -133,6 +133,82 @@ void main() {
     });
   });
 
+  group('Correos raros o enormes', () {
+    test('un correo con diseño gigantesco se convierte rápido y queda recortado', () {
+      final gigante = '<html><body>${'<div><b>hola &aacute; &#225; &#xE1;</b></div>' * 200000}</body></html>';
+      expect(gigante.length > 5 * 1000 * 1000, isTrue);
+      final reloj = Stopwatch()..start();
+      final texto = htmlATexto(gigante);
+      expect(reloj.elapsed < const Duration(seconds: 5), isTrue);
+      expect(texto.length <= largoMaximoDeTextoDeCorreo, isTrue);
+    });
+
+    test('etiquetas sin cerrar, códigos de letra inventados y basura no hacen fallar', () {
+      for (final raro in [
+        '<<<<<<<<<<>>>>>>>',
+        '<div <div <div <style>sin cerrar',
+        '&#99999999999999999999; &#x110000; &#0; &#xD800; &noexiste; &',
+        '<!-- comentario sin cerrar ${'x' * 5000}',
+        String.fromCharCodes(List.filled(3000, 0)),
+        '${'<' * 50000}${'>' * 50000}',
+      ]) {
+        expect(() => htmlATexto(raro), returnsNormally);
+        expect(() => leerCorreo(htmlATexto(raro)), returnsNormally);
+      }
+    });
+
+    test('un texto enorme no cuelga a los lectores ni al registro', () async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final enorme = '${'Monto de yapeo* S/ 12.50 Nombre del Beneficiario: ' * 60000}fin';
+      expect(enorme.length > 2 * 1000 * 1000, isTrue);
+      final reloj = Stopwatch()..start();
+      final resultado = await RegistradorAvisos(bd).procesar(
+        texto: enorme,
+        recibidoEn: DateTime(2026, 11, 15),
+        idAndroid: 'gigante',
+        esCorreo: true,
+      );
+      expect(reloj.elapsed < const Duration(seconds: 5), isTrue);
+      expect(resultado, isNot(ResultadoAviso.registrado));
+      expect(await RepositorioDrift(bd).obtenerMovimientos(), isEmpty);
+    });
+
+    test('solo se descargan los correos que no pasan del tope de tamaño', () {
+      expect(
+        idsDeCorreosLivianos([
+          (uid: 1, peso: 40 * 1024),
+          (uid: 2, peso: tamanoMaximoDeCorreo),
+          (uid: 3, peso: tamanoMaximoDeCorreo + 1),
+          (uid: 4, peso: 30 * 1024 * 1024),
+          (uid: 5, peso: null),
+          (uid: null, peso: 10),
+        ]),
+        [1, 2],
+      );
+    });
+
+    test('el nombre que llega en un aviso se guarda recortado y sin saltos de línea', () async {
+      final bd = BaseDeDatos(NativeDatabase.memory());
+      addTearDown(bd.close);
+      final repo = RepositorioDrift(bd);
+      await repo.guardarMovimiento(Movimiento(
+        id: 'largo',
+        tipo: TipoMovimiento.gasto,
+        montoCentimos: 100,
+        categoriaId: 'comida',
+        fecha: DateTime(2026, 11, 15),
+        metodo: MetodoPago.efectivo,
+        nota: 'a' * 5000,
+        comercio: 'Bodega\nDon\tPepe ${'x' * 5000}',
+      ));
+      final guardado = (await repo.obtenerMovimientos()).single;
+      expect(guardado.nota.length, largoMaximoDeTexto);
+      expect(guardado.comercio.length, largoMaximoDeTexto);
+      expect(guardado.comercio.startsWith('Bodega Don Pepe'), isTrue);
+    });
+  });
+
   group('Reglas: juntar el correo con los otros avisos', () {
     late BaseDeDatos bd;
     late RegistradorAvisos registrador;

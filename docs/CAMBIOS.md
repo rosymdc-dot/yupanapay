@@ -4,6 +4,76 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Refuerzo de seguridad (partes 1 a 7 del plan de Ismael)
+
+Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.
+Ismael pidió hacer todo lo posible de una vez; lo que requiere su decisión quedó en
+`docs/PENDIENTES.md`.
+
+**Parte 1 · Secretos y GitHub**
+
+- Se revisó todo el historial de Git: no hay contraseñas, llaves ni archivos de firma. Los
+  correos, números de operación y nombres de las pruebas son inventados.
+- `.gitignore` ahora excluye también en la raíz `key.properties`, `*.jks`, `*.keystore`,
+  `.env` y `local.properties`.
+- Nuevo `.github/dependabot.yml`: GitHub revisa cada semana los paquetes de Dart y de Android.
+- `flutter pub outdated`: hay versiones mayores nuevas de `fl_chart`, `flutter_riverpod`,
+  `go_router`, `google_fonts` y `flutter_lints`. No se actualizó nada (son decisiones tomadas
+  y cambios grandes); ninguna es una corrección de seguridad urgente conocida.
+
+**Parte 2 · PIN de 6 números y bloqueo por intentos** (cambia una decisión de `CLAUDE.md`,
+aprobada por Ismael)
+
+- El PIN nuevo tiene exactamente 6 números (bienvenida, Ajustes y pantalla de bloqueo).
+- Quien tenga un PIN de 4 o 5 números entra con él una vez y la pantalla de bloqueo le pide
+  crear uno de 6, con su mismo teclado propio (sin `TextField` ni diálogos). Si cierra la
+  app antes de crearlo, su PIN antiguo sigue sirviendo. No se pierde ningún dato.
+- Bloqueo por intentos: cada 5 fallos seguidos la espera crece (30 segundos, 2 minutos,
+  10 minutos, 30 minutos y luego 1 hora). Los fallos y la espera se guardan en la base:
+  cerrar y abrir la app no reinicia la cuenta. Entrar bien (con PIN o huella) la borra.
+- Hash del PIN: medido en el celular de Ismael, 30 000 vueltas tardan 0,47 s; 100 000,
+  1,5 s; 200 000, 3,2 s. Se dejó en 30 000 (en un celular modesto ya serían 1 a 2 segundos)
+  y ahora se guarda con cuántas vueltas se calculó cada PIN, para poder subirlo después sin
+  dejar a nadie fuera. Un PIN guardado antes sigue funcionando.
+
+**Parte 3 · Datos guardados**
+
+- Base cifrada: comprobado en el celular que el archivo no empieza como un SQLite normal
+  (está cifrado), y que la versión final ("release") incluye el motor de cifrado.
+- La lista de espera de avisos (`ColaDeAvisos.kt`) ahora se guarda cifrada con una llave del
+  almacén de Android (nuevo `CifradoLocal.kt`). Una lista vieja sin cifrar se cifra al abrir.
+- Registros técnicos: nuevo `lib/core/utilidades/registro.dart`. Solo anota qué falló y la
+  clase de error, nunca el mensaje (que podría traer parte de un aviso o correo).
+- Excel: antes de exportar se avisa que el archivo sale sin protección.
+- Nueva opción en Ajustes > PIN y huella: "Ocultar la app en capturas". **Apagada de
+  fábrica**; la enciende Ismael si quiere.
+
+**Parte 4 · Lo que entra a la app**
+
+- Confirmado: ninguna consulta se arma pegando texto de la persona.
+- Descripción y nombre de a quién se pagó: tope de 120 letras y sin saltos de línea, también
+  para lo que llega desde un aviso o un correo. Monto: hasta 7 cifras. Categoría: 20 letras.
+- Excel: prueba nueva de que un texto que empieza con `=`, `+`, `-` o `@` queda como texto.
+- Correos: no se descargan los de más de 500 KB; el texto se recorta a 20 000 letras.
+  Pruebas con un correo de 5 MB y con correos mal formados: no cuelgan la app.
+
+**Parte 5 · Conexiones**
+
+- `android:usesCleartextTraffic="false"`: Android prohíbe conexiones sin cifrar.
+- El correo se conecta cifrado y el paquete rechaza certificados inválidos (revisado en su
+  código: la app no le pasa ninguna excepción).
+- La letra Nunito ya no se descarga (hecho en la entrada anterior).
+
+**Parte 6 y 7 · Documentos**
+
+- Nuevo `docs/SEGURIDAD.md` y `README.md` reescrito (decía "Fase 0" y "sin internet").
+
+**Probado:** las 257 pruebas automáticas (36 nuevas o adaptadas), `flutter analyze`, la app
+instalada abre sin errores, la base está cifrada en el celular y la versión final trae el
+cifrado. **No probado:** que la versión final abra los datos en pantalla (el celular estaba
+bloqueado), el PIN nuevo y la espera usados a mano, la cola cifrada con un aviso real, la
+opción de ocultar capturas, y un certificado inválido de verdad contra el correo.
+
 ## 2026-11-16 · La letra Nunito va dentro de la app y el pago con Yape ya no se duplica
 
 Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.

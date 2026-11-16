@@ -44,6 +44,44 @@ void main() {
   ];
 
   group('Archivo de Excel', () {
+    test('un texto que empieza con = + - o @ queda como texto, nunca como fórmula', () {
+      // El nombre de una persona llega desde un aviso: no lo escribe quien usa la app.
+      const peligrosos = ['=1+1', '+51 999', '-2+3', '@SUM(A1:A9)', '=HYPERLINK("http://x","clic")'];
+      final partes = _abrir(crearExcel(
+        movimientos: [
+          for (var i = 0; i < peligrosos.length; i++)
+            Movimiento(
+              id: 'p$i',
+              tipo: TipoMovimiento.gasto,
+              montoCentimos: 100,
+              categoriaId: 'comida',
+              fecha: DateTime(2026, 11, 5),
+              metodo: MetodoPago.yapePlin,
+              nota: peligrosos[i],
+              comercio: peligrosos[i],
+            ),
+        ],
+        categorias: categorias,
+        hasta: DateTime(2026, 11, 15),
+        hojas: {...hojasExcel},
+      ));
+      final hojas = partes.entries.where((e) => e.key.startsWith('xl/worksheets/')).toList();
+      expect(hojas, isNotEmpty);
+      final todo = hojas.map((e) => e.value).join();
+      // Ninguna hoja tiene una sola fórmula (en un Excel van dentro de <f>).
+      expect(todo.contains('<f>') || todo.contains('<f '), isFalse);
+      // Cada texto peligroso aparece, y siempre dentro de una celda de texto (inlineStr).
+      for (final texto in peligrosos) {
+        final escapado = texto.replaceAll('"', '&quot;');
+        expect(todo.contains('>$escapado</t>'), isTrue, reason: texto);
+        final celdas = RegExp('<c [^>]*>(?:(?!</c>).)*>${RegExp.escape(escapado)}</t>').allMatches(todo);
+        expect(celdas, isNotEmpty, reason: texto);
+        for (final celda in celdas) {
+          expect(celda.group(0)!.startsWith(RegExp(r'<c [^>]*t="inlineStr"')), isTrue, reason: texto);
+        }
+      }
+    });
+
     test('trae las cuatro hojas, en orden, con sus títulos', () {
       final partes = _abrir(crearExcel(
         movimientos: movimientos,

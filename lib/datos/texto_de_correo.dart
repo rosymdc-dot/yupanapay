@@ -1,7 +1,22 @@
 // Qué hace: convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas
 //           web) en texto simple, como el que se ve al leerlo. Los lectores de correos
-//           trabajan sobre ese texto simple.
+//           trabajan sobre ese texto simple. También fija los TOPES de tamaño: un correo
+//           enorme o raro se descarta o se recorta, para que no cuelgue la app.
 // Lenguaje: Dart.
+
+/// Un correo más pesado que esto (en bytes) ni se descarga. Los correos reales de Yape y del
+/// banco pesan mucho menos; uno más grande trae adjuntos o no es una operación.
+const tamanoMaximoDeCorreo = 500 * 1024;
+
+/// Lo más largo (en letras) que puede ser el HTML que se convierte a texto.
+const largoMaximoDeHtml = 600 * 1000;
+
+/// Lo más largo (en letras) que puede ser el texto que se le pasa a los lectores.
+const largoMaximoDeTextoDeCorreo = 20000;
+
+/// Recorta el texto de un correo a [largoMaximoDeTextoDeCorreo].
+String textoDeCorreoAcotado(String texto) =>
+    texto.length <= largoMaximoDeTextoDeCorreo ? texto : texto.substring(0, largoMaximoDeTextoDeCorreo);
 
 /// Letras y signos que el HTML escribe con un nombre (por ejemplo "&aacute;" es "á").
 const _nombres = {
@@ -15,6 +30,12 @@ const _nombres = {
 /// Quita las etiquetas HTML y deja el texto, con un salto de línea donde el correo cambia de
 /// renglón (fin de párrafo, de fila de tabla, etc.).
 String htmlATexto(String html) {
+  if (html.length > largoMaximoDeHtml) html = html.substring(0, largoMaximoDeHtml);
+  // Un código de letra inventado (fuera de lo que existe) se deja tal cual, sin fallar.
+  String letra(int? codigo, String original) =>
+      (codigo == null || codigo <= 0 || codigo > 0x10FFFF || (codigo >= 0xD800 && codigo <= 0xDFFF))
+          ? original
+          : String.fromCharCode(codigo);
   var texto = html
       // Partes que no son texto para leer: estilos, programas y comentarios.
       .replaceAll(RegExp(r'<(style|script|head)\b[^>]*>.*?</\1>', caseSensitive: false, dotAll: true), ' ')
@@ -32,20 +53,19 @@ String htmlATexto(String html) {
   texto = texto.replaceAllMapped(RegExp(r'&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);'), (m) {
     final clave = m.group(1)!;
     if (clave.startsWith('#x')) {
-      final codigo = int.tryParse(clave.substring(2), radix: 16);
-      return codigo == null ? m.group(0)! : String.fromCharCode(codigo);
+      return letra(int.tryParse(clave.substring(2), radix: 16), m.group(0)!);
     }
     if (clave.startsWith('#')) {
-      final codigo = int.tryParse(clave.substring(1));
-      return codigo == null ? m.group(0)! : String.fromCharCode(codigo);
+      return letra(int.tryParse(clave.substring(1)), m.group(0)!);
     }
     return _nombres[clave] ?? m.group(0)!;
   });
 
   // Se ordena: sin espacios repetidos ni renglones vacíos.
-  return texto
+  final ordenado = texto
       .split('\n')
       .map((linea) => linea.replaceAll(RegExp('[  ]+'), ' ').trim())
       .where((linea) => linea.isNotEmpty)
       .join('\n');
+  return textoDeCorreoAcotado(ordenado);
 }

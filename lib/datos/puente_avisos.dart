@@ -1,13 +1,14 @@
 // Qué hace: es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que
 //           escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir
-//           los ajustes del celular para darlo, y recoger los avisos que llegaron.
+//           los ajustes del celular para darlo, y recoger los avisos que llegaron. También
+//           pide ocultar el contenido de la app en capturas y en "apps recientes".
 // Lenguaje: Dart (canal de Flutter hacia Kotlin).
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../dominio/lectores_mensajes.dart';
+import '../core/utilidades/registro.dart';
 
 /// Un aviso que la parte nativa guardó en espera.
 class AvisoEnEspera {
@@ -50,6 +51,10 @@ abstract class PuenteAvisos {
 
   /// Avisa cada vez que llega un aviso nuevo mientras la app está abierta.
   Stream<void> get alLlegarAvisos;
+
+  /// Con [activo] en true, Android no deja hacer capturas de la app y la muestra en blanco
+  /// en la vista de apps recientes.
+  Future<void> ocultarContenido(bool activo);
 }
 
 /// Versión real, para el celular.
@@ -67,11 +72,20 @@ class PuenteAvisosReal implements PuenteAvisos {
   Stream<void> get alLlegarAvisos => _llegadas.stream;
 
   @override
+  Future<void> ocultarContenido(bool activo) async {
+    try {
+      await _canal.invokeMethod<void>('ocultarContenido', {'activo': activo});
+    } catch (error) {
+      registrarFalla('No se pudo cambiar el ocultar contenido', error);
+    }
+  }
+
+  @override
   Future<bool> tienePermiso() async {
     try {
       return await _canal.invokeMethod<bool>('tienePermiso') ?? false;
     } catch (error) {
-      debugPrint('No se pudo consultar el permiso de notificaciones: $error');
+      registrarFalla('No se pudo consultar el permiso de notificaciones', error);
       return false;
     }
   }
@@ -81,7 +95,7 @@ class PuenteAvisosReal implements PuenteAvisos {
     try {
       await _canal.invokeMethod<void>('abrirAjustesDelPermiso');
     } catch (error) {
-      debugPrint('No se pudieron abrir los ajustes de notificaciones: $error');
+      registrarFalla('No se pudieron abrir los ajustes de notificaciones', error);
     }
   }
 
@@ -90,7 +104,7 @@ class PuenteAvisosReal implements PuenteAvisos {
     try {
       return await _canal.invokeMethod<bool>('sinRestriccionDeBateria') ?? false;
     } catch (error) {
-      debugPrint('No se pudo consultar el ahorro de batería: $error');
+      registrarFalla('No se pudo consultar el ahorro de batería', error);
       return false;
     }
   }
@@ -100,7 +114,7 @@ class PuenteAvisosReal implements PuenteAvisos {
     try {
       await _canal.invokeMethod<void>('abrirAjustesDeLaApp');
     } catch (error) {
-      debugPrint('No se pudieron abrir los ajustes de la app: $error');
+      registrarFalla('No se pudieron abrir los ajustes de la app', error);
     }
   }
 
@@ -115,7 +129,7 @@ class PuenteAvisosReal implements PuenteAvisos {
       }
       return avisos;
     } catch (error) {
-      debugPrint('No se pudieron leer los avisos en espera: $error');
+      registrarFalla('No se pudieron leer los avisos en espera', error);
       return const [];
     }
   }
@@ -126,7 +140,7 @@ class PuenteAvisosReal implements PuenteAvisos {
     try {
       await _canal.invokeMethod<void>('quitarAvisos', {'ids': ids});
     } catch (error) {
-      debugPrint('No se pudieron quitar los avisos ya registrados: $error');
+      registrarFalla('No se pudieron quitar los avisos ya registrados', error);
     }
   }
 }

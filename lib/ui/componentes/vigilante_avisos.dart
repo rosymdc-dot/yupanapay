@@ -25,6 +25,10 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _llegadas = ref.read(puenteAvisosProvider).alLlegarAvisos.listen((_) => _recoger());
+    // Si la persona pidió ocultar la app en capturas, se aplica al abrir.
+    if (ref.read(ajustesProvider).ocultarCapturas) {
+      unawaited(ref.read(puenteAvisosProvider).ocultarContenido(true));
+    }
     // Al abrir la app: lo que haya llegado mientras estaba cerrada.
     WidgetsBinding.instance.addPostFrameCallback((_) => _recoger());
   }

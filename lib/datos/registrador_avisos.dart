@@ -10,6 +10,7 @@ import 'package:drift/drift.dart';
 import '../dominio/lectores_mensajes.dart';
 import '../dominio/modelos.dart';
 import '../dominio/reglas_avisos.dart';
+import 'texto_de_correo.dart';
 import 'base_de_datos/base_de_datos.dart';
 
 /// Qué pasó con un aviso.
@@ -71,6 +72,9 @@ class RegistradorAvisos {
     String miNombre = '',
     bool esCorreo = false,
   }) {
+    // Un correo real de Yape o del banco tiene pocos miles de letras. Uno enorme no es una
+    // operación: se corta para que leerlo no cueste tiempo ni memoria.
+    if (texto.length > largoMaximoDeTextoDeCorreo) texto = texto.substring(0, largoMaximoDeTextoDeCorreo);
     // Todo junto: o se guarda completo, o no se guarda nada.
     return _bd.transaction(() async {
       // 1. ¿Android ya nos entregó esta misma notificación?
@@ -156,7 +160,7 @@ class RegistradorAvisos {
           // Lo único que se completa es a quién se le pagó, si la persona no lo escribió.
           if (manual.comercio.isEmpty && aviso.persona.isNotEmpty) {
             await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(manual.id)))
-                .write(MovimientosCompanion(comercio: Value(aviso.persona)));
+                .write(MovimientosCompanion(comercio: Value(textoAcotado(aviso.persona))));
           }
           await anotarAviso(manual.id);
           return ResultadoAviso.unidoConOtro;
@@ -175,7 +179,7 @@ class RegistradorAvisos {
               fecha: fecha,
               metodo: aviso.fuente.metodo,
               nota: Value(notaDeAviso(aviso, entreMisCuentas: esMio)),
-              comercio: Value(aviso.persona),
+              comercio: Value(textoAcotado(aviso.persona)),
               banco: Value(bancoDeMetodo(aviso.fuente.metodo)),
               origen: aviso.formato.esCorreo ? OrigenDato.correo : OrigenDato.notificacion,
               porRevisar: const Value(true),

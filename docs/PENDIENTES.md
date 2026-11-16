@@ -65,23 +65,47 @@ Se hace por partes y cada una espera el visto bueno de Ismael. Regla fija: nunca
 la conversación, el código o los documentos el contenido de avisos, correos, contraseñas o
 llaves.
 
-- [x] **Parte 0 · Revisión sin cambiar nada:** informe entregado el 16 nov.
-- [ ] **Parte 1 · Secretos y GitHub:** historial revisado (sin contraseñas ni llaves); falta
-      agregar `.env` al `.gitignore`, crear `.github/dependabot.yml`, decirle a Ismael qué
-      interruptores activar en GitHub y revisar `flutter pub outdated`.
-- [ ] **Parte 2 · PIN de 6 números y bloqueo por intentos.** Hoy: PIN de 4 a 6, espera fija
-      de 30 segundos cada 5 fallos y la cuenta se reinicia al cerrar la app. Proponer tiempos
-      y medir el hash en el celular antes de programar.
-- [ ] **Parte 3 · Datos guardados:** cifrado en la versión final, cola de avisos de Kotlin,
-      registros técnicos, aviso de que el Excel sale sin cifrar, opción de ocultar capturas.
-- [ ] **Parte 4 · Lo que entra a la app:** límites de lo escrito a mano, pruebas de fórmulas
-      en Excel, tope de tamaño de correo. Anotar que la futura importación de copias y la
-      foto del comprobante deberán limitar tipo y tamaño de archivo.
-- [ ] **Parte 5 · Conexiones:** prohibir conexiones sin cifrar en Android y comprobar el
-      certificado del correo. (La letra Nunito ya no se descarga: hecho el 16 nov.)
-- [ ] **Parte 6 · Documento `docs/SEGURIDAD.md`.**
-- [ ] **Parte 7 · Preparar el repositorio para compañeros** (README, licencia, repaso de
-      datos personales). No hacerlo público: lo decide Ismael.
+- [x] Partes 0 a 6 hechas el 16 nov 2026 (ver `docs/CAMBIOS.md` y `docs/SEGURIDAD.md`).
+
+**Lo que tiene que hacer Ismael en GitHub** (Claude no puede cambiar ajustes de su cuenta):
+
+- [ ] En el repositorio: Settings > Advanced Security (o "Code security"). Activar
+      "Dependabot alerts" y "Dependabot security updates".
+- [ ] En esa misma página: "Secret Protection" / "Secret scanning" y "Push protection". En
+      un repositorio privado gratuito pueden no estar disponibles; sí lo están si se hace
+      público.
+- [ ] En esa misma página: "Private vulnerability reporting" (para que avisen de fallas en
+      privado, como dice `docs/SEGURIDAD.md`).
+- [ ] En su cuenta: Settings > Password and authentication > activar la verificación en dos
+      pasos, si no la tiene.
+
+**Lo que tiene que probar Ismael en el celular:**
+
+- [ ] Si su PIN tiene 4 o 5 números: entrar y crear el de 6 cuando lo pida.
+- [ ] Fallar el PIN 5 veces: debe pedir esperar 30 segundos; cerrar y abrir la app y ver que
+      la espera sigue.
+- [ ] Recibir un Yape con la app cerrada y ver que se registra (la lista de espera ahora va
+      cifrada).
+- [ ] Exportar a Excel y leer el aviso nuevo.
+- [ ] Decidir si enciende "Ocultar la app en capturas" (Ajustes > PIN y huella).
+
+**Decisiones de Ismael:**
+
+- [ ] Licencia del código (hoy no hay ninguna; ver las opciones que explicó Claude).
+- [ ] Si hace público el repositorio, y cuándo.
+- [ ] Actualizar paquetes a versiones mayores (`flutter_riverpod` 3, `go_router` 18,
+      `fl_chart` 1, `google_fonts` 9): son cambios grandes, cada uno con pruebas.
+
+**Anotado para más adelante:**
+
+- [ ] La futura importación de copias de seguridad y la foto del comprobante (1F) deben
+      limitar el tipo y el tamaño de archivo que aceptan, y no confiar en su contenido.
+- [ ] Borrar los Excel viejos de la carpeta temporal de la app después de compartirlos.
+- [ ] Quien entra solo con huella y tiene un PIN antiguo de 4 o 5 números no recibe el
+      pedido de crear uno de 6 hasta que escriba su PIN. Se podría recordar en Ajustes.
+- [ ] Subir las vueltas del hash del PIN si algún día el cálculo se pasa a código nativo
+      (más rápido). Ya se guarda el número con cada PIN.
+- [ ] Probar la versión final ("release") completa en el celular (bloque C del plan).
 
 ## Bloque B del plan maestro (corregir lo encontrado)
 
@@ -90,7 +114,7 @@ llaves.
       pago con "Pagué con Yape", esperar el correo, tocar "Revisar el correo ahora" y ver que
       queda un solo gasto con la categoría que se le puso.
 - [ ] P3 · Pedir el nombre completo en la bienvenida.
-- [ ] P6 · README, guía y versión al día (el README entra en la Parte 7 de seguridad).
+- [ ] P6 · Guía paso a paso y número de versión al día (el README ya se actualizó el 16 nov).
 - [ ] P4 · No volver a bajar correos ya vistos.
 - [ ] Mejora: mostrar el texto de la licencia de Nunito en "Acerca de" (Flutter tiene una
       pantalla de licencias lista).

@@ -1,6 +1,7 @@
 // Qué hace: guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de
 //           la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los
-//           registra. Así no se pierde ninguno aunque la app esté cerrada.
+//           registra. Así no se pierde ninguno aunque la app esté cerrada. La lista se
+//           guarda CIFRADA (ver CifradoLocal.kt).
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
@@ -22,7 +23,8 @@ data class Aviso(
 
 object ColaDeAvisos {
     // Archivo privado de la app: otras apps no pueden leerlo, y no entra en copias de
-    // seguridad (allowBackup="false"). Cada aviso se borra apenas la app lo registra.
+    // seguridad (allowBackup="false"). Además va cifrado con una llave que solo tiene este
+    // celular. Cada aviso se borra apenas la app lo registra.
     private const val ARCHIVO = "avisos_pendientes"
     private const val CLAVE = "cola"
 
@@ -31,15 +33,42 @@ object ColaDeAvisos {
 
     private fun leerJson(contexto: Context): JSONArray {
         val guardado = contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getString(CLAVE, null)
+            ?: return JSONArray()
         return try {
-            if (guardado == null) JSONArray() else JSONArray(guardado)
+            if (guardado.startsWith(CifradoLocal.MARCA)) {
+                // Si no se puede descifrar (por ejemplo, se perdió la llave), se empieza de cero.
+                JSONArray(CifradoLocal.descifrar(guardado) ?: "[]")
+            } else {
+                // Lista guardada por una versión anterior, sin cifrar: se lee una última vez
+                // y queda cifrada apenas se vuelva a guardar.
+                JSONArray(guardado)
+            }
         } catch (error: Exception) {
             JSONArray()
         }
     }
 
     private fun guardarJson(contexto: Context, cola: JSONArray) {
-        contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putString(CLAVE, cola.toString()).apply()
+        val preferencias = contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit()
+        if (cola.length() == 0) {
+            // Sin avisos en espera no se guarda nada.
+            preferencias.remove(CLAVE).apply()
+            return
+        }
+        try {
+            preferencias.putString(CLAVE, CifradoLocal.cifrar(cola.toString())).apply()
+        } catch (error: Exception) {
+            // Si el celular no puede cifrar, es preferible perder el aviso (la persona lo
+            // puede anotar a mano) que dejar su texto guardado sin proteger.
+            preferencias.remove(CLAVE).apply()
+        }
+    }
+
+    /** Vuelve a guardar, ya cifrada, una lista que una versión anterior dejó sin cifrar. */
+    @Synchronized
+    fun protegerLoGuardado(contexto: Context) {
+        val guardado = contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getString(CLAVE, null) ?: return
+        if (!guardado.startsWith(CifradoLocal.MARCA)) guardarJson(contexto, leerJson(contexto))
     }
 
     /** Agrega un aviso. Devuelve false si ya estaba en la cola (no lo repite). */

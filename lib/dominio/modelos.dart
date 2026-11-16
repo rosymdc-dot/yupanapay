@@ -152,3 +152,15 @@ String? bancoDeMetodo(MetodoPago metodo) => switch (metodo) {
       MetodoPago.yapePlin => 'Yape/Plin',
       _ => null,
     };
+
+/// Lo más largo que puede ser un texto libre de un movimiento (la descripción o el nombre de
+/// a quién se pagó). El formulario ya lo limita al escribir; este tope protege además lo que
+/// llega desde un aviso o un correo, que no lo escribe la persona.
+const largoMaximoDeTexto = 120;
+
+/// Recorta [texto] a [largoMaximoDeTexto] y le quita saltos de línea y caracteres raros de
+/// control, que no tienen sentido en una descripción.
+String textoAcotado(String texto) {
+  final limpio = texto.replaceAll(RegExp(r'[\u0000-\u001F\u007F]+'), ' ').trim();
+  return limpio.length <= largoMaximoDeTexto ? limpio : limpio.substring(0, largoMaximoDeTexto);
+}

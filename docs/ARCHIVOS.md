@@ -29,6 +29,7 @@ Carpeta: `lib/core/utilidades/`
 
 | Archivo | Qué hace |
 |---|---|
+| `registro.dart` | Escribe una línea en el registro técnico cuando algo falla: solo qué falló y la clase de error, nunca el contenido (por privacidad). |
 | `formato.dart` | Da formato a montos ("S/ 25.50") y fechas en español ("Lunes 10 de noviembre"). |
 
 ## Datos
@@ -177,6 +178,8 @@ Carpeta: `test/`
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
 | `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
+| `docs/SEGURIDAD.md` | Qué protege la app, qué no, qué consejos de seguridad web no aplican (y cuándo aplicarían) y cómo avisar de una falla. |
+| `.github/dependabot.yml` | Le pide a GitHub que revise cada semana los paquetes de Dart y de Android y avise si alguno tiene una falla conocida. |
 | `android/app/src/main/res/mipmap-*/ic_launcher.png` y `ic_launcher_foreground.png` | El ÍCONO de la app (la llama), en los 5 tamaños que pide Android. El primero es el ícono clásico; el segundo, la capa del dibujo del ícono "adaptable". |
 | `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | Ícono "adaptable" (Android 8 en adelante): junta un fondo morado liso con el dibujo de la llama; cada celular lo recorta con su forma. |
 | `android/app/src/main/res/values/colors.xml` | Guarda el color morado que va de fondo en el ícono de la app. |
@@ -190,6 +193,7 @@ Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
 |---|---|
 | `ActividadPrincipal.kt` | Es la "ventana" de la app en Android. Además de mostrar la app, abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera. |
 | `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |
+| `CifradoLocal.kt` | CIFRA y descifra lo que la parte nativa guarda en el celular (la lista de espera de avisos), con una llave del almacén de llaves de Android. |
 | `ServicioNotificaciones.kt` | ESCUCHA las notificaciones del celular (con el permiso "acceso a notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás se ignoran al instante: no se leen ni se guardan. |
 
 `android/app/src/main/AndroidManifest.xml` declara la ventana de la app, el servicio que

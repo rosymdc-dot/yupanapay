@@ -21,6 +21,7 @@ import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../../dominio/reglas_avisos.dart';
 import '../../dominio/seguridad.dart';
+import '../../core/utilidades/registro.dart';
 
 /// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
 final baseDeDatosProvider = Provider<BaseDeDatos>((ref) {
@@ -174,7 +175,7 @@ class AccionesAvisos {
         await puente.quitarAvisos(listos);
       } while (_llegaronMas);
     } catch (error) {
-      debugPrint('No se pudieron registrar los avisos del celular: $error');
+      registrarFalla('No se pudieron registrar los avisos del celular', error);
     } finally {
       _recogiendo = false;
     }
@@ -278,11 +279,11 @@ class AccionesAvisos {
       _ultimaLecturaDeCorreo = DateTime.now();
       debugPrint('Correo revisado: ${correos.length} de Yape o del banco desde el día de conexión. $resumen');
     } on ErrorDeCorreo catch (error) {
-      debugPrint('No se pudo leer el correo: $error');
+      registrarFalla('No se pudo leer el correo', error);
       if (aunqueSeaPronto) rethrow;
       return null;
     } catch (error) {
-      debugPrint('No se pudieron registrar los correos: $error');
+      registrarFalla('No se pudieron registrar los correos', error);
       if (aunqueSeaPronto) throw const ErrorDeCorreo(FallaDeCorreo.otro);
       return null;
     } finally {
@@ -374,6 +375,7 @@ class Ajustes {
     this.pinVueltas,
     this.pinFallos = 0,
     this.pinBloqueadoHastaMs = 0,
+    this.ocultarCapturas = false,
     this.usarHuella = false,
     this.apartarAlMesCentimos = 0,
   });
@@ -425,6 +427,10 @@ class Ajustes {
   /// Hasta cuándo hay que esperar para intentar otra vez (0 = sin espera).
   final int pinBloqueadoHastaMs;
 
+  /// True si la persona pidió ocultar la app en capturas y en "apps recientes". Apagado
+  /// de fábrica. No depende del PIN.
+  final bool ocultarCapturas;
+
   /// True si la persona eligió entrar también con su huella (solo vale si hay PIN).
   final bool usarHuella;
 
@@ -452,6 +458,7 @@ class Ajustes {
     int? pinVueltas,
     int? pinFallos,
     int? pinBloqueadoHastaMs,
+    bool? ocultarCapturas,
     bool? usarHuella,
     int? apartarAlMesCentimos,
   }) {
@@ -474,6 +481,7 @@ class Ajustes {
       pinVueltas: pinVueltas ?? this.pinVueltas,
       pinFallos: pinFallos ?? this.pinFallos,
       pinBloqueadoHastaMs: pinBloqueadoHastaMs ?? this.pinBloqueadoHastaMs,
+      ocultarCapturas: ocultarCapturas ?? this.ocultarCapturas,
       usarHuella: usarHuella ?? this.usarHuella,
       apartarAlMesCentimos: apartarAlMesCentimos ?? this.apartarAlMesCentimos,
     );
@@ -495,6 +503,7 @@ class Ajustes {
         ayudasVistas: ayudasVistas,
         bienvenidaCompletada: bienvenidaCompletada,
         apartarAlMesCentimos: apartarAlMesCentimos,
+        ocultarCapturas: ocultarCapturas,
       );
 
   // ── Nombres con los que cada dato se guarda en la base de datos ──
@@ -516,6 +525,7 @@ class Ajustes {
   static const _kPinVueltas = 'pin_vueltas';
   static const _kPinFallos = 'pin_fallos';
   static const _kPinBloqueadoHasta = 'pin_bloqueado_hasta_ms';
+  static const _kOcultarCapturas = 'ocultar_capturas';
   static const _kUsarHuella = 'usar_huella';
   static const _kApartar = 'apartar_al_mes_centimos';
   static const _separador = '|';
@@ -549,6 +559,7 @@ class Ajustes {
       pinVueltas: int.tryParse(g[_kPinVueltas] ?? ''),
       pinFallos: int.tryParse(g[_kPinFallos] ?? '') ?? 0,
       pinBloqueadoHastaMs: int.tryParse(g[_kPinBloqueadoHasta] ?? '') ?? 0,
+      ocultarCapturas: g[_kOcultarCapturas] == '1',
       usarHuella: g[_kUsarHuella] == '1',
       apartarAlMesCentimos: int.tryParse(g[_kApartar] ?? '') ?? 0,
     );
@@ -574,6 +585,7 @@ class Ajustes {
         _kPinVueltas: pinVueltas?.toString(),
         _kPinFallos: pinFallos.toString(),
         _kPinBloqueadoHasta: pinBloqueadoHastaMs.toString(),
+        _kOcultarCapturas: ocultarCapturas ? '1' : '0',
         _kUsarHuella: usarHuella ? '1' : '0',
         _kApartar: apartarAlMesCentimos.toString(),
       };
@@ -598,7 +610,7 @@ class AjustesNotifier extends Notifier<Ajustes> {
     try {
       await ref.read(repositorioPreferenciasProvider).guardar(nuevos.paraGuardar());
     } catch (error) {
-      debugPrint('No se pudieron guardar los ajustes: $error');
+      registrarFalla('No se pudieron guardar los ajustes', error);
     }
   }
 
@@ -688,6 +700,12 @@ class AjustesNotifier extends Notifier<Ajustes> {
   Future<void> olvidarFallosDePin() async {
     if (state.pinFallos == 0 && state.pinBloqueadoHastaMs == 0) return;
     await _aplicar(state.copyWith(pinFallos: 0, pinBloqueadoHastaMs: 0));
+  }
+
+  /// Enciende o apaga el ocultar la app en capturas y en "apps recientes".
+  Future<void> cambiarOcultarCapturas(bool activo) async {
+    await _aplicar(state.copyWith(ocultarCapturas: activo));
+    await ref.read(puenteAvisosProvider).ocultarContenido(activo);
   }
 
   /// Activa o desactiva la entrada con huella.

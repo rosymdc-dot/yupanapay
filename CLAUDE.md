@@ -85,7 +85,9 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
 - Cifrado con SQLite3MultipleCiphers (`hooks: user_defines: sqlite3: source: sqlite3mc` en
   `pubspec.yaml`). La clave se guarda con flutter_secure_storage. `allowBackup="false"`.
 - Ajustes en la tabla `preferencias` (clave = valor), leídos en `main.dart` antes de abrir.
-- PIN de 4 a 6 números: se guarda solo sal + PBKDF2-HMAC-SHA256. La pantalla de bloqueo va
+- PIN de exactamente 6 números (un PIN antiguo de 4 o 5 entra una vez y se pide crear uno
+  de 6). Tras 5 fallos seguidos hay que esperar, cada vez más, y la cuenta se guarda. Se
+  guarda solo sal + PBKDF2-HMAC-SHA256 (30 000 vueltas, anotadas junto al PIN). La pantalla de bloqueo va
   en el `builder` de `MaterialApp.router`, sin Navigator ni Overlay (por eso tiene teclado
   propio y no usa `TextField` ni diálogos).
 - Huella con local_auth; "olvidé mi PIN" quita el PIN tras confirmar con el bloqueo del
@@ -101,6 +103,9 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   pueden editar pero no eliminar. Íconos guardados por nombre corto
   (`lib/datos/catalogo_iconos.dart`).
 - Excel: lo arma `lib/datos/exportador_excel.dart` con el paquete `archive`.
+- Seguridad: leer `docs/SEGURIDAD.md` antes de tocar el PIN, el cifrado, el correo o los
+  registros. Los registros técnicos usan `registrarFalla` y nunca escriben contenido de
+  avisos, correos, montos o nombres. La lista de espera de avisos (Kotlin) va cifrada.
 - Contraste WCAG AA: usar las variantes "Texto" de los colores para texto pequeño.
 
 ## Para la Fase 2 (antes de escribir código)
