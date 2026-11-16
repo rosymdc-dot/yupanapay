@@ -64,11 +64,9 @@ Cómo llevar la app a Play Store y ganar dinero con ella sin perjudicar a quien 
 - [x] Ismael probó el ícono nuevo y las tres pantallas: "todo funciona excelente" (16 nov).
 - [x] Decidido por Ismael (16 nov): "Disponible por día" descuenta los gastos fijos que
       faltan pagar este mes. Hecho.
-- [ ] **Ismael prueba el "Disponible por día" nuevo:** con un gasto fijo sin pagar, el número
-      de Inicio baja y sale la nota que lo explica; al tocar "Ya lo pagué" el número no cambia
-      y la nota desaparece.
-- [ ] **Por decidir (Ismael):** ¿recordatorios de gastos fijos con la app cerrada? Necesita
-      descargar un paquete de notificaciones (`flutter_local_notifications`) y un permiso más.
+- [x] Ismael probó el "Disponible por día" nuevo: "todo excelente" (16 nov).
+- [x] Decidido por Ismael (16 nov): **sin recordatorios con la app cerrada.** No se agrega el
+      paquete de notificaciones ni el permiso. Los avisos de gastos fijos se ven al abrir la app.
 - [ ] Mejora posible: que "Ya lo pagué" reconozca un pago que la app ya anotó sola, para no
       contarlo dos veces.
 - [ ] Mejora posible: que la app proponga gastos fijos mirando los pagos que se repiten.
