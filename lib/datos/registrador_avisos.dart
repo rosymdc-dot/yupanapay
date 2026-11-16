@@ -2,7 +2,8 @@
 //           lectores y aplica las reglas: si está repetido no hace nada; si no se entiende
 //           lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento
 //           "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si
-//           es la otra mitad de una operación ya registrada, los une en uno solo.
+//           es la otra mitad de una operación ya registrada, los une en uno solo. También
+//           reconoce el correo de un pago con Yape que la persona ya había anotado a mano.
 // Lenguaje: Dart (Drift).
 import 'package:drift/drift.dart';
 
@@ -145,6 +146,23 @@ class RegistradorAvisos {
         }
       }
 
+      // 4b. ¿Es el correo de un pago con Yape que la persona ya anotó a mano ("Pagué con
+      //     Yape")? Regla acordada con Ismael: mismo monto, el mismo día, y que haya
+      //     EXACTAMENTE uno. Entonces no se crea otro gasto: el correo se anota junto al
+      //     que ya existe, que conserva su categoría. Si hay más de uno, no se adivina.
+      if (aviso.formato == FormatoAviso.correoYapePagoEnviado) {
+        final manual = await _buscarPagoYapeAnotadoAMano(aviso.montoCentimos, fecha);
+        if (manual != null) {
+          // Lo único que se completa es a quién se le pagó, si la persona no lo escribió.
+          if (manual.comercio.isEmpty && aviso.persona.isNotEmpty) {
+            await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(manual.id)))
+                .write(MovimientosCompanion(comercio: Value(aviso.persona)));
+          }
+          await anotarAviso(manual.id);
+          return ResultadoAviso.unidoConOtro;
+        }
+      }
+
       // 5. Movimiento nuevo, "por revisar".
       final id = _idNuevo('m');
       await _bd.into(_bd.movimientos).insert(
@@ -196,6 +214,29 @@ class RegistradorAvisos {
       return (movimiento: candidato, formatos: formatos);
     }
     return null;
+  }
+
+  /// Busca un gasto anotado A MANO con Yape, del mismo monto y del mismo día que [fecha],
+  /// que todavía no tenga un correo junto. Devuelve algo solo si hay exactamente uno.
+  Future<FilaMovimiento?> _buscarPagoYapeAnotadoAMano(int montoCentimos, DateTime fecha) async {
+    final inicioDelDia = DateTime(fecha.year, fecha.month, fecha.day);
+    final finDelDia = DateTime(fecha.year, fecha.month, fecha.day + 1).subtract(const Duration(seconds: 1));
+    final candidatos = await (_bd.select(_bd.movimientos)
+          ..where(
+            (m) =>
+                m.montoCentimos.equals(montoCentimos) &
+                m.tipo.equalsValue(TipoMovimiento.gasto) &
+                m.origen.equalsValue(OrigenDato.manual) &
+                m.metodo.equalsValue(MetodoPago.yapePlin) &
+                m.fecha.isBetweenValues(inicioDelDia, finDelDia),
+          ))
+        .get();
+    final libres = <FilaMovimiento>[];
+    for (final candidato in candidatos) {
+      final avisos = await (_bd.select(_bd.avisos)..where((a) => a.movimientoId.equals(candidato.id))).get();
+      if (avisos.isEmpty) libres.add(candidato);
+    }
+    return libres.length == 1 ? libres.single : null;
   }
 
   /// Completa un movimiento ya registrado con lo que aporta otro aviso de la misma

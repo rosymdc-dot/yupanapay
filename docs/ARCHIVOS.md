@@ -43,7 +43,7 @@ Carpeta: `lib/datos/`
 | `exportador_excel.dart` | Arma el archivo de EXCEL (.xlsx) con tus movimientos. Recibe los movimientos y las categorías y devuelve el archivo listo, con una hoja por cada tema: Movimientos, Resumen mensual, Comparación mensual y Por categoría. No dibuja nada ni toca la base de datos. |
 | `cliente_correo.dart` | Se conecta al correo de Gmail (con la "contraseña de aplicación") y trae SOLO los correos de Yape y del Banco de la Nación. Abre el buzón en modo "solo lectura": no borra, no mueve ni marca nada como leído. También guarda esa contraseña en el almacén cifrado del celular. |
 | `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, y recoger los avisos que llegaron. |
-| `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. |
+| `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. También reconoce el correo de un pago con Yape que la persona ya había anotado a mano. |
 | `texto_de_correo.dart` | Convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas web) en texto simple, como el que se ve al leerlo. Los lectores de correos trabajan sobre ese texto simple. |
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
@@ -169,7 +169,7 @@ Carpeta: `test/`
 | `pubspec.lock` | Versiones exactas de los paquetes instalados (lo genera Flutter). |
 | `analysis_options.yaml` | Reglas de revisión del código (lo genera Flutter). |
 | `android/` | Proyecto Android generado por Flutter. El código Kotlin está en `android/app/src/main/kotlin/pe/yupanapay/yupanapay/` (ver abajo). |
-| `assets/google_fonts/` | Lugar opcional para los archivos de la tipografía Nunito. |
+| `assets/google_fonts/` | Los cinco archivos de la tipografía Nunito, guardados dentro de la app para que no se bajen de internet. |
 | `README.md` | Presentación del proyecto. |
 | `GUIA_PASO_A_PASO.md` | Guía de instalación y lista de revisión de la Fase 0 (Parte F). |
 | `.github/ISSUE_TEMPLATE/` | Plantilla para avisar en GitHub que un aviso no se registró o se registró mal. |

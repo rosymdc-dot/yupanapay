@@ -4,6 +4,39 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · La letra Nunito va dentro de la app y el pago con Yape ya no se duplica
+
+Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.
+
+Son los puntos P2 y P1 del plan maestro (bloque B). Ismael aprobó la descarga de la letra y
+la regla de "el mismo día".
+
+**P2 · Letra Nunito sin internet**
+
+- Se descargaron cinco archivos de la letra Nunito (Regular, Medium, SemiBold, Bold y
+  ExtraBold; unos 125 KB cada uno, licencia libre SIL OFL) a `assets/google_fonts/`. Vienen
+  de la dirección oficial de Google Fonts y se comprobó la huella (SHA-256) de cada uno
+  contra la que trae el paquete `google_fonts`.
+- `lib/main.dart` ahora prohíbe bajar letras de internet
+  (`GoogleFonts.config.allowRuntimeFetching = false`). Desde hoy la app solo usa internet
+  para leer el correo, como dice la promesa.
+
+**P1 · Pago con Yape anotado dos veces**
+
+- Antes: si anotabas un pago con "Pagué con Yape" y después llegaba el correo de ese mismo
+  pago, quedaban dos gastos.
+- Ahora (`lib/datos/registrador_avisos.dart`): cuando llega el correo de un pago con Yape,
+  la app busca un gasto anotado a mano, con método Yape, del mismo monto y del mismo día.
+  Si hay **exactamente uno**, no crea otro: deja el tuyo con su categoría y solo completa
+  a quién le pagaste si lo habías dejado vacío. Si hay más de uno, no adivina y registra el
+  del correo "por revisar".
+- 4 pruebas nuevas en `test/correos_test.dart`.
+
+**Probado:** las 244 pruebas automáticas, `flutter analyze`, que los cinco archivos de letra
+van dentro del instalador y que la app abre en el celular sin errores de letra.
+**No probado:** ver la letra con el celular sin internet, y el caso real de anotar un pago
+con Yape y recibir después su correo.
+
 ## 2026-11-16 · "Disponible por día" ahora descuenta los gastos fijos que faltan pagar
 
 Estado: **falta que Ismael lo pruebe en su celular.** Está instalado.

@@ -59,6 +59,42 @@ Cómo llevar la app a Play Store y ganar dinero con ella sin perjudicar a quien 
 - [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
       se escucha Mensajes de Google, que es la de Ismael.
 
+## Refuerzo de seguridad (pedido de Ismael, 16 nov 2026)
+
+Se hace por partes y cada una espera el visto bueno de Ismael. Regla fija: nunca escribir en
+la conversación, el código o los documentos el contenido de avisos, correos, contraseñas o
+llaves.
+
+- [x] **Parte 0 · Revisión sin cambiar nada:** informe entregado el 16 nov.
+- [ ] **Parte 1 · Secretos y GitHub:** historial revisado (sin contraseñas ni llaves); falta
+      agregar `.env` al `.gitignore`, crear `.github/dependabot.yml`, decirle a Ismael qué
+      interruptores activar en GitHub y revisar `flutter pub outdated`.
+- [ ] **Parte 2 · PIN de 6 números y bloqueo por intentos.** Hoy: PIN de 4 a 6, espera fija
+      de 30 segundos cada 5 fallos y la cuenta se reinicia al cerrar la app. Proponer tiempos
+      y medir el hash en el celular antes de programar.
+- [ ] **Parte 3 · Datos guardados:** cifrado en la versión final, cola de avisos de Kotlin,
+      registros técnicos, aviso de que el Excel sale sin cifrar, opción de ocultar capturas.
+- [ ] **Parte 4 · Lo que entra a la app:** límites de lo escrito a mano, pruebas de fórmulas
+      en Excel, tope de tamaño de correo. Anotar que la futura importación de copias y la
+      foto del comprobante deberán limitar tipo y tamaño de archivo.
+- [ ] **Parte 5 · Conexiones:** prohibir conexiones sin cifrar en Android y comprobar el
+      certificado del correo. (La letra Nunito ya no se descarga: hecho el 16 nov.)
+- [ ] **Parte 6 · Documento `docs/SEGURIDAD.md`.**
+- [ ] **Parte 7 · Preparar el repositorio para compañeros** (README, licencia, repaso de
+      datos personales). No hacerlo público: lo decide Ismael.
+
+## Bloque B del plan maestro (corregir lo encontrado)
+
+- [x] P2 · Letra Nunito dentro de la app (16 nov). **Falta que Ismael la vea sin internet.**
+- [x] P1 · Pago con Yape duplicado (16 nov). **Falta probarlo con un pago real:** anotar un
+      pago con "Pagué con Yape", esperar el correo, tocar "Revisar el correo ahora" y ver que
+      queda un solo gasto con la categoría que se le puso.
+- [ ] P3 · Pedir el nombre completo en la bienvenida.
+- [ ] P6 · README, guía y versión al día (el README entra en la Parte 7 de seguridad).
+- [ ] P4 · No volver a bajar correos ya vistos.
+- [ ] Mejora: mostrar el texto de la licencia de Nunito en "Acerca de" (Flutter tiene una
+      pantalla de licencias lista).
+
 ## Fase 4 (gastos fijos, presupuestos y metas): hecha y probada por Ismael
 
 - [x] Ismael probó el ícono nuevo y las tres pantallas: "todo funciona excelente" (16 nov).

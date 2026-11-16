@@ -247,6 +247,76 @@ void main() {
     });
   });
 
+  group('Pago con Yape anotado a mano y luego llega su correo', () {
+    late BaseDeDatos bd;
+    late RegistradorAvisos registrador;
+    // El correo de ejemplo es de S/ 12.50, el 15 de noviembre a las 6:20 p. m.
+    Movimiento manual(String id, {int centimos = 1250, int dia = 15, MetodoPago metodo = MetodoPago.yapePlin}) =>
+        Movimiento(
+          id: id,
+          tipo: TipoMovimiento.gasto,
+          montoCentimos: centimos,
+          categoriaId: 'comida',
+          fecha: DateTime(2026, 11, dia, 9),
+          metodo: metodo,
+        );
+    Future<ResultadoAviso> llegaCorreo({String id = 'c1', String operacion = '55667788'}) => registrador.procesar(
+          texto: _correoYape.replaceAll('55667788', operacion),
+          recibidoEn: DateTime(2026, 11, 15, 18, 25),
+          idAndroid: id,
+          esCorreo: true,
+        );
+
+    setUp(() {
+      bd = BaseDeDatos(NativeDatabase.memory());
+      registrador = RegistradorAvisos(bd);
+    });
+    tearDown(() => bd.close());
+
+    test('exactamente uno igual ese día: se juntan y se conserva la categoría', () async {
+      final repo = RepositorioDrift(bd);
+      await repo.guardarMovimiento(manual('m1'));
+      expect(await llegaCorreo(), ResultadoAviso.unidoConOtro);
+      final movimientos = await repo.obtenerMovimientos();
+      expect(movimientos.length, 1);
+      expect(movimientos.single.categoriaId, 'comida');
+      expect(movimientos.single.porRevisar, isFalse);
+      expect(movimientos.single.origen, OrigenDato.manual);
+      // Como no se había escrito a quién se pagó, se completa con lo que dice el correo.
+      expect(movimientos.single.comercio, 'BODEGA DON PEPE');
+      // El mismo correo otra vez no cambia nada.
+      expect(await llegaCorreo(id: 'c1'), ResultadoAviso.repetido);
+      expect((await repo.obtenerMovimientos()).length, 1);
+    });
+
+    test('dos iguales ese día: no adivina, registra uno nuevo "por revisar"', () async {
+      final repo = RepositorioDrift(bd);
+      await repo.guardarMovimiento(manual('m1'));
+      await repo.guardarMovimiento(manual('m2'));
+      expect(await llegaCorreo(), ResultadoAviso.registrado);
+      final movimientos = await repo.obtenerMovimientos();
+      expect(movimientos.length, 3);
+      expect(movimientos.where((m) => m.porRevisar).length, 1);
+    });
+
+    test('otro monto, otro día u otro método de pago: no se junta', () async {
+      final repo = RepositorioDrift(bd);
+      await repo.guardarMovimiento(manual('monto', centimos: 1300));
+      await repo.guardarMovimiento(manual('dia', dia: 14));
+      await repo.guardarMovimiento(manual('metodo', metodo: MetodoPago.efectivo));
+      expect(await llegaCorreo(), ResultadoAviso.registrado);
+      expect((await repo.obtenerMovimientos()).length, 4);
+    });
+
+    test('dos pagos iguales el mismo día, uno anotado a mano: el segundo correo crea otro', () async {
+      final repo = RepositorioDrift(bd);
+      await repo.guardarMovimiento(manual('m1'));
+      expect(await llegaCorreo(), ResultadoAviso.unidoConOtro);
+      expect(await llegaCorreo(id: 'c2', operacion: '55667799'), ResultadoAviso.registrado);
+      expect((await repo.obtenerMovimientos()).length, 2);
+    });
+  });
+
   test('una base de datos de la versión 3 se actualiza a la 4 y sigue funcionando', () async {
     final bd = BaseDeDatos(
       NativeDatabase.memory(

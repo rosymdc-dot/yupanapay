@@ -1,6 +1,10 @@
-Carpeta para la letra (tipografía) Nunito.
+Letra (tipografía) Nunito, guardada dentro de la app.
 
-Si copias aquí los archivos Nunito-Regular.ttf, Nunito-Medium.ttf, Nunito-SemiBold.ttf,
-Nunito-Bold.ttf y Nunito-ExtraBold.ttf, la app mostrará la letra Nunito sin necesitar internet.
-Mientras esta carpeta no tenga esos archivos, el APK instalado usará la letra normal de Android.
-La guía (GUIA_PASO_A_PASO.md, paso opcional "Letra Nunito") explica cómo conseguirlos.
+Aquí están Nunito-Regular.ttf, Nunito-Medium.ttf, Nunito-SemiBold.ttf, Nunito-Bold.ttf y
+Nunito-ExtraBold.ttf. Gracias a ellos la app muestra la letra Nunito sin usar internet
+(en lib/main.dart está prohibido descargarla).
+
+Origen: Google Fonts (fonts.gstatic.com), los mismos archivos que usa el paquete google_fonts.
+Licencia: SIL Open Font License 1.1 (libre, permite incluirla en apps).
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito).
+Texto de la licencia: https://openfontlicense.org

@@ -4,6 +4,7 @@
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
 import 'datos/base_de_datos/base_de_datos.dart';
@@ -13,6 +14,10 @@ import 'ui/estado/proveedores.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // La letra Nunito va guardada dentro de la app (assets/google_fonts/). Con esto se
+  // prohíbe bajarla de internet: la app solo usa internet para leer el correo.
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   // La base de datos se abre una sola vez aquí y la misma se usa en toda la app.
   final bd = BaseDeDatos(abrirConexionCifrada());

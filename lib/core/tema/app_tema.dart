@@ -21,7 +21,8 @@ ThemeData construirTema(Brightness brillo, {bool usarNunito = true}) {
   );
 
   // Tipografía: Nunito. Mínimo 14 px; cuerpo 16 px; montos grandes y en negrita.
-  // (usarNunito: false solo se usa en las pruebas automáticas, que no tienen internet.)
+  // Los archivos de la letra están en assets/google_fonts/; no se bajan de internet.
+  // (usarNunito: false se usa en las pruebas automáticas, que traen su propia letra.)
   final letraBase = ThemeData(brightness: brillo).textTheme;
   final base = (usarNunito ? GoogleFonts.nunitoTextTheme(letraBase) : letraBase)
       .apply(bodyColor: c.texto, displayColor: c.texto);

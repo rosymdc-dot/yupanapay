@@ -116,8 +116,9 @@ salvo P1 (avísale cuando P1 esté instalado).
 
 ### Bloque B · Corregir lo encontrado
 
-- [ ] P2 (letra Nunito dentro de la app). Va primero: afecta la privacidad.
-- [ ] P1 (pago con Yape duplicado).
+- [x] P2 (letra Nunito dentro de la app). Hecho el 16 nov 2026; falta verla sin internet.
+- [x] P1 (pago con Yape duplicado). Hecho el 16 nov 2026 (regla: mismo monto, mismo día,
+      exactamente uno); falta probarlo con un pago real.
 - [ ] P3 (nombre completo en la bienvenida).
 - [ ] P6 (README, guía y versión al día).
 - [ ] P4 (no volver a bajar correos ya vistos).
