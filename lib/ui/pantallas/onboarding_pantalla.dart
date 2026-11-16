@@ -13,6 +13,7 @@ import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
 import '../../dominio/modelos.dart';
+import '../../dominio/seguridad.dart';
 import '../componentes/botones.dart';
 import '../componentes/campo_texto.dart';
 import '../componentes/chips.dart';
@@ -87,10 +88,8 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
         }
       case 3:
         if (_pin.text.isNotEmpty || _pinRepetido.text.isNotEmpty) {
-          if (_pin.text.length < 4) return 'Tu PIN debe tener al menos 4 números.';
-          if (_pin.text != _pinRepetido.text) {
-            return 'Los dos PIN no son iguales. Escríbelos otra vez con calma.';
-          }
+          final errorDePin = validarPinNuevo(_pin.text, _pinRepetido.text);
+          if (errorDePin != null) return errorDePin;
         }
     }
     return null;
@@ -339,7 +338,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
         hijos: [
           CampoTexto(
             controlador: _pin,
-            etiqueta: 'Crea tu PIN (4 a 6 números)',
+            etiqueta: 'Crea tu PIN (6 números)',
             icono: Icons.pin_outlined,
             oculto: true,
             teclado: TextInputType.number,

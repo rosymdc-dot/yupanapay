@@ -1,7 +1,9 @@
 // Qué hace: BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app
 //           al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto
 //           o ponga su huella. Si olvidó el PIN, puede quitarlo demostrando que es el
-//           dueño del celular (con el bloqueo del propio teléfono).
+//           dueño del celular (con el bloqueo del propio teléfono). Tras varios intentos
+//           fallidos hace esperar, cada vez más, y esa cuenta no se pierde al cerrar la app.
+//           Si el PIN es de los antiguos (4 o 5 números), al entrar pide crear uno de 6.
 // Lenguaje: Dart (Flutter + Riverpod).
 import 'dart:async';
 
@@ -16,9 +18,9 @@ import '../estado/proveedores.dart';
 /// Tiempo fuera de la app después del cual se vuelve a pedir el PIN.
 const _tiempoParaBloquear = Duration(minutes: 1);
 
-/// Intentos fallidos seguidos antes de hacer esperar, y cuánto se espera.
-const _intentosAntesDeEsperar = 5;
-const _esperaTrasFallos = Duration(seconds: 30);
+/// En qué momento está la pantalla: pidiendo el PIN para entrar, o (si el PIN era de los
+/// antiguos, de menos de 6 números) pidiendo crear el nuevo y luego repetirlo.
+enum _Paso { entrar, crearNuevo, repetirNuevo }
 
 /// Envuelve toda la app. Muestra [child] solo cuando no hay PIN o ya se escribió bien.
 class PuertaDeBloqueo extends ConsumerStatefulWidget {
@@ -92,9 +94,12 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
   String? _error;
   bool _comprobando = false;
   bool _mostrarAyuda = false;
-  int _fallos = 0;
   int _segundosDeEspera = 0;
   Timer? _reloj;
+  _Paso _paso = _Paso.entrar;
+
+  /// El PIN nuevo ya escrito una vez, mientras se pide repetirlo.
+  String _pinNuevo = '';
 
   /// Si el celular tiene bloqueo de pantalla (para ofrecer "olvidé mi PIN"). Null = aún no se sabe.
   bool? _hayBloqueoDelCelular;
@@ -102,6 +107,8 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
   @override
   void initState() {
     super.initState();
+    // Si quedó una espera pendiente (aunque la app se haya cerrado), continúa.
+    _seguirEspera();
     // Si la persona eligió entrar con huella, se la pide apenas aparece esta pantalla.
     if (ref.read(ajustesProvider).usarHuella) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _entrarConHuella());
@@ -121,6 +128,8 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
     final correcto = await servicio.pedirHuella('Pon tu huella para entrar a YupanaPay');
     if (!mounted) return;
     if (correcto) {
+      await ref.read(ajustesProvider.notifier).olvidarFallosDePin();
+      if (!mounted) return;
       widget.alDesbloquear();
     } else {
       setState(() => _comprobando = false);
@@ -155,7 +164,7 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
   bool get _enEspera => _segundosDeEspera > 0;
 
   void _tocarNumero(String numero) {
-    if (_comprobando || _enEspera || _pin.length >= pinMaximo) return;
+    if (_comprobando || (_enEspera && _paso == _Paso.entrar) || _pin.length >= pinMaximo) return;
     setState(() {
       _pin += numero;
       _error = null;
@@ -167,30 +176,98 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
     setState(() => _pin = _pin.substring(0, _pin.length - 1));
   }
 
+  /// ¿Ya se puede tocar el botón de aceptar? Para entrar basta el largo de un PIN antiguo;
+  /// para crear el nuevo hacen falta exactamente los 6 números.
+  bool get _sePuedeAceptar {
+    if (_comprobando) return false;
+    if (_paso == _Paso.entrar) return !_enEspera && _pin.length >= pinMinimo;
+    return _pin.length == pinLargo;
+  }
+
+  Future<void> _aceptar() async {
+    if (!_sePuedeAceptar) return;
+    switch (_paso) {
+      case _Paso.entrar:
+        await _entrar();
+      case _Paso.crearNuevo:
+        setState(() {
+          _pinNuevo = _pin;
+          _pin = '';
+          _error = null;
+          _paso = _Paso.repetirNuevo;
+        });
+      case _Paso.repetirNuevo:
+        await _guardarPinNuevo();
+    }
+  }
+
   Future<void> _entrar() async {
-    if (_comprobando || _enEspera || _pin.length < pinMinimo) return;
+    final ajustes = ref.read(ajustesProvider.notifier);
+    // Por si la espera se cumplió en otra pantalla: se vuelve a mirar lo guardado.
+    if (esperaRestante(ref.read(ajustesProvider).pinBloqueadoHastaMs, DateTime.now()) > Duration.zero) {
+      _seguirEspera();
+      return;
+    }
     setState(() => _comprobando = true);
-    final correcto = await ref.read(ajustesProvider.notifier).verificarPin(_pin);
+    final escrito = _pin;
+    final correcto = await ajustes.verificarPin(escrito);
     if (!mounted) return;
     if (correcto) {
+      await ajustes.olvidarFallosDePin();
+      if (!mounted) return;
+      if (escrito.length < pinLargo) {
+        // PIN antiguo (4 o 5 números): ya entró, pero antes de seguir crea uno de 6.
+        // Si cierra la app aquí, su PIN antiguo sigue sirviendo y se le pedirá otra vez.
+        setState(() {
+          _comprobando = false;
+          _pin = '';
+          _error = null;
+          _mostrarAyuda = false;
+          _paso = _Paso.crearNuevo;
+        });
+        return;
+      }
       widget.alDesbloquear();
       return;
     }
-    _fallos++;
+    await ajustes.anotarFalloDePin();
+    if (!mounted) return;
     setState(() {
       _comprobando = false;
       _pin = '';
       _error = 'Ese no es tu PIN. Inténtalo otra vez.';
     });
-    if (_fallos % _intentosAntesDeEsperar == 0) _empezarEspera();
+    _seguirEspera();
   }
 
-  void _empezarEspera() {
-    setState(() => _segundosDeEspera = _esperaTrasFallos.inSeconds);
+  Future<void> _guardarPinNuevo() async {
+    if (_pin != _pinNuevo) {
+      setState(() {
+        _pin = '';
+        _pinNuevo = '';
+        _error = 'Los dos PIN no son iguales. Empecemos otra vez.';
+        _paso = _Paso.crearNuevo;
+      });
+      return;
+    }
+    setState(() => _comprobando = true);
+    await ref.read(ajustesProvider.notifier).definirPin(_pin);
+    if (!mounted) return;
+    widget.alDesbloquear();
+  }
+
+  /// Mira cuánta espera queda según lo guardado y, si queda, la va contando en pantalla.
+  /// Se calcula con la hora del celular en cada segundo, no restando de uno en uno, para
+  /// que salir y volver a la app no la acorte ni la alargue.
+  void _seguirEspera() {
+    int queda() =>
+        (esperaRestante(ref.read(ajustesProvider).pinBloqueadoHastaMs, DateTime.now()).inMilliseconds / 1000).ceil();
     _reloj?.cancel();
+    _segundosDeEspera = queda();
+    if (_segundosDeEspera <= 0) return;
     _reloj = Timer.periodic(const Duration(seconds: 1), (reloj) {
       if (!mounted) return reloj.cancel();
-      setState(() => _segundosDeEspera--);
+      setState(() => _segundosDeEspera = queda());
       if (_segundosDeEspera <= 0) reloj.cancel();
     });
   }
@@ -202,11 +279,19 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
     final nombre = ref.watch(ajustesProvider.select((a) => a.nombre));
     final usarHuella = ref.watch(ajustesProvider.select((a) => a.usarHuella));
 
+    final creando = _paso != _Paso.entrar;
+    final esperando = _enEspera && !creando;
     final String mensaje;
-    if (_enEspera) {
-      mensaje = 'Demasiados intentos. Espera $_segundosDeEspera segundos.';
+    if (esperando) {
+      mensaje = 'Demasiados intentos. Espera ${textoDeEspera(Duration(seconds: _segundosDeEspera))}.';
+    } else if (_error != null) {
+      mensaje = _error!;
     } else {
-      mensaje = _error ?? (usarHuella ? 'Pon tu huella o escribe tu PIN' : 'Escribe tu PIN para entrar');
+      mensaje = switch (_paso) {
+        _Paso.entrar => usarHuella ? 'Pon tu huella o escribe tu PIN' : 'Escribe tu PIN para entrar',
+        _Paso.crearNuevo => 'Para cuidarte mejor, ahora el PIN tiene $pinLargo números. Escribe tu PIN nuevo.',
+        _Paso.repetirNuevo => 'Escribe otra vez tu PIN nuevo para confirmarlo.',
+      };
     }
 
     return Scaffold(
@@ -219,10 +304,10 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lock_outline, size: 48, color: c.primarioTexto),
+                  Icon(creando ? Icons.lock_reset_outlined : Icons.lock_outline, size: 48, color: c.primarioTexto),
                   const SizedBox(height: Espacio.m),
                   Text(
-                    nombre.isEmpty ? '¡Hola!' : '¡Hola, $nombre!',
+                    creando ? 'Crea tu PIN nuevo' : (nombre.isEmpty ? '¡Hola!' : '¡Hola, $nombre!'),
                     style: textos.headlineSmall,
                     textAlign: TextAlign.center,
                   ),
@@ -232,7 +317,7 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
                     child: Text(
                       mensaje,
                       style: textos.bodyLarge?.copyWith(
-                        color: (_error != null || _enEspera) ? c.gastoTexto : c.textoSecundario,
+                        color: (_error != null || esperando) ? c.gastoTexto : c.textoSecundario,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -275,23 +360,24 @@ class _BloqueoState extends ConsumerState<BloqueoPantalla> {
                       _Tecla(texto: '0', alTocar: () => _tocarNumero('0')),
                       _Tecla(
                         icono: Icons.check_rounded,
-                        etiqueta: 'Entrar',
+                        etiqueta: creando ? 'Continuar' : 'Entrar',
                         destacada: true,
-                        alTocar: (_pin.length >= pinMinimo && !_enEspera && !_comprobando) ? _entrar : null,
+                        alTocar: _sePuedeAceptar ? _aceptar : null,
                       ),
                     ],
                   ),
                   const SizedBox(height: Espacio.m),
-                  if (usarHuella)
+                  if (usarHuella && !creando)
                     TextButton.icon(
                       onPressed: _comprobando ? null : _entrarConHuella,
                       icon: const Icon(Icons.fingerprint),
                       label: const Text('Entrar con mi huella'),
                     ),
-                  TextButton(
-                    onPressed: _alternarAyuda,
-                    child: const Text('¿Olvidaste tu PIN?'),
-                  ),
+                  if (!creando)
+                    TextButton(
+                      onPressed: _alternarAyuda,
+                      child: const Text('¿Olvidaste tu PIN?'),
+                    ),
                   if (_mostrarAyuda && _hayBloqueoDelCelular == true) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: Espacio.xs),

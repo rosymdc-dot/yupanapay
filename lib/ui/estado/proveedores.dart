@@ -371,6 +371,9 @@ class Ajustes {
     this.bienvenidaCompletada = false,
     this.pinSal,
     this.pinHuella,
+    this.pinVueltas,
+    this.pinFallos = 0,
+    this.pinBloqueadoHastaMs = 0,
     this.usarHuella = false,
     this.apartarAlMesCentimos = 0,
   });
@@ -411,6 +414,17 @@ class Ajustes {
   final String? pinSal;
   final String? pinHuella;
 
+  /// Con cuántas vueltas se calculó la huella del PIN. Null = un PIN de antes de que este
+  /// número se guardara (ver `vueltasDeAntes`).
+  final int? pinVueltas;
+
+  /// Intentos fallidos seguidos en la pantalla de bloqueo. Se guarda para que cerrar y
+  /// abrir la app no reinicie la cuenta.
+  final int pinFallos;
+
+  /// Hasta cuándo hay que esperar para intentar otra vez (0 = sin espera).
+  final int pinBloqueadoHastaMs;
+
   /// True si la persona eligió entrar también con su huella (solo vale si hay PIN).
   final bool usarHuella;
 
@@ -435,6 +449,9 @@ class Ajustes {
     bool? bienvenidaCompletada,
     String? pinSal,
     String? pinHuella,
+    int? pinVueltas,
+    int? pinFallos,
+    int? pinBloqueadoHastaMs,
     bool? usarHuella,
     int? apartarAlMesCentimos,
   }) {
@@ -454,6 +471,9 @@ class Ajustes {
       bienvenidaCompletada: bienvenidaCompletada ?? this.bienvenidaCompletada,
       pinSal: pinSal ?? this.pinSal,
       pinHuella: pinHuella ?? this.pinHuella,
+      pinVueltas: pinVueltas ?? this.pinVueltas,
+      pinFallos: pinFallos ?? this.pinFallos,
+      pinBloqueadoHastaMs: pinBloqueadoHastaMs ?? this.pinBloqueadoHastaMs,
       usarHuella: usarHuella ?? this.usarHuella,
       apartarAlMesCentimos: apartarAlMesCentimos ?? this.apartarAlMesCentimos,
     );
@@ -493,6 +513,9 @@ class Ajustes {
   static const _kBienvenida = 'bienvenida_completada';
   static const _kPinSal = 'pin_sal';
   static const _kPinHuella = 'pin_huella';
+  static const _kPinVueltas = 'pin_vueltas';
+  static const _kPinFallos = 'pin_fallos';
+  static const _kPinBloqueadoHasta = 'pin_bloqueado_hasta_ms';
   static const _kUsarHuella = 'usar_huella';
   static const _kApartar = 'apartar_al_mes_centimos';
   static const _separador = '|';
@@ -523,6 +546,9 @@ class Ajustes {
       bienvenidaCompletada: g[_kBienvenida] == '1',
       pinSal: g[_kPinSal],
       pinHuella: g[_kPinHuella],
+      pinVueltas: int.tryParse(g[_kPinVueltas] ?? ''),
+      pinFallos: int.tryParse(g[_kPinFallos] ?? '') ?? 0,
+      pinBloqueadoHastaMs: int.tryParse(g[_kPinBloqueadoHasta] ?? '') ?? 0,
       usarHuella: g[_kUsarHuella] == '1',
       apartarAlMesCentimos: int.tryParse(g[_kApartar] ?? '') ?? 0,
     );
@@ -545,6 +571,9 @@ class Ajustes {
         _kBienvenida: bienvenidaCompletada ? '1' : '0',
         _kPinSal: pinSal,
         _kPinHuella: pinHuella,
+        _kPinVueltas: pinVueltas?.toString(),
+        _kPinFallos: pinFallos.toString(),
+        _kPinBloqueadoHasta: pinBloqueadoHastaMs.toString(),
         _kUsarHuella: usarHuella ? '1' : '0',
         _kApartar: apartarAlMesCentimos.toString(),
       };
@@ -620,18 +649,45 @@ class AjustesNotifier extends Notifier<Ajustes> {
   Future<void> marcarBienvenidaCompletada() => _aplicar(state.copyWith(bienvenidaCompletada: true));
 
   /// Crea o reemplaza el PIN. Solo se guarda su huella, nunca el PIN.
+  /// Un PIN recién creado empieza sin fallos ni esperas.
   Future<void> definirPin(String pin) async {
     final sal = crearSal();
     final huella = await compute(huellaParaCompute, (pin: pin, sal: sal));
-    await _aplicar(state.copyWith(pinSal: sal, pinHuella: huella));
+    await _aplicar(state.copyWith(
+      pinSal: sal,
+      pinHuella: huella,
+      pinVueltas: vueltasActuales,
+      pinFallos: 0,
+      pinBloqueadoHastaMs: 0,
+    ));
   }
 
-  /// Devuelve true si el PIN escrito es el correcto.
+  /// Devuelve true si el PIN escrito es el correcto. Un PIN guardado con el número de
+  /// vueltas de antes se sigue comprobando con ese número.
   Future<bool> verificarPin(String pin) async {
     final sal = state.pinSal;
     final huella = state.pinHuella;
     if (sal == null || huella == null) return true;
-    return compute(comprobarPin, (pin: pin, sal: sal, huella: huella));
+    return compute(comprobarPin, (pin: pin, sal: sal, huella: huella, vueltas: state.pinVueltas));
+  }
+
+  /// Anota un intento fallido en la pantalla de bloqueo. Si con este se completa una tanda,
+  /// deja guardado hasta cuándo hay que esperar. Devuelve cuánto se espera (cero = nada).
+  Future<Duration> anotarFalloDePin() async {
+    final fallos = state.pinFallos + 1;
+    final espera = esperaTrasFallos(fallos);
+    await _aplicar(state.copyWith(
+      pinFallos: fallos,
+      pinBloqueadoHastaMs:
+          espera == Duration.zero ? state.pinBloqueadoHastaMs : DateTime.now().add(espera).millisecondsSinceEpoch,
+    ));
+    return espera;
+  }
+
+  /// Borra la cuenta de fallos (se llama al entrar bien, con PIN o con huella).
+  Future<void> olvidarFallosDePin() async {
+    if (state.pinFallos == 0 && state.pinBloqueadoHastaMs == 0) return;
+    await _aplicar(state.copyWith(pinFallos: 0, pinBloqueadoHastaMs: 0));
   }
 
   /// Activa o desactiva la entrada con huella.

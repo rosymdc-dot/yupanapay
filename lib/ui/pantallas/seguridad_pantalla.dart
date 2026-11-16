@@ -180,7 +180,7 @@ class _SeguridadState extends ConsumerState<SeguridadPantalla> {
                 _campoPin(_actual, 'Tu PIN actual', error: _errorActual),
                 const SizedBox(height: Espacio.m),
               ],
-              _campoPin(_nuevo, tienePin ? 'PIN nuevo ($pinMinimo a $pinMaximo números)' : 'Crea tu PIN ($pinMinimo a $pinMaximo números)'),
+              _campoPin(_nuevo, tienePin ? 'PIN nuevo ($pinLargo números)' : 'Crea tu PIN ($pinLargo números)'),
               const SizedBox(height: Espacio.m),
               _campoPin(_repetido, tienePin ? 'Repite el PIN nuevo' : 'Repite tu PIN', error: _errorNuevo),
               const SizedBox(height: Espacio.l),

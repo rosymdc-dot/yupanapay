@@ -1,0 +1,18 @@
+# Qué hace: le pide a GitHub (Dependabot) que revise una vez por semana los paquetes que usa
+#           la app y avise, con una propuesta de cambio, cuando alguno tenga una versión
+#           nueva o una falla de seguridad conocida.
+# Lenguaje: YAML (archivo de configuración de GitHub).
+version: 2
+updates:
+  # Paquetes de Dart y Flutter (pubspec.yaml).
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  # Paquetes y herramientas de Android (Gradle).
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
