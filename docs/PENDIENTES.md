@@ -12,9 +12,9 @@ decide qué agregar. **Al volver, empezar por aquí:** preguntarle qué encontr�
 sección "Avisos que no se registraron o se registraron mal".
 
 Qué quedó instalado en su celular: la versión de prueba ("debug") con todo lo hecho hasta el
-commit del refuerzo de seguridad. Además tiene, fuera del repositorio, el instalador
-`YupanaPay-prueba-2026-11-16.apk` (versión final, firmada todavía con la llave de prueba:
-ya reemplazado por `YupanaPay-0.9.0.apk`, firmado con la llave propia).
+commit del refuerzo de seguridad. El instalador para repartir está fuera del repositorio, en
+`C:\Users\ASUS\Desktop\YupanaPay-APK\YupanaPay-0.9.0.apk` (versión final, firmada con la
+llave propia), junto con `Como-instalar.md`.
 
 **Prueba con la familia (versión 0.9.0, firmada con la llave propia):**
 

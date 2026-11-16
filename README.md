@@ -4,8 +4,9 @@ App Android de finanzas personales para Perú. Anota tus ingresos y gastos, y re
 los que llegan por avisos de Yape y del Banco de la Nación. Todo se guarda **solo en tu
 celular, cifrado**: no hay servidor ni cuentas de usuario.
 
-**Estado (noviembre de 2026):** en desarrollo y en pruebas con un celular real. Todavía no
-está publicada en ninguna tienda.
+**Estado (noviembre de 2026):** versión 0.9.0, en prueba con familiares y amigos. Se reparte
+como instalador (APK); todavía no está publicada en ninguna tienda. Si te pasaron el
+instalador, sigue [docs/GUIA_INSTALACION.md](docs/GUIA_INSTALACION.md).
 
 ## Qué hace hoy
 
@@ -34,9 +35,9 @@ avisar de una falla.
 Base de datos SQLite con Drift, cifrada con SQLite3MultipleCiphers. Estado con Riverpod,
 navegación con go_router, gráficos con fl_chart.
 
-## Cómo instalarla para probar
+## Cómo instalarla para probar (desde el código)
 
-Necesitas Flutter 3.50 (Dart 3.14) y un celular Android con la depuración por USB activada.
+Esto es para quien quiera armar la app desde el código. Necesitas Flutter 3.50 (Dart 3.14) y un celular Android con la depuración por USB activada.
 
 ```
 git clone <dirección del repositorio>
@@ -79,6 +80,7 @@ Documentos:
 - [docs/PENDIENTES.md](docs/PENDIENTES.md): qué falta.
 - [docs/PLAN_MAESTRO.md](docs/PLAN_MAESTRO.md): el plan general.
 - [docs/SEGURIDAD.md](docs/SEGURIDAD.md): seguridad y privacidad.
+- [docs/GUIA_INSTALACION.md](docs/GUIA_INSTALACION.md): cómo instalar el APK de prueba.
 - [docs/ESTRATEGIA_DE_CRECIMIENTO.md](docs/ESTRATEGIA_DE_CRECIMIENTO.md): cómo se piensa publicar y crecer.
 
 ## Reglas para colaborar

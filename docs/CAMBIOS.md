@@ -4,6 +4,16 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Documentos al día antes de repartir la app
+
+Solo documentos, sin tocar código (no hizo falta volver a correr las pruebas).
+
+- `README.md`: el estado ahora dice "versión 0.9.0, en prueba con familiares y amigos" y
+  enlaza `docs/GUIA_INSTALACION.md`; se aclara que los pasos con `flutter run` son para
+  quien arma la app desde el código.
+- `docs/PENDIENTES.md`: dónde está el instalador que se reparte, y que Ismael ya copió la
+  llave de firma a un USB (falta la segunda copia).
+
 ## 2026-11-16 · Llave de firma propia y versión 0.9.0 para la familia de Ismael
 
 Estado: **el instalador nuevo no se probó en ningún celular** (el de Ismael ya no estaba
