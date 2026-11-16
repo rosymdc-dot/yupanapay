@@ -1,6 +1,6 @@
 // Qué hace: ESCUCHA las notificaciones del celular (con el permiso "acceso a
 //           notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del
-//           Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás
+//           Banco de la Nación (número 20705) que muestra la app de SMS del celular. Las demás
 //           (WhatsApp, correo, otros SMS…) se ignoran al instante: no se leen ni se guardan.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -22,7 +23,8 @@ class ServicioNotificaciones : NotificationListenerService() {
         /** Nombre interno de la app Yape. */
         const val PAQUETE_YAPE = "com.bcp.innovacxion.yapeapp"
 
-        /** Nombre interno de la app Mensajes (la que muestra los SMS en ese celular). */
+        /** Nombre interno de la app Mensajes de Google (la que muestra los SMS en ese
+         *  celular). Solo se usa si Android no dice cuál es la app de SMS del teléfono. */
         const val PAQUETE_MENSAJES = "com.google.android.apps.messaging"
 
         /** Número desde el que el Banco de la Nación manda sus SMS. */
@@ -84,8 +86,16 @@ class ServicioNotificaciones : NotificationListenerService() {
     /** Saca los avisos que nos interesan de una notificación. Lista vacía = se ignora. */
     private fun extraerAvisos(notificacion: StatusBarNotification): List<Aviso> {
         val paquete = notificacion.packageName
-        // Lo primero: si no es Yape ni Mensajes, no se mira nada más.
-        if (paquete != PAQUETE_YAPE && paquete != PAQUETE_MENSAJES) return emptyList()
+        // Cada celular puede tener una app de SMS distinta (Mensajes de Google, la de
+        // Samsung…). Se le pregunta a Android cuál es la de ESTE teléfono; saberlo no
+        // necesita ningún permiso ni deja leer los SMS.
+        val appDeSms = try {
+            Telephony.Sms.getDefaultSmsPackage(applicationContext)
+        } catch (error: Exception) {
+            null
+        } ?: PAQUETE_MENSAJES
+        // Lo primero: si no es Yape ni la app de SMS, no se mira nada más.
+        if (paquete != PAQUETE_YAPE && paquete != appDeSms) return emptyList()
 
         val datos = notificacion.notification ?: return emptyList()
         // Cuando hay varias notificaciones de una app, Android agrega un "resumen" del grupo

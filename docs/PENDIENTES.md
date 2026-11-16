@@ -24,22 +24,58 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 - [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
       se escucha Mensajes de Google, que es la de Ismael.
 
-## Fase 3 (correos): hecha, falta probarla con el Gmail real
+## Fase 3 (correos): conectada al Gmail real; falta verla anotar un correo nuevo
 
-- [ ] **Ismael conecta su Gmail** (`flutter run`, luego Ajustes > Correo): activar la
-      verificación en dos pasos, crear una contraseña de aplicación en
-      myaccount.google.com/apppasswords y escribirla en la app.
-- [ ] **Probar con correos de verdad:** hacer un pago con Yape y una transferencia del Banco
-      de la Nación, abrir la app y tocar "Revisar el correo ahora". Si algo no se anota o cae
-      en "Mensajes que no entendí", pasar el texto.
+- [x] Ismael conectó su Gmail (16 nov 2026). Comprobado por USB: la app entra, busca y el
+      lector entiende el correo real de Yape.
+- [ ] **Probar de principio a fin:** hacer un pago con Yape, esperar el correo, abrir la app
+      y tocar Ajustes > Correo > "Revisar el correo ahora". Debe aparecer el gasto "por
+      revisar".
+- [ ] Lo mismo con una transferencia del Banco de la Nación: debe quedar UN movimiento (el
+      SMS y el correo juntos), con el nombre del beneficiario.
 - [x] 3A · Lectores de los dos correos.
 - [x] 3B · Reglas: juntar el correo con el SMS y la notificación de la misma operación.
-- [x] 3C · Conexión con Gmail por contraseña de aplicación (decidido por Ismael el 15 nov
-      2026; no usa Outlook).
+- [x] 3C · Conexión con Gmail por contraseña de aplicación (decidido por Ismael; no usa
+      Outlook).
 - [ ] Mejora posible: revisar el correo también con la app cerrada (hoy solo al abrirla).
-- [ ] Para repartir la app: cada persona tendría que crear su propia contraseña de
-      aplicación. Si eso resulta difícil, la alternativa es "Iniciar sesión con Google", que
-      exige un trámite con Google.
+
+## Para publicar en Play Store y que sea fácil para cualquiera (pedido de Ismael, 16 nov 2026)
+
+Lo que ya está pensado para eso:
+
+- [x] No se pide permiso de SMS (Google casi nunca lo aprueba).
+- [x] Nada depende del celular de Ismael: la app de SMS se detecta en cada teléfono, y el
+      nombre, los bancos y la moneda se eligen en la bienvenida.
+- [x] La bienvenida lleva a activar el registro automático con un botón.
+
+(Las reglas de Google cambian: antes de publicar hay que revisar las vigentes en ese momento.)
+
+Los dos obstáculos reales, por resolver antes de publicar:
+
+- [ ] **Permiso de notificaciones.** Google lo permite, pero pide declarar para qué se usa y
+      mostrarle a la persona una explicación clara antes de pedirlo (la pantalla "Registro
+      automático" ya cumple esa función). Hay que llenar esa declaración al subir la app, y
+      Google puede rechazarla o pedir cambios.
+- [ ] **Correo.** La "contraseña de aplicación" funciona, pero es difícil para la mayoría.
+      Para que sea fácil haría falta el botón "Iniciar sesión con Google", y para leer
+      correos Google exige verificar la app y una revisión de seguridad anual hecha por una
+      empresa externa, que es de pago. Opciones: (a) publicar con el correo como función
+      "avanzada" tal como está; (b) publicar sin correo; (c) hacer el trámite con Google. El
+      código ya separa "cómo llega el correo" de "cómo se lee", así que cambiar de método no
+      obliga a rehacer los lectores ni las reglas.
+
+Otras cosas que faltan para publicar:
+
+- [ ] Ícono propio de la app (hoy usa el de Flutter).
+- [ ] Versión final ("release") firmada con una llave propia, y guardar esa llave en un
+      lugar seguro (si se pierde, no se puede actualizar la app en Play Store).
+- [ ] Política de privacidad publicada en una página web (Google la exige para apps que
+      leen notificaciones o correos).
+- [ ] Cuenta de desarrollador de Google Play (pago único) y las pruebas cerradas que Google
+      exige a las cuentas nuevas antes de publicar.
+- [ ] Probar en otros celulares (otra marca, otra app de SMS, Android más antiguo).
+- [ ] Más bancos y billeteras: cada uno necesita mensajes reales de ejemplo para escribir su
+      lector.
 
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
@@ -98,6 +134,9 @@ cuenta, DNI y celular.**
 - 
 
 ## Para que otras personas puedan instalarla (pedido de Ismael, 14 nov 2026)
+
+(La lista completa y actualizada está más arriba, en "Para publicar en Play Store y que sea
+fácil para cualquiera". Esta sección queda como historial.)
 
 Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compartir.
 

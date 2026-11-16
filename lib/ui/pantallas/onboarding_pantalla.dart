@@ -3,7 +3,7 @@
 // Lenguaje: Dart (Flutter).
 //
 // El nombre, la moneda, los bancos, el PIN y la huella se guardan de verdad. Los
-// permisos todavía son de muestra (llegan en las Fases 2 y 3).
+// permisos ya es real: lleva a activar el acceso a notificaciones (Fase 2).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,30 +31,6 @@ const _bancosDisponibles = [
   'Plin',
 ];
 
-const _permisos = <({String id, IconData icono, String titulo, String texto})>[
-  (
-    id: 'notificaciones',
-    icono: Icons.notifications_outlined,
-    titulo: 'Leer notificaciones',
-    texto: 'Sirve para anotar solo un gasto cuando tu banco o billetera te avisa de un pago. '
-        'La app solo mira avisos de bancos, no tus chats.',
-  ),
-  (
-    id: 'sms',
-    icono: Icons.sms_outlined,
-    titulo: 'Leer mensajes SMS',
-    texto: 'Sirve si tu banco te avisa por mensaje de texto. Solo se leen mensajes de bancos. '
-        'Ojo: es un permiso delicado, porque los SMS pueden traer códigos; por eso es opcional.',
-  ),
-  (
-    id: 'correo',
-    icono: Icons.mail_outline,
-    titulo: 'Leer correos del banco',
-    texto: 'Sirve para registrar los avisos que tu banco te manda por correo (Gmail u Outlook). '
-        'Es solo lectura y solo de remitentes bancarios.',
-  ),
-];
-
 class OnboardingPantalla extends ConsumerStatefulWidget {
   const OnboardingPantalla({super.key});
 
@@ -74,7 +50,6 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
   final _pinRepetido = TextEditingController();
   Moneda _moneda = Moneda.soles;
   final Set<String> _bancos = {'Banco de la Nación', 'Cuenta DNI'};
-  final Map<String, bool> _respuestasPermisos = {};
   bool _huella = false;
 
   /// Si el celular tiene una huella registrada (se consulta al abrir la bienvenida).
@@ -401,51 +376,81 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
   Widget _pasoPermisos(BuildContext context) {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
+    final permisoDado = ref.watch(permisoDeAvisosProvider).asData?.value ?? false;
     return _marco(
       context,
       icono: Icons.verified_user_outlined,
-      titulo: 'Permisos, uno por uno',
-      texto: 'Con estos permisos la app puede anotar tus gastos sola. Todos son opcionales: '
-          'si dices "Ahora no", la app igual funciona y podrás activarlos luego en Ajustes.',
+      titulo: 'Que la app anote sola',
+      texto: 'YupanaPay puede anotar tus ingresos y gastos sin que escribas nada. Es opcional: '
+          'si prefieres anotar todo tú, sigue adelante y actívalo cuando quieras en Ajustes.',
       hijos: [
-        for (final p in _permisos)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Espacio.m),
-            child: Tarjeta(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        Tarjeta(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Icon(p.icono, color: c.primarioTexto),
-                      const SizedBox(width: Espacio.s),
-                      Expanded(child: Text(p.titulo, style: textos.titleSmall)),
-                    ],
-                  ),
-                  const SizedBox(height: Espacio.xs),
-                  Text(p.texto, style: textos.bodySmall),
-                  const SizedBox(height: Espacio.s),
-                  Wrap(
-                    spacing: Espacio.s,
-                    runSpacing: Espacio.s,
-                    children: [
-                      ChipSeleccion(
-                        texto: 'Permitir',
-                        seleccionado: _respuestasPermisos[p.id] == true,
-                        alTocar: () => setState(() => _respuestasPermisos[p.id] = true),
-                      ),
-                      ChipSeleccion(
-                        texto: 'Ahora no',
-                        seleccionado: _respuestasPermisos[p.id] == false,
-                        alTocar: () => setState(() => _respuestasPermisos[p.id] = false),
-                      ),
-                    ],
-                  ),
+                  Icon(Icons.notifications_outlined, color: c.primarioTexto),
+                  const SizedBox(width: Espacio.s),
+                  Expanded(child: Text('Avisos de Yape y del Banco de la Nación', style: textos.titleSmall)),
                 ],
               ),
-            ),
+              const SizedBox(height: Espacio.xs),
+              Text(
+                'Cuando te llega un Yape o un SMS del banco, la app lo anota. Para eso Android pide '
+                'el permiso "acceso a notificaciones". La app solo se queda con los avisos de Yape y '
+                'del banco: tus chats, correos y otros mensajes se descartan al instante.',
+                style: textos.bodySmall,
+              ),
+              const SizedBox(height: Espacio.m),
+              if (permisoDado)
+                Row(
+                  children: [
+                    Icon(Icons.check_circle_outline, color: c.ingresoTexto),
+                    const SizedBox(width: Espacio.s),
+                    Expanded(child: Text('Activado', style: textos.titleSmall)),
+                  ],
+                )
+              else
+                BotonSecundario(
+                  texto: 'Activar ahora',
+                  icono: Icons.open_in_new_rounded,
+                  alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDelPermiso(),
+                ),
+              if (!permisoDado) ...[
+                const SizedBox(height: Espacio.s),
+                Text(
+                  'Se abrirán los ajustes del celular: busca "YupanaPay" y enciende el interruptor.',
+                  style: textos.bodySmall,
+                ),
+              ],
+            ],
           ),
-        const _NotaMuestra('En esta versión de muestra no se pide ningún permiso real a tu celular. Eso llega en las Fases 2 y 3.'),
+        ),
+        const SizedBox(height: Espacio.m),
+        Tarjeta(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.mail_outline, color: c.primarioTexto),
+                  const SizedBox(width: Espacio.s),
+                  Expanded(child: Text('Pagos que haces con Yape (por correo)', style: textos.titleSmall)),
+                ],
+              ),
+              const SizedBox(height: Espacio.xs),
+              Text(
+                'Yape no avisa en el celular cuando tú pagas: solo manda un correo. Si quieres que '
+                'la app también anote esos pagos, conecta tu Gmail después, en Ajustes > Correo. '
+                'Toma unos minutos y ahí se explica paso a paso.',
+                style: textos.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Espacio.m),
+        const _NotaMuestra('La app no pide permiso para leer tus SMS ni tus contactos, y nada sale de tu celular.'),
       ],
     );
   }

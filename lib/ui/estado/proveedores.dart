@@ -19,6 +19,7 @@ import '../../datos/repositorio_preferencias.dart';
 import '../../datos/servicio_biometria.dart';
 import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
+import '../../dominio/reglas_avisos.dart';
 import '../../dominio/seguridad.dart';
 
 /// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
@@ -228,9 +229,21 @@ class AccionesAvisos {
           );
       correos.sort((a, b) => a.fecha.compareTo(b.fecha));
       final registrador = _ref.read(registradorAvisosProvider);
+      // Resumen para el registro técnico: solo cantidades, nunca lo que dicen los correos.
+      final resumen = <String, int>{};
+      void contar(String que) => resumen[que] = (resumen[que] ?? 0) + 1;
       for (final correo in correos) {
         // ...y aquí se descartan los de ese día que llegaron antes de conectar.
-        if (correo.fecha.isBefore(desde)) continue;
+        if (correo.fecha.isBefore(desde)) {
+          // No se anota, pero se apunta si el lector lo habría entendido: sirve para saber
+          // si los lectores calzan con los correos reales.
+          final entendido = correo.textos.any((version) => leerCorreo(version) != null);
+          final deOperacion = correo.textos.any(pareceCorreoDeOperacion);
+          contar('anteriores a conectar (${correo.fuente.name}, '
+              '${entendido ? 'el lector lo entiende' : deOperacion ? 'es de operación y NO se entiende' : 'no es de operación'}, '
+              '${correo.textos.length} versiones)');
+          continue;
+        }
         final encendida = switch (correo.fuente) {
           FuenteAviso.yape => ajustes.leerYape,
           FuenteAviso.bancoNacion => ajustes.leerBancoNacion,
@@ -252,6 +265,7 @@ class AccionesAvisos {
           miNombre: ajustes.nombreCompleto,
           esCorreo: true,
         );
+        contar('${correo.fuente.name}: ${resultado.name}');
         if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
           nuevos++;
         }
@@ -262,6 +276,7 @@ class AccionesAvisos {
         }
       }
       _ultimaLecturaDeCorreo = DateTime.now();
+      debugPrint('Correo revisado: ${correos.length} de Yape o del banco desde el día de conexión. $resumen');
     } on ErrorDeCorreo catch (error) {
       debugPrint('No se pudo leer el correo: $error');
       if (aunqueSeaPronto) rethrow;

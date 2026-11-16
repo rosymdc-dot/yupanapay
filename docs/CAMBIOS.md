@@ -4,10 +4,40 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Correo comprobado con el Gmail real; bienvenida y app de SMS para cualquiera
+
+Estado: **falta que Ismael lo confirme usándolo** (un pago con Yape después de conectar).
+
+- **Ismael conectó su Gmail.** Comprobado por el cable USB, mirando el registro técnico:
+  - La app entra a Gmail con la contraseña de aplicación y busca sin errores.
+  - Encontró 1 correo de Yape del día de conexión. Como llegó antes de conectar, no lo
+    anotó (correcto).
+  - **El lector entiende ese correo real tal como llega del servidor.** Era la duda más
+    grande de la Fase 3. Falta ver lo mismo con un correo del Banco de la Nación.
+- **Registro técnico del correo:** cada vez que revisa, la app anota un resumen con solo
+  cantidades (cuántos correos, cuántos anotó, cuántos ignoró y si el lector los entiende).
+  Nunca escribe el contenido de un correo.
+- **Ismael recordó que la app debe poder publicarse en Play Store y ser fácil de configurar
+  para cualquiera.** Dos cambios en esa dirección:
+  - **Bienvenida:** el paso de permisos ya no es de muestra. Explica el registro automático
+    y tiene un botón "Activar ahora" que abre los ajustes del celular; muestra "Activado"
+    cuando ya está. Se quitó la opción de "leer SMS", porque la app no pide ese permiso.
+    Avisa que el correo se conecta después, en Ajustes > Correo.
+  - **App de SMS de cada celular:** antes se escuchaba solo "Mensajes de Google". Ahora la
+    app le pregunta a Android cuál es la app de SMS del teléfono (no necesita permiso), así
+    que también sirve en celulares que usan la de Samsung u otra. **No probado** en un
+    celular con otra app de SMS.
+- **Lo que falta para Play Store** quedó ordenado en `docs/PENDIENTES.md`, con los dos
+  obstáculos reales: la declaración del permiso de notificaciones ante Google y que la
+  contraseña de aplicación de Gmail es difícil para la mayoría.
+- **Probado:** 216 pruebas automáticas pasan; la app compila y está instalada en el celular.
+- **Archivos modificados:** `lib/ui/estado/proveedores.dart`,
+  `lib/ui/pantallas/onboarding_pantalla.dart`, `ServicioNotificaciones.kt`.
+
 ## 2026-11-15 · Fase 3, partes 3B y 3C: conectar Gmail y registrar los correos
 
-Estado: **falta que Ismael la pruebe en su celular.** Es imprescindible: la conexión real con
-Gmail no se pudo probar, porque necesita su cuenta y su contraseña de aplicación.
+Estado: **conexión con Gmail comprobada el 16 nov 2026** (ver la entrada de arriba). Falta
+confirmar un correo nuevo anotado de principio a fin.
 
 - **Decisión de Ismael:** conectar Gmail con una "contraseña de aplicación". No usa Outlook.
 - **Paquete nuevo (avisado antes de descargar): `enough_mail` 3.0.0.** Sabe hablar con
