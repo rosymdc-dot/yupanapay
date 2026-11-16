@@ -5,6 +5,23 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
+## Plan maestro (16 nov 2026)
+
+El orden de trabajo, los problemas encontrados en la revisión y el plan para repartir la app
+están en **`docs/PLAN_MAESTRO.md`**. Resumen de lo que sigue, en este orden:
+
+- [ ] **Bloque A · Cerrar la deuda de pruebas en el celular** (D1 a D10 del plan). Primero
+      D1: un Yape recibido de otra persona, con "cód. de seguridad".
+- [ ] **Bloque B · Corregir lo encontrado:** letra Nunito dentro de la app (hoy se baja de
+      internet), pago con Yape anotado dos veces (botón + correo), pedir el nombre completo
+      en la bienvenida, README y versión al día, no volver a bajar correos ya vistos.
+- [ ] **Bloque C · Versión para compartir por APK:** identificador definitivo, ícono, llave
+      de firma, versión final, guía de instalación, copia de seguridad y prueba con otra
+      persona.
+- [ ] Después: Fase 4, más bancos, Play Store y "Iniciar sesión con Google" (bloques D a G).
+
+Preguntas abiertas para Ismael: sección 9 del plan.
+
 ## Ahora
 
 - [x] Permiso activado y primer aviso real de Yape leído (comprobado por USB el 15 nov 2026).

@@ -4,6 +4,10 @@ Este archivo lo lee Claude Code al abrir el proyecto. Resume cómo se trabaja aq
 Antes de hacer cualquier cosa, lee también `docs/PENDIENTES.md` (qué falta y qué sigue) y
 las primeras entradas de `docs/CAMBIOS.md` (qué se hizo último).
 
+**Si es tu primera sesión en este proyecto, lee completo `docs/PLAN_MAESTRO.md`:** tiene el
+estado revisado, el orden de trabajo, los errores que es fácil cometer y el plan para que
+otras personas puedan instalar la app. Empieza cada sesión con `git pull`.
+
 ## Qué es
 
 App Android de finanzas personales para Perú. Flutter/Dart para toda la app; Kotlin solo

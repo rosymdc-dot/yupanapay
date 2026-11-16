@@ -4,6 +4,38 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Revisión completa del proyecto y plan maestro
+
+Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael. **No se cambió código.**
+
+- **Documento nuevo: `docs/PLAN_MAESTRO.md`.** Guía para cualquier versión de Claude que
+  continúe: estado revisado, orden de trabajo por bloques, riesgos, errores probables con su
+  prevención, cómo debe quedar la app para que otros la instalen, el camino a Play Store y a
+  "Iniciar sesión con Google", y preguntas abiertas para Ismael.
+- **Revisión:** se leyeron los lectores, las reglas, el registrador, la conexión con el
+  correo, los tres archivos de Kotlin, el manifiesto y la configuración de Android.
+- **Problemas encontrados (sin corregir todavía; son el bloque B del plan):**
+  - Un pago con Yape puede quedar dos veces: una por el botón "Pagué con Yape" y otra por el
+    correo del mismo pago.
+  - La letra Nunito no está dentro de la app; ahora que hay permiso de internet, se descarga
+    de servidores de Google al abrir.
+  - El nombre completo (para reconocer las cuentas propias) no se pide en la bienvenida.
+  - Cada revisión del correo vuelve a bajar los correos ya vistos.
+  - `README.md`, la guía y el número de versión están atrasados.
+- **Deuda de pruebas en el celular:** diez casos sin comprobar con avisos reales (tabla 2.3
+  del plan). El más urgente: un Yape con "cód. de seguridad", porque Android 15 y superiores
+  pueden ocultar ese texto a las apps que leen notificaciones.
+- **Reglas de Google comprobadas hoy en sus páginas:** prueba cerrada con 12 personas
+  durante 14 días para cuentas nuevas de Play; permiso "restringido" para leer Gmail; los
+  "ajustes restringidos" al instalar por APK; y la verificación de desarrollador que Google
+  extenderá a todo el mundo en 2027, también para apps instaladas fuera de la tienda.
+- **Probado:** en una copia limpia del commit `a892fa6`, `flutter test` pasa las 216 pruebas
+  y `flutter analyze` da 0 errores y 0 advertencias (51 avisos informativos).
+  **No probado:** nada en el celular; los problemas se encontraron leyendo el código.
+- **Archivo nuevo:** `docs/PLAN_MAESTRO.md`.
+- **Archivos modificados:** `CLAUDE.md` (enlace al plan), `docs/PENDIENTES.md`,
+  `docs/ARCHIVOS.md`.
+
 ## 2026-11-16 · Correo comprobado con el Gmail real; bienvenida y app de SMS para cualquiera
 
 Estado: **falta que Ismael lo confirme usándolo** (un pago con Yape después de conectar).
