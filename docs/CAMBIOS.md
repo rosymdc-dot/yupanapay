@@ -4,6 +4,13 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Pausa de desarrollo: Ismael prueba la app unos días
+
+No cambió código. Se dejó escrito en `docs/PENDIENTES.md` (sección "Dónde estamos") qué
+quedó instalado, qué conviene probar y qué sigue después. Se le entregó a Ismael el
+instalador de la versión final para su propio celular (firmado con la llave de prueba; no
+sirve para repartir).
+
 ## 2026-11-16 · Refuerzo de seguridad (partes 1 a 7 del plan de Ismael)
 
 Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.

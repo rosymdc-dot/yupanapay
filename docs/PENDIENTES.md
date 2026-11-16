@@ -5,6 +5,35 @@ en GitHub) o crear un "Issue"; Claude lo revisa al empezar cada sesión de traba
 
 Marca: `[ ]` pendiente · `[x]` hecho.
 
+## Dónde estamos (16 nov 2026): pausa de desarrollo, Ismael prueba unos días
+
+Ismael cerró la etapa de desarrollo por ahora. Va a usar la app unos días y después se
+decide qué agregar. **Al volver, empezar por aquí:** preguntarle qué encontró y revisar la
+sección "Avisos que no se registraron o se registraron mal".
+
+Qué quedó instalado en su celular: la versión de prueba ("debug") con todo lo hecho hasta el
+commit del refuerzo de seguridad. Además tiene, fuera del repositorio, el instalador
+`YupanaPay-prueba-2026-11-16.apk` (versión final, firmada todavía con la llave de prueba:
+sirve para su celular, **no para repartir**; falta la llave propia del bloque C).
+
+Lista de lo que conviene que pruebe en estos días (el detalle está más abajo, por sección):
+
+- [ ] PIN: crear el de 6 números si el suyo era más corto; fallar 5 veces y ver la espera.
+- [ ] Recibir un Yape con la app cerrada y con la app abierta.
+- [ ] Hacer un pago con Yape, anotarlo con "Pagué con Yape", esperar el correo y tocar
+      Ajustes > Correo > "Revisar el correo ahora": debe quedar un solo gasto.
+- [ ] Transferencia del Banco de la Nación: SMS y correo deben quedar como un movimiento.
+- [ ] Reiniciar el celular y comprobar que sigue registrando.
+- [ ] Gastos fijos, presupuestos, metas y "Disponible por día" con datos de verdad.
+- [ ] Letra Nunito con el celular sin internet.
+- [ ] Exportar a Excel.
+- [ ] Anotar cualquier aviso que caiga en "Mensajes que no entendí" (sin celular, cuenta ni
+      DNI) para escribir su lector.
+
+Lo que queda por hacer después, en orden sugerido: P3 (nombre completo en la bienvenida),
+P4 (no volver a bajar correos ya vistos), bloque C (llave de firma, copia de seguridad, guía
+de instalación), y las decisiones de Ismael anotadas en "Refuerzo de seguridad".
+
 ## Plan maestro (16 nov 2026)
 
 El orden de trabajo, los problemas encontrados en la revisión y el plan para repartir la app
