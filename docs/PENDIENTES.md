@@ -22,6 +22,24 @@ están en **`docs/PLAN_MAESTRO.md`**. Resumen de lo que sigue, en este orden:
 
 Preguntas abiertas para Ismael: sección 9 del plan.
 
+## Estrategia de crecimiento (16 nov 2026)
+
+Cómo llevar la app a Play Store y ganar dinero con ella sin perjudicar a quien la usa:
+**`docs/ESTRATEGIA_DE_CRECIMIENTO.md`**. Tareas que salen de ahí:
+
+- [ ] Separar "SMS por notificación" para poder apagarlo con una línea, y preparar las dos
+      formas de armar la app (tienda y APK). Va con el bloque C.
+- [ ] Botón "Enviar comentario" y botón "Compartir este mensaje" (números tapados y vista
+      previa de lo que se envía). Va con el bloque C.
+- [ ] Antes de la prueba cerrada en Play: página del proyecto con política de privacidad y
+      términos de uso; correo del proyecto.
+- [ ] Antes de publicar: activar "Play App Signing"; ayuda dentro de la app.
+- [ ] Antes de cobrar: Ismael consulta impuestos y cuenta de cobro; elegir funciones "Pro"
+      preguntando a usuarios reales.
+- [ ] Ismael: decidir las cinco preguntas de la sección 11 de la estrategia.
+- [ ] Ismael (cuando quiera): conversar con 10 personas que cobran con Yape, para validar la
+      versión para negocios.
+
 ## Ahora
 
 - [x] Permiso activado y primer aviso real de Yape leído (comprobado por USB el 15 nov 2026).

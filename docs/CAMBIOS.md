@@ -4,6 +4,31 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Estrategia de crecimiento
+
+Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael. **No se cambió código.**
+
+- **Documento nuevo: `docs/ESTRATEGIA_DE_CRECIMIENTO.md`.** Cómo llevar la app a Play Store
+  y ganar dinero con ella sin perjudicar a quien la usa. Contiene:
+  - Nueve promesas a los usuarios que mandan sobre cualquier idea de ingreso (lo gratis
+    sigue gratis, sin anuncios que rastreen, los datos siempre se pueden sacar).
+  - Seis etapas, cada una con condiciones medibles para pasar a la siguiente.
+  - Cuatro caminos para Play Store, del más completo al más seguro, y qué hacer ante cada
+    rechazo. La versión completa sigue como APK.
+  - Siete formas de ganar dinero comparadas: se recomiendan el pago único "Pro", el apoyo
+    voluntario y una versión para negocios que cobran con Yape; se descartan anuncios,
+    comisiones de bancos y venta de datos.
+  - Quince imprevistos, cada uno con su señal y dos salidas.
+  - Cinco preguntas para decidir ante un caso que no esté previsto.
+- **Reglas de Google comprobadas hoy:** las funciones de pago dentro de una app de Play se
+  cobran con el sistema de Google; la comisión para desarrolladores pequeños ronda el 15%;
+  Perú admite cobrar, con pago por transferencia desde 100 dólares acumulados.
+- **Sin comprobar (lo tiene que consultar Ismael):** impuestos en Perú y obligaciones de la
+  ley de protección de datos. Los precios en soles son hipótesis.
+- **Archivo nuevo:** `docs/ESTRATEGIA_DE_CRECIMIENTO.md`.
+- **Archivos modificados:** `CLAUDE.md`, `docs/PLAN_MAESTRO.md`, `docs/PENDIENTES.md`,
+  `docs/ARCHIVOS.md` (enlaces a la estrategia).
+
 ## 2026-11-16 · Revisión completa del proyecto y plan maestro
 
 Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael. **No se cambió código.**

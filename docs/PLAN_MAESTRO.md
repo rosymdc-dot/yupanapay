@@ -12,6 +12,8 @@ todo el repositorio en el commit `a892fa6`. Es la guía para **cualquier versió
   porqué, el orden y los riesgos. Si algo de aquí contradice lo que ves en el código, gana
   el código: corrige este documento en el mismo commit.
 - Cuando termines un bloque de la sección 3, marca su casilla aquí y en `PENDIENTES.md`.
+- Cómo hacer crecer la app (caminos para Play Store, formas de ganar dinero, imprevistos y
+  sus salidas) está en `docs/ESTRATEGIA_DE_CRECIMIENTO.md`.
 - Las cosas que dependen de reglas de Google tienen fecha de comprobación. Si pasaron más de
   dos meses desde esa fecha, vuelve a comprobarlas en la fuente oficial antes de actuar.
 

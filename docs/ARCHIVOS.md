@@ -167,6 +167,7 @@ Carpeta: `test/`
 | `.github/ISSUE_TEMPLATE/` | Plantilla para avisar en GitHub que un aviso no se registró o se registró mal. |
 | `docs/CAMBIOS.md` | Registro de cada modificación. |
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
+| `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
 
 ## Parte nativa de Android (Kotlin)

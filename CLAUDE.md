@@ -8,6 +8,10 @@ las primeras entradas de `docs/CAMBIOS.md` (qué se hizo último).
 estado revisado, el orden de trabajo, los errores que es fácil cometer y el plan para que
 otras personas puedan instalar la app. Empieza cada sesión con `git pull`.
 
+Antes de proponer algo sobre precios, anuncios, permisos, datos de usuarios o la publicación
+en tiendas, lee `docs/ESTRATEGIA_DE_CRECIMIENTO.md`: sus secciones 1 y 2 son límites que no
+se negocian.
+
 ## Qué es
 
 App Android de finanzas personales para Perú. Flutter/Dart para toda la app; Kotlin solo
