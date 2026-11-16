@@ -4,6 +4,38 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-15 · Fase 3, parte 3A: lectores de los dos correos
+
+Estado: **falta que Ismael la pruebe en su celular.** Esta parte solo LEE el texto de un
+correo pegado a mano; la app todavía no se conecta a ningún correo.
+
+- **Ismael pidió empezar la Fase 3** (correos).
+- **Dos lectores nuevos**, escritos con los dos correos reales que pegó Ismael:
+  1. Correo de Yape "¡Acabas de yapear exitosamente!": un pago que hiciste. Saca monto,
+     nombre del beneficiario, fecha y hora, y número de operación. Es justo lo que hoy se
+     anota a mano, porque Yape no manda notificación al pagar.
+  2. Correo del Banco de la Nación "Constancia de operación", para "Transferencia a
+     Contacto". Saca el total cargado (con comisiones), beneficiario, banco de destino,
+     fecha y hora, y número de operación.
+- **Cómo leen:** un correo es una lista de "etiqueta: valor". Se busca cada etiqueta conocida
+  y se toma lo que hay hasta la siguiente. Si falta un dato importante o tiene otra forma, el
+  correo no se reconoce (no se adivina). Otro tipo de operación del banco tampoco se
+  reconoce todavía.
+- **Reconocer tu nombre, mejorado:** los correos lo escriben distinto. Ahora también vale
+  una inicial ("ANA TORRES R.") y el último apellido cortado (el correo del banco corta el
+  nombre a 30 letras). Sigue exigiendo que al menos una palabra calce entera.
+- **Repetidos:** cada correo trae número de operación; con él se sabrá si ya se registró.
+- **Pantalla "Probar lector de mensajes":** ahora también entiende un correo pegado, y
+  muestra el banco de destino y el número de operación.
+- **Lo que falta decidir (Ismael):** cómo llegará el correo a la app. Las opciones están en
+  `docs/PENDIENTES.md`. Hasta decidirlo no se agrega ningún permiso ni paquete.
+- **Probado:** 194 pruebas automáticas pasan (antes 178). **No probado:** en el celular; y
+  falta ver si el texto llega igual cuando la app lea el correo sola (los lectores se
+  hicieron con el texto copiado desde Gmail).
+- **Archivo nuevo:** `test/lectores_correos_test.dart`.
+- **Archivos modificados:** `lib/dominio/lectores_mensajes.dart`,
+  `lib/dominio/reglas_avisos.dart`, `lib/ui/pantallas/probar_lector_pantalla.dart`.
+
 ## 2026-11-15 · Fase 2, parte 2F: encender por banco, "Pagué con Yape" y limpieza
 
 Estado: **falta que Ismael la pruebe en su celular.** Con esto la Fase 2 queda completa en

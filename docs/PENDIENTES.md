@@ -24,6 +24,28 @@ Marca: `[ ]` pendiente · `[x]` hecho.
 - [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
       se escucha Mensajes de Google, que es la de Ismael.
 
+## Fase 3 (correos): en curso
+
+- [ ] **3A · Lectores de los dos correos** (hecha; falta confirmarla en el celular): correo
+      de Yape "¡Acabas de yapear!" y constancia del Banco de la Nación. Se prueban pegando el
+      correo en Ajustes > Probar lector de mensajes.
+- [ ] **POR DECIDIR (Ismael): cómo llega el correo a la app.** Opciones:
+  1. Conectar Gmail con una "contraseña de aplicación" (IMAP). Automático y gratis. Pide
+     activar la verificación en dos pasos de Google y crear esa contraseña. La app pasaría a
+     usar internet (solo para leer el correo) y habría que descargar un paquete.
+  2. Conectar Gmail con el botón "Iniciar sesión con Google". Es la forma que Google
+     recomienda, pero hay que crear un proyecto en Google Cloud, y para repartir la app a
+     mucha gente Google exige una revisión de seguridad de pago.
+  3. Sin conexión: compartir o pegar el correo en la app. No pide permisos ni internet,
+     pero no es automático.
+  - Outlook: solo se puede con inicio de sesión de Microsoft (como la opción 2). Falta saber
+    si Ismael usa Outlook.
+- [ ] **3B · Reglas para correos:** unir el correo con el SMS o la notificación de la misma
+      operación (por ejemplo, la constancia del banco con su SMS "Efectuaste…"), para que no
+      se registre dos veces y el movimiento gane el nombre del beneficiario.
+- [ ] **3C · Conexión con el correo**, según lo que se decida.
+- [ ] Falta comprobar que el texto del correo llega igual cuando la app lo lee sola.
+
 ## Plan de la Fase 2 (aprobado por Ismael el 15 nov 2026)
 
 - [x] **2A · Marcas "por revisar" y "entre mis cuentas"** (confirmada el 15 nov 2026).

@@ -80,8 +80,8 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
             padding: const EdgeInsets.fromLTRB(Espacio.pantalla, Espacio.s, Espacio.pantalla, Espacio.xxl),
             children: [
               Text(
-                'Pega aquí el texto de una notificación de Yape o de un SMS del Banco de la '
-                'Nación y mira qué entiende la app. Aquí no se guarda nada.',
+                'Pega aquí el texto de una notificación de Yape, de un SMS del Banco de la Nación '
+                'o de uno de sus correos, y mira qué entiende la app. Aquí no se guarda nada.',
                 style: textos.bodyMedium,
               ),
               const SizedBox(height: Espacio.l),
@@ -89,7 +89,7 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
                 controller: _texto,
                 minLines: 4,
                 maxLines: 8,
-                maxLength: 600,
+                maxLength: 3000,
                 style: TextStyle(fontSize: 16, color: c.texto),
                 onChanged: (_) => setState(() => _leyo = false),
                 decoration: InputDecoration(
@@ -211,6 +211,7 @@ class _Reconocido extends StatelessWidget {
                 aviso.persona.isEmpty ? 'El mensaje no lo dice' : aviso.persona,
               ),
               if (aviso.bancoDeOrigen.isNotEmpty) _Dato('Desde qué banco', aviso.bancoDeOrigen),
+              if (aviso.bancoDeDestino.isNotEmpty) _Dato('A qué banco o billetera', aviso.bancoDeDestino),
               _Dato(
                 'Fecha y hora',
                 fecha == null
@@ -219,6 +220,7 @@ class _Reconocido extends StatelessWidget {
               ),
               _Dato('Método de pago', aviso.fuente.metodo.etiqueta),
               if (aviso.codigoSeguridad != null) _Dato('Código de seguridad', aviso.codigoSeguridad!),
+              if (aviso.numeroOperacion != null) _Dato('Número de operación', aviso.numeroOperacion!),
             ],
           ),
         ),

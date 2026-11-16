@@ -1,5 +1,5 @@
 // Qué hace: los LECTORES de mensajes. Reciben el texto de un aviso (una notificación de
-//           Yape o un SMS del Banco de la Nación) y sacan los datos: si es ingreso o gasto,
+//           Yape, un SMS del Banco de la Nación o uno de sus correos) y sacan los datos: si es ingreso o gasto,
 //           el monto, la persona y la fecha. Si el texto no calza EXACTO con un formato
 //           conocido, no adivinan: devuelven "no lo reconozco".
 // Lenguaje: Dart.
@@ -36,6 +36,10 @@ enum FormatoAviso {
   yapeRecibidoDesdeBanco,
   bnTransferenciaRecibida,
   bnTransferenciaEnviada,
+
+  // Correos (Fase 3):
+  correoYapePagoEnviado,
+  correoBnTransferenciaEnviada,
 }
 
 extension FormatoAvisoTexto on FormatoAviso {
@@ -44,7 +48,13 @@ extension FormatoAvisoTexto on FormatoAviso {
         FormatoAviso.yapeRecibidoDesdeBanco => 'Yape: pago recibido desde un banco',
         FormatoAviso.bnTransferenciaRecibida => 'Banco de la Nación: transferencia recibida',
         FormatoAviso.bnTransferenciaEnviada => 'Banco de la Nación: transferencia enviada',
+        FormatoAviso.correoYapePagoEnviado => 'Correo de Yape: pago que hiciste',
+        FormatoAviso.correoBnTransferenciaEnviada => 'Correo del Banco de la Nación: transferencia enviada',
       };
+
+  /// True si este formato es de un correo (y no de una notificación o SMS).
+  bool get esCorreo =>
+      this == FormatoAviso.correoYapePagoEnviado || this == FormatoAviso.correoBnTransferenciaEnviada;
 }
 
 /// Lo que un lector entendió de un aviso.
@@ -56,8 +66,10 @@ class AvisoLeido {
     required this.montoCentimos,
     this.persona = '',
     this.bancoDeOrigen = '',
+    this.bancoDeDestino = '',
     this.fecha,
     this.codigoSeguridad,
+    this.numeroOperacion,
   });
 
   final FuenteAviso fuente;
@@ -81,6 +93,12 @@ class AvisoLeido {
 
   /// Código de seguridad de Yape, si viene. Sirve para distinguir un pago de otro.
   final String? codigoSeguridad;
+
+  /// A qué banco o billetera se envió el dinero. Vacío si el aviso no lo dice.
+  final String bancoDeDestino;
+
+  /// Número de operación, si viene (los correos lo traen). Identifica la operación.
+  final String? numeroOperacion;
 }
 
 /// Lee un aviso. Devuelve null si ningún lector lo reconoce.
@@ -116,7 +134,7 @@ class AvisoPegado {
 /// Las notificaciones de verdad NO pasan por aquí: Android entrega el título y el texto
 /// por separado, y ese texto debe calzar entero con [leerAviso].
 AvisoPegado? leerAvisoPegado(String texto) {
-  final entero = leerAviso(texto);
+  final entero = leerAviso(texto) ?? leerCorreo(texto);
   if (entero != null) return AvisoPegado(aviso: entero, fragmento: _limpiar(texto), sobraTexto: false);
   final lineas = texto.split('\n').map(_limpiar).where((l) => l.isNotEmpty).take(30).toList();
   for (var cuantas = lineas.length - 1; cuantas >= 1; cuantas--) {
@@ -242,5 +260,155 @@ AvisoLeido? _bnTransferenciaEnviada(String texto) {
     tipo: TipoMovimiento.gasto,
     montoCentimos: centimos,
     fecha: fecha,
+  );
+}
+
+// ══ Correos (Fase 3) ══
+//
+// Un correo no es una frase: es una lista de "etiqueta: valor" (Monto, Fecha, Nombre del
+// Beneficiario…). Se lee buscando cada etiqueta conocida y tomando lo que hay hasta la
+// siguiente. Igual que con los avisos: si falta una etiqueta importante o un valor no tiene
+// la forma esperada, el correo NO se reconoce.
+//
+// Escritos con los dos correos reales que pegó Ismael (15 nov 2026), copiados desde Gmail.
+// Pendiente de comprobar: que el texto llegue igual cuando la app lo lea sola del correo.
+
+/// Lee el texto de un correo de Yape o del Banco de la Nación. Devuelve null si no calza
+/// con ninguno de los correos conocidos.
+AvisoLeido? leerCorreo(String texto) {
+  final limpio = _limpiar(texto);
+  if (limpio.isEmpty) return null;
+  return _correoYapePagoEnviado(limpio) ?? _correoBnTransferenciaEnviada(limpio);
+}
+
+/// Separa un texto en "etiqueta → valor" usando la lista de etiquetas conocidas. El valor
+/// de cada etiqueta es lo que hay entre ella y la siguiente etiqueta que aparezca.
+Map<String, String> _campos(String texto, List<String> etiquetas) {
+  final encontradas = <({int inicio, int fin, String etiqueta})>[];
+  for (final etiqueta in etiquetas) {
+    final lugar = RegExp('${RegExp.escape(etiqueta)}:? ?').firstMatch(texto);
+    if (lugar != null) encontradas.add((inicio: lugar.start, fin: lugar.end, etiqueta: etiqueta));
+  }
+  encontradas.sort((a, b) => a.inicio.compareTo(b.inicio));
+  final campos = <String, String>{};
+  for (var i = 0; i < encontradas.length; i++) {
+    final hasta = i + 1 < encontradas.length ? encontradas[i + 1].inicio : texto.length;
+    if (hasta < encontradas[i].fin) continue; // dos etiquetas encimadas: no es confiable
+    campos[encontradas[i].etiqueta] = texto.substring(encontradas[i].fin, hasta).trim();
+  }
+  return campos;
+}
+
+/// Convierte "S/ 4.00" a céntimos. Null si no tiene esa forma.
+int? _solesACentimos(String? valor) {
+  final m = valor == null ? null : RegExp('^S/ ?$_monto\$').firstMatch(valor);
+  return m == null ? null : _aCentimos(m.group(1)!);
+}
+
+/// Arma una fecha solo si existe de verdad (no acepta 31 de febrero ni 25 horas).
+DateTime? _fechaValida(int anio, int mes, int dia, int hora, int minuto, [int segundo = 0]) {
+  if (mes < 1 || mes > 12 || hora > 23 || minuto > 59 || segundo > 59) return null;
+  final fecha = DateTime(anio, mes, dia, hora, minuto, segundo);
+  return fecha.day == dia && fecha.month == mes ? fecha : null;
+}
+
+/// El primer "código" (letras y números seguidos) de un valor. Sirve para el número de
+/// operación, que puede venir seguido del pie del correo.
+String? _primerCodigo(String? valor) {
+  final m = valor == null ? null : RegExp(r'^[0-9A-Za-z]{4,}').firstMatch(valor);
+  return m?.group(0);
+}
+
+// ── Correo de Yape: "¡Acabas de yapear exitosamente!" (un pago que hizo la persona) ──
+
+const _mesesDelAnio = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', //
+  'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+/// Ejemplo real: "15 noviembre 2026 - 12:54 p. m."
+final _expFechaCorreoYape = RegExp(r'^(\d{1,2}) ([a-z]+) (\d{4}) - (\d{1,2}):(\d{2}) ([ap])\. ?m\.');
+
+AvisoLeido? _correoYapePagoEnviado(String texto) {
+  if (!texto.contains('¡Acabas de yapear exitosamente!')) return null;
+  final campos = _campos(texto, const [
+    'Monto de yapeo*',
+    'Yapero',
+    'Tu número de celular',
+    'Fecha y Hora de la operación',
+    'Celular del Beneficiario',
+    'Nombre del Beneficiario',
+    'Nº de operación',
+  ]);
+  final centimos = _solesACentimos(campos['Monto de yapeo*']);
+  final beneficiario = campos['Nombre del Beneficiario'] ?? '';
+  final f = _expFechaCorreoYape.firstMatch(campos['Fecha y Hora de la operación'] ?? '');
+  if (centimos == null || beneficiario.isEmpty || f == null) return null;
+
+  var mes = _mesesDelAnio.indexOf(f.group(2)!) + 1;
+  if (f.group(2) == 'septiembre') mes = 9;
+  var hora = int.parse(f.group(4)!);
+  if (hora < 1 || hora > 12) return null;
+  // Hora de reloj de 12: las 12 a. m. son las 0, y de 1 a 11 p. m. se suman 12.
+  if (f.group(6) == 'p' && hora != 12) hora += 12;
+  if (f.group(6) == 'a' && hora == 12) hora = 0;
+  final fecha = _fechaValida(int.parse(f.group(3)!), mes, int.parse(f.group(1)!), hora, int.parse(f.group(5)!));
+  if (fecha == null) return null;
+
+  return AvisoLeido(
+    fuente: FuenteAviso.yape,
+    formato: FormatoAviso.correoYapePagoEnviado,
+    tipo: TipoMovimiento.gasto,
+    montoCentimos: centimos,
+    persona: beneficiario,
+    fecha: fecha,
+    numeroOperacion: _primerCodigo(campos['Nº de operación']),
+  );
+}
+
+// ── Correo del Banco de la Nación: "CONSTANCIA DE OPERACIÓN - APP MÓVIL" ──
+
+/// Ejemplo real: "15/11/2026 12:54:04"
+final _expFechaCorreoBn = RegExp(r'^(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})$');
+
+AvisoLeido? _correoBnTransferenciaEnviada(String texto) {
+  if (!texto.contains('Su operación fue realizada con éxito')) return null;
+  final campos = _campos(texto, const [
+    'Canal empleado',
+    'Tipo de Operación',
+    'Cuenta origen',
+    'Banco Destino',
+    'Celular Destino',
+    'Nombre del Beneficiario',
+    'Importe transferido',
+    'Comisión Origen',
+    'Comisión Destino',
+    'ITF',
+    'Importe total cargado en cuenta origen',
+    'Fecha y hora de operación',
+    'Número de Transferencia',
+    'Número de operación',
+    'Medio de Seguridad',
+  ]);
+  // Solo se conoce este tipo de operación. Otro (pago de servicio, retiro…) no se adivina.
+  if (campos['Tipo de Operación'] != 'Transferencia a Contacto') return null;
+  // Lo que de verdad salió de la cuenta: el importe más comisiones e impuestos.
+  final centimos = _solesACentimos(campos['Importe total cargado en cuenta origen']);
+  final beneficiario = campos['Nombre del Beneficiario'] ?? '';
+  final f = _expFechaCorreoBn.firstMatch(campos['Fecha y hora de operación'] ?? '');
+  if (centimos == null || beneficiario.isEmpty || f == null) return null;
+  int n(int grupo) => int.parse(f.group(grupo)!);
+  final fecha = _fechaValida(n(3), n(2), n(1), n(4), n(5), n(6));
+  if (fecha == null) return null;
+
+  return AvisoLeido(
+    fuente: FuenteAviso.bancoNacion,
+    formato: FormatoAviso.correoBnTransferenciaEnviada,
+    tipo: TipoMovimiento.gasto,
+    montoCentimos: centimos,
+    persona: beneficiario,
+    bancoDeDestino: campos['Banco Destino'] ?? '',
+    fecha: fecha,
+    numeroOperacion: _primerCodigo(campos['Número de operación']),
   );
 }

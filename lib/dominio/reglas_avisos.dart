@@ -33,21 +33,30 @@ List<String> _palabras(String nombre) {
 ///
 /// Los bancos escriben el nombre de distintas formas ("ANA TORRES", "ANA LUCIA TORRES
 /// RUIZ", "Ana Tor*"). La regla: el aviso debe traer al menos dos palabras, y TODAS deben
-/// estar en mi nombre completo. Una palabra cortada con "*" vale si alguna palabra de mi
-/// nombre empieza así.
+/// estar en mi nombre completo. Tres formas de palabra incompleta también valen, si alguna
+/// palabra de mi nombre empieza así:
+/// - cortada con "*" (Yape: "Ana Tor*");
+/// - una sola letra, que es una inicial (correo de Yape: "ANA TORRES R.");
+/// - la ÚLTIMA palabra, de 3 letras o más (el correo del banco corta el nombre a 30 letras:
+///   "…TORRES RUI").
 bool esMiNombre(String personaDelAviso, String miNombre) {
   final mias = _palabras(miNombre).map((p) => p.replaceAll('*', '')).toSet();
   final delAviso = _palabras(personaDelAviso);
   if (mias.length < 2 || delAviso.length < 2) return false;
-  for (final palabra in delAviso) {
-    if (palabra.endsWith('*')) {
-      final inicio = palabra.replaceAll('*', '');
-      if (!mias.any((mia) => mia.startsWith(inicio))) return false;
-    } else if (!mias.contains(palabra)) {
-      return false;
+  var completas = 0; // palabras que calzan enteras (no solo por su comienzo)
+  for (var i = 0; i < delAviso.length; i++) {
+    final palabra = delAviso[i].replaceAll('*', '');
+    if (mias.contains(palabra)) {
+      completas++;
+      continue;
     }
+    final esUltima = i == delAviso.length - 1;
+    final puedeEstarCortada =
+        delAviso[i].endsWith('*') || palabra.length == 1 || (esUltima && palabra.length >= 3);
+    if (!puedeEstarCortada || !mias.any((mia) => mia.startsWith(palabra))) return false;
   }
-  return true;
+  // Al menos una palabra debe calzar entera: solo iniciales o trozos no alcanza.
+  return completas >= 1;
 }
 
 /// La "seña" de un aviso: un texto corto que es igual solo si el aviso es el mismo.
@@ -76,6 +85,10 @@ SenaDeAviso? senaDeAviso(AvisoLeido aviso) => switch (aviso.formato) {
           vigencia: const Duration(hours: 1),
         ),
       FormatoAviso.yapeRecibidoDesdeBanco || FormatoAviso.bnTransferenciaRecibida => null,
+      // Los correos traen número de operación: con él no hay duda de si es el mismo.
+      FormatoAviso.correoYapePagoEnviado ||
+      FormatoAviso.correoBnTransferenciaEnviada =>
+        aviso.numeroOperacion == null ? null : SenaDeAviso('${aviso.formato.name}|${aviso.numeroOperacion}'),
     };
 
 /// La nota con la que se guarda el movimiento de un aviso.
@@ -90,6 +103,8 @@ String notaDeAviso(AvisoLeido aviso, {required bool entreMisCuentas}) {
     FormatoAviso.yapeRecibidoConCodigo || FormatoAviso.yapeRecibidoDesdeBanco => 'Yape de ${aviso.persona}',
     FormatoAviso.bnTransferenciaRecibida => 'Transferencia de ${aviso.persona}',
     FormatoAviso.bnTransferenciaEnviada => 'Transferencia enviada',
+    FormatoAviso.correoYapePagoEnviado => 'Yape a ${aviso.persona}',
+    FormatoAviso.correoBnTransferenciaEnviada => 'Transferencia a ${aviso.persona}',
   };
 }
 
