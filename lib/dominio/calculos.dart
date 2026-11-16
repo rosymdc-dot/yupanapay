@@ -60,8 +60,12 @@ DateTime inicioDeSemana(DateTime fecha) =>
 /// Cuánto se puede gastar por día hasta fin de mes (contando hoy). Nunca negativo.
 /// [apartarCentimos] es lo que la persona quiere que le quede al terminar el mes: se
 /// descuenta antes de repartir, así el gasto diario baja para poder guardarlo.
-int disponiblePorDia(int saldoCentimos, DateTime hoy, {int apartarCentimos = 0}) {
-  final paraGastar = saldoCentimos - (apartarCentimos > 0 ? apartarCentimos : 0);
+/// [porPagarCentimos] es la suma de los gastos fijos que todavía no se pagaron este mes:
+/// esa plata ya está comprometida, así que tampoco se reparte.
+int disponiblePorDia(int saldoCentimos, DateTime hoy, {int apartarCentimos = 0, int porPagarCentimos = 0}) {
+  final paraGastar = saldoCentimos -
+      (apartarCentimos > 0 ? apartarCentimos : 0) -
+      (porPagarCentimos > 0 ? porPagarCentimos : 0);
   if (paraGastar <= 0) return 0;
   final diasRestantes = diasDelMes(hoy) - hoy.day + 1;
   return paraGastar ~/ diasRestantes;

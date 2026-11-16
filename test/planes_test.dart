@@ -1,7 +1,8 @@
 // Qué hace: PRUEBAS de la Fase 4 (gastos fijos, presupuestos y metas de ahorro). Comprueban
 //           los cálculos (vencimientos, avance del presupuesto, cuánto apartar por mes), que
 //           todo se guarda en la base de datos, que eliminar una categoría no deja datos
-//           sueltos, y que las tres pantallas crean, muestran y marcan como pagado.
+//           sueltos, y que las tres pantallas crean, muestran y marcan como pagado. También
+//           que "Disponible por día" descuenta los gastos fijos sin pagar.
 // Lenguaje: Dart (flutter_test).
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,9 @@ import 'package:yupanapay/dominio/calculos.dart';
 import 'package:yupanapay/dominio/modelos.dart';
 import 'package:yupanapay/dominio/planes.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
+import 'package:yupanapay/core/utilidades/formato.dart';
 import 'package:yupanapay/ui/pantallas/gastos_fijos_pantalla.dart';
+import 'package:yupanapay/ui/pantallas/inicio_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/metas_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/presupuestos_pantalla.dart';
 
@@ -425,6 +428,54 @@ void main() {
       expect(find.text('Sumar ahorro'), findsNothing);
       final metas = await tester.runAsync(RepositorioPlanes(bd).obtenerMetas);
       expect(metas!.single.ahorradoCentimos, 105050);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Inicio: "Disponible por día" descuenta los gastos fijos que faltan pagar', (tester) async {
+      final ahora = DateTime.now();
+      final sueldo = Movimiento(
+        id: 'sueldo',
+        tipo: TipoMovimiento.ingreso,
+        montoCentimos: 100000,
+        categoriaId: 'otros_ingresos',
+        fecha: ahora,
+        metodo: MetodoPago.efectivo,
+      );
+      // Con la luz (S/ 80) sin pagar: se reparte 1000 − 80.
+      await montar(
+        tester,
+        const InicioPantalla(),
+        antes: (bd) async {
+          await RepositorioDrift(bd).guardarMovimiento(sueldo);
+          await RepositorioPlanes(bd).guardarGastoFijo(_luz);
+        },
+      );
+      final sinPagar = formatoMonto(disponiblePorDia(100000, ahora, porPagarCentimos: 8000));
+      final normal = formatoMonto(disponiblePorDia(100000, ahora));
+      Future<void> bajarHasta(Finder que) =>
+          tester.scrollUntilVisible(que, 200, scrollable: find.byType(Scrollable).first);
+      await bajarHasta(find.text(sinPagar));
+      expect(find.text(sinPagar), findsOneWidget);
+      await bajarHasta(find.textContaining('ya descuenta S/ 80.00'));
+      expect(find.textContaining('ya descuenta S/ 80.00'), findsOneWidget);
+      // Se desmonta todo para que la segunda vez arranque con datos nuevos.
+      await tester.pumpWidget(const SizedBox());
+
+      // Con la luz ya pagada: el pago es un gasto más y el aviso desaparece.
+      await montar(
+        tester,
+        const InicioPantalla(),
+        antes: (bd) async {
+          await RepositorioDrift(bd).guardarMovimiento(sueldo);
+          await RepositorioDrift(bd).guardarMovimiento(movimientoDePago(_luz, ahora));
+          await RepositorioPlanes(bd).guardarGastoFijo(_luz);
+        },
+      );
+      // Pagado o por pagar, el número del día es el mismo: los S/ 80 se cuentan una sola vez.
+      await bajarHasta(find.text(sinPagar));
+      expect(find.text(sinPagar), findsOneWidget);
+      expect(sinPagar == normal, isFalse);
+      expect(find.textContaining('ya descuenta'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -54,7 +54,7 @@ todo el repositorio en el commit `a892fa6`. Es la guía para **cualquier versió
 | 2A–2C · Marcas, lectores y reglas | Hecha | Sí |
 | 2D–2F · Leer notificaciones, que no se detenga, ajustes por banco | Hecha | **Solo en parte** (ver 2.3) |
 | 3A–3C · Lectores de correo, reglas y conexión con Gmail | Hecha | **Solo la conexión** |
-| 4 · Gastos fijos, presupuestos y metas | Hecha el 16 nov 2026 | Falta probarla en el celular |
+| 4 · Gastos fijos, presupuestos y metas | Hecha el 16 nov 2026 | Probada por Ismael; falta probar el "Disponible por día" nuevo |
 | 5 · Consejos, pregunta de categoría, pulido | No empezada | — |
 | 6 · Extras | No empezada | — |
 
@@ -162,7 +162,8 @@ Se puede intercalar con el bloque C si Ismael prefiere ver funciones nuevas. Ant
 escribir código: proponerle el plan en partes y acordar qué significa cada cosa. Ya hay dos
 datos guardados sin usar que sirven aquí: "ingreso mensual" y "día de pago" de la bienvenida.
 Cuidado con la fórmula de "Disponible por día": es una decisión tomada; cualquier cambio
-(por ejemplo, restar los gastos fijos que faltan pagar) se le pregunta antes.
+se le pregunta antes. El 16 nov 2026 Ismael decidió que también reste los gastos fijos que
+faltan pagar ese mes (ya está hecho).
 
 ### Bloque E · Más formatos y más bancos
 

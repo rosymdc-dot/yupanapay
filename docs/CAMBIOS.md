@@ -4,6 +4,27 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · "Disponible por día" ahora descuenta los gastos fijos que faltan pagar
+
+Estado: **falta que Ismael lo pruebe en su celular.** Está instalado.
+
+Ismael probó el ícono y la Fase 4 ("todo lo demás funciona excelente") y decidió cambiar la
+fórmula: los gastos fijos que todavía no se pagaron este mes ya son plata comprometida, así
+que no deben repartirse entre los días.
+
+- **Fórmula nueva:** (ingresos − gastos − lo que quiere guardar − gastos fijos sin pagar
+  este mes) / días que faltan. Sigue sin ser nunca negativa.
+- **Cuando marcas "Ya lo pagué", el número del día no cambia:** el monto deja de estar "por
+  pagar" y pasa a ser un gasto anotado. Se cuenta una sola vez.
+- **Inicio lo explica:** debajo del mini resumen aparece una nota, "Tu Disponible por día ya
+  descuenta S/ X de gastos fijos que te faltan pagar este mes". Si lo que queda no alcanza
+  para pagarlos, lo dice y el disponible queda en cero.
+- Archivos: `lib/dominio/calculos.dart` (el cálculo), `lib/ui/pantallas/inicio_pantalla.dart`
+  (lo usa y muestra la nota), `test/calculos_test.dart` y `test/planes_test.dart` (pruebas),
+  `CLAUDE.md` (la fórmula escrita en "Decisiones ya tomadas").
+- **Probado:** todas las pruebas automáticas y `flutter analyze`. **No probado:** verlo en el
+  celular con gastos fijos reales.
+
 ## 2026-11-16 · Ícono propio (la llama) y Fase 4: gastos fijos, presupuestos y metas
 
 Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.

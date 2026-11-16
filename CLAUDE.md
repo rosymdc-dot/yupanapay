@@ -81,7 +81,7 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
 - Montos en céntimos (enteros). Una sola moneda en toda la app (soles o dólares): cambiarla
   cambia el símbolo, no convierte montos. Ismael pidió dejarlo así por ahora.
 - "Disponible por día" = (ingresos anotados − gastos anotados − lo que quiere guardar ese
-  mes) / días que faltan. Nunca negativo.
+  mes − gastos fijos que faltan pagar ese mes) / días que faltan. Nunca negativo.
 - Cifrado con SQLite3MultipleCiphers (`hooks: user_defines: sqlite3: source: sqlite3mc` en
   `pubspec.yaml`). La clave se guarda con flutter_secure_storage. `allowBackup="false"`.
 - Ajustes en la tabla `preferencias` (clave = valor), leídos en `main.dart` antes de abrir.

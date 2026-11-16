@@ -61,6 +61,11 @@ void main() {
     expect(disponiblePorDia(18000, hoy, apartarCentimos: 25000), 0);
     // Un monto negativo por error no aumenta lo disponible.
     expect(disponiblePorDia(18000, hoy, apartarCentimos: -5000), 1000);
+    // Los gastos fijos que faltan pagar también se descuentan antes de repartir.
+    expect(disponiblePorDia(18000, hoy, porPagarCentimos: 9000), 500);
+    expect(disponiblePorDia(18000, hoy, apartarCentimos: 4500, porPagarCentimos: 4500), 500);
+    expect(disponiblePorDia(18000, hoy, porPagarCentimos: 20000), 0);
+    expect(disponiblePorDia(18000, hoy, porPagarCentimos: -5000), 1000);
   });
 
   test('comparación del mes actual contra el anterior', () {

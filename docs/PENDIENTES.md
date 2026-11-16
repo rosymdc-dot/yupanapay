@@ -59,15 +59,14 @@ Cómo llevar la app a Play Store y ganar dinero con ella sin perjudicar a quien 
 - [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
       se escucha Mensajes de Google, que es la de Ismael.
 
-## Fase 4 (gastos fijos, presupuestos y metas): hecha, falta probarla en el celular
+## Fase 4 (gastos fijos, presupuestos y metas): hecha y probada por Ismael
 
-- [ ] **Ismael prueba el ícono nuevo** (la llama) en la pantalla del celular.
-- [ ] **Gastos fijos:** crear uno, tocar "Ya lo pagué" (debe aparecer el gasto en Inicio e
-      Historial) y "Deshacer".
-- [ ] **Presupuestos:** poner un límite a una categoría y ver la barra con lo gastado.
-- [ ] **Metas:** crear una con fecha, tocar "Sumar ahorro" y ver cuánto apartar por mes.
-- [ ] **Por decidir (Ismael):** ¿"Disponible por día" debe descontar los gastos fijos que
-      faltan pagar este mes? Hoy no los descuenta (la fórmula no se tocó).
+- [x] Ismael probó el ícono nuevo y las tres pantallas: "todo funciona excelente" (16 nov).
+- [x] Decidido por Ismael (16 nov): "Disponible por día" descuenta los gastos fijos que
+      faltan pagar este mes. Hecho.
+- [ ] **Ismael prueba el "Disponible por día" nuevo:** con un gasto fijo sin pagar, el número
+      de Inicio baja y sale la nota que lo explica; al tocar "Ya lo pagué" el número no cambia
+      y la nota desaparece.
 - [ ] **Por decidir (Ismael):** ¿recordatorios de gastos fijos con la app cerrada? Necesita
       descargar un paquete de notificaciones (`flutter_local_notifications`) y un permiso más.
 - [ ] Mejora posible: que "Ya lo pagué" reconozca un pago que la app ya anotó sola, para no

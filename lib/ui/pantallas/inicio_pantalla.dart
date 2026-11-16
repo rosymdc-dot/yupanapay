@@ -51,7 +51,7 @@ class InicioPantalla extends ConsumerWidget {
   }
 }
 
-class _Contenido extends StatelessWidget {
+class _Contenido extends ConsumerWidget {
   const _Contenido({required this.nombre, required this.movimientos, required this.categorias, required this.apartar});
 
   final String nombre;
@@ -62,10 +62,11 @@ class _Contenido extends StatelessWidget {
   final int apartar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final hoy = DateTime.now();
+    final gastosFijos = ref.watch(gastosFijosProvider).asData?.value ?? const <GastoFijo>[];
 
     // --- Cálculos del mes (toda la matemática vive en dominio/calculos.dart) ---
     final delMesActual = delMes(movimientos, hoy);
@@ -80,7 +81,9 @@ class _Contenido extends StatelessWidget {
       final mayor = porCategoria.entries.reduce((a, b) => a.value >= b.value ? a : b);
       categoriaTop = categoriaPorId(categorias, mayor.key).nombre;
     }
-    final porDia = disponiblePorDia(saldo, hoy, apartarCentimos: apartar);
+    // Los gastos fijos que faltan pagar este mes ya están comprometidos: se descuentan.
+    final porPagar = gastosFijosPorPagar(gastosFijos, movimientos, hoy);
+    final porDia = disponiblePorDia(saldo, hoy, apartarCentimos: apartar, porPagarCentimos: porPagar);
     final porRevisar = movimientos.where((m) => m.porRevisar).length;
     final saludo = nombre.isEmpty ? '¡Hola! 👋' : '¡Hola, $nombre! 👋';
 
@@ -132,11 +135,21 @@ class _Contenido extends StatelessWidget {
           if (apartar > 0) ...[
             const SizedBox(height: Espacio.m),
             DatoDidactico(
-              saldo >= apartar
+              saldo - porPagar >= apartar
                   ? 'Para que te queden ${formatoMonto(apartar)} al terminar el mes, puedes gastar '
                       '${formatoMonto(porDia)} por día.'
                   : 'Te queda menos de los ${formatoMonto(apartar)} que quieres guardar este mes. '
                       'Lo ideal es no gastar más hasta tu próximo ingreso.',
+            ),
+          ],
+          if (porPagar > 0) ...[
+            const SizedBox(height: Espacio.m),
+            DatoDidactico(
+              saldo >= porPagar
+                  ? 'Tu "Disponible por día" ya descuenta ${formatoMonto(porPagar)} de gastos fijos '
+                      'que te faltan pagar este mes.'
+                  : 'Te faltan pagar ${formatoMonto(porPagar)} de gastos fijos este mes y lo que te '
+                      'queda no alcanza. Por eso tu "Disponible por día" está en cero.',
             ),
           ],
           const SizedBox(height: Espacio.m),
