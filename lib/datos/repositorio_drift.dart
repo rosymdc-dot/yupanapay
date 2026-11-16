@@ -142,6 +142,11 @@ class RepositorioDrift implements RepositorioFinanzas {
     await _bd.transaction(() async {
       await (_bd.update(_bd.movimientos)..where((t) => t.categoriaId.equals(id)))
           .write(MovimientosCompanion(categoriaId: Value(moverA)));
+      // Los gastos fijos de esa categoría también pasan a la de respaldo, y su presupuesto
+      // (el límite de gasto) se quita, porque ya no hay categoría que limitar.
+      await (_bd.update(_bd.gastosFijos)..where((t) => t.categoriaId.equals(id)))
+          .write(GastosFijosCompanion(categoriaId: Value(moverA)));
+      await (_bd.delete(_bd.presupuestos)..where((t) => t.categoriaId.equals(id))).go();
       await (_bd.delete(_bd.categorias)..where((t) => t.id.equals(id))).go();
     });
   }

@@ -1756,6 +1756,927 @@ class AvisosCompanion extends UpdateCompanion<FilaAviso> {
   }
 }
 
+class $GastosFijosTable extends GastosFijos
+    with TableInfo<$GastosFijosTable, FilaGastoFijo> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GastosFijosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+      'nombre', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _montoCentimosMeta =
+      const VerificationMeta('montoCentimos');
+  @override
+  late final GeneratedColumn<int> montoCentimos = GeneratedColumn<int>(
+      'monto_centimos', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _categoriaIdMeta =
+      const VerificationMeta('categoriaId');
+  @override
+  late final GeneratedColumn<String> categoriaId = GeneratedColumn<String>(
+      'categoria_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _diaDelMesMeta =
+      const VerificationMeta('diaDelMes');
+  @override
+  late final GeneratedColumn<int> diaDelMes = GeneratedColumn<int>(
+      'dia_del_mes', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  late final GeneratedColumnWithTypeConverter<MetodoPago, String> metodo =
+      GeneratedColumn<String>('metodo', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<MetodoPago>($GastosFijosTable.$convertermetodo);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, nombre, montoCentimos, categoriaId, diaDelMes, metodo];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gastos_fijos';
+  @override
+  VerificationContext validateIntegrity(Insertable<FilaGastoFijo> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(_nombreMeta,
+          nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta));
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('monto_centimos')) {
+      context.handle(
+          _montoCentimosMeta,
+          montoCentimos.isAcceptableOrUnknown(
+              data['monto_centimos']!, _montoCentimosMeta));
+    } else if (isInserting) {
+      context.missing(_montoCentimosMeta);
+    }
+    if (data.containsKey('categoria_id')) {
+      context.handle(
+          _categoriaIdMeta,
+          categoriaId.isAcceptableOrUnknown(
+              data['categoria_id']!, _categoriaIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoriaIdMeta);
+    }
+    if (data.containsKey('dia_del_mes')) {
+      context.handle(
+          _diaDelMesMeta,
+          diaDelMes.isAcceptableOrUnknown(
+              data['dia_del_mes']!, _diaDelMesMeta));
+    } else if (isInserting) {
+      context.missing(_diaDelMesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaGastoFijo map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaGastoFijo(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      nombre: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}nombre'])!,
+      montoCentimos: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}monto_centimos'])!,
+      categoriaId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}categoria_id'])!,
+      diaDelMes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}dia_del_mes'])!,
+      metodo: $GastosFijosTable.$convertermetodo.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}metodo'])!),
+    );
+  }
+
+  @override
+  $GastosFijosTable createAlias(String alias) {
+    return $GastosFijosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MetodoPago, String, String> $convertermetodo =
+      const EnumNameConverter<MetodoPago>(MetodoPago.values);
+}
+
+class FilaGastoFijo extends DataClass implements Insertable<FilaGastoFijo> {
+  final String id;
+  final String nombre;
+  final int montoCentimos;
+  final String categoriaId;
+
+  /// Día del mes en que vence (1 a 31).
+  final int diaDelMes;
+  final MetodoPago metodo;
+  const FilaGastoFijo(
+      {required this.id,
+      required this.nombre,
+      required this.montoCentimos,
+      required this.categoriaId,
+      required this.diaDelMes,
+      required this.metodo});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['nombre'] = Variable<String>(nombre);
+    map['monto_centimos'] = Variable<int>(montoCentimos);
+    map['categoria_id'] = Variable<String>(categoriaId);
+    map['dia_del_mes'] = Variable<int>(diaDelMes);
+    {
+      map['metodo'] =
+          Variable<String>($GastosFijosTable.$convertermetodo.toSql(metodo));
+    }
+    return map;
+  }
+
+  GastosFijosCompanion toCompanion(bool nullToAbsent) {
+    return GastosFijosCompanion(
+      id: Value(id),
+      nombre: Value(nombre),
+      montoCentimos: Value(montoCentimos),
+      categoriaId: Value(categoriaId),
+      diaDelMes: Value(diaDelMes),
+      metodo: Value(metodo),
+    );
+  }
+
+  factory FilaGastoFijo.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaGastoFijo(
+      id: serializer.fromJson<String>(json['id']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      montoCentimos: serializer.fromJson<int>(json['montoCentimos']),
+      categoriaId: serializer.fromJson<String>(json['categoriaId']),
+      diaDelMes: serializer.fromJson<int>(json['diaDelMes']),
+      metodo: $GastosFijosTable.$convertermetodo
+          .fromJson(serializer.fromJson<String>(json['metodo'])),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nombre': serializer.toJson<String>(nombre),
+      'montoCentimos': serializer.toJson<int>(montoCentimos),
+      'categoriaId': serializer.toJson<String>(categoriaId),
+      'diaDelMes': serializer.toJson<int>(diaDelMes),
+      'metodo': serializer
+          .toJson<String>($GastosFijosTable.$convertermetodo.toJson(metodo)),
+    };
+  }
+
+  FilaGastoFijo copyWith(
+          {String? id,
+          String? nombre,
+          int? montoCentimos,
+          String? categoriaId,
+          int? diaDelMes,
+          MetodoPago? metodo}) =>
+      FilaGastoFijo(
+        id: id ?? this.id,
+        nombre: nombre ?? this.nombre,
+        montoCentimos: montoCentimos ?? this.montoCentimos,
+        categoriaId: categoriaId ?? this.categoriaId,
+        diaDelMes: diaDelMes ?? this.diaDelMes,
+        metodo: metodo ?? this.metodo,
+      );
+  FilaGastoFijo copyWithCompanion(GastosFijosCompanion data) {
+    return FilaGastoFijo(
+      id: data.id.present ? data.id.value : this.id,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      montoCentimos: data.montoCentimos.present
+          ? data.montoCentimos.value
+          : this.montoCentimos,
+      categoriaId:
+          data.categoriaId.present ? data.categoriaId.value : this.categoriaId,
+      diaDelMes: data.diaDelMes.present ? data.diaDelMes.value : this.diaDelMes,
+      metodo: data.metodo.present ? data.metodo.value : this.metodo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaGastoFijo(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('montoCentimos: $montoCentimos, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('diaDelMes: $diaDelMes, ')
+          ..write('metodo: $metodo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, nombre, montoCentimos, categoriaId, diaDelMes, metodo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaGastoFijo &&
+          other.id == this.id &&
+          other.nombre == this.nombre &&
+          other.montoCentimos == this.montoCentimos &&
+          other.categoriaId == this.categoriaId &&
+          other.diaDelMes == this.diaDelMes &&
+          other.metodo == this.metodo);
+}
+
+class GastosFijosCompanion extends UpdateCompanion<FilaGastoFijo> {
+  final Value<String> id;
+  final Value<String> nombre;
+  final Value<int> montoCentimos;
+  final Value<String> categoriaId;
+  final Value<int> diaDelMes;
+  final Value<MetodoPago> metodo;
+  final Value<int> rowid;
+  const GastosFijosCompanion({
+    this.id = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.montoCentimos = const Value.absent(),
+    this.categoriaId = const Value.absent(),
+    this.diaDelMes = const Value.absent(),
+    this.metodo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GastosFijosCompanion.insert({
+    required String id,
+    required String nombre,
+    required int montoCentimos,
+    required String categoriaId,
+    required int diaDelMes,
+    required MetodoPago metodo,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        nombre = Value(nombre),
+        montoCentimos = Value(montoCentimos),
+        categoriaId = Value(categoriaId),
+        diaDelMes = Value(diaDelMes),
+        metodo = Value(metodo);
+  static Insertable<FilaGastoFijo> custom({
+    Expression<String>? id,
+    Expression<String>? nombre,
+    Expression<int>? montoCentimos,
+    Expression<String>? categoriaId,
+    Expression<int>? diaDelMes,
+    Expression<String>? metodo,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nombre != null) 'nombre': nombre,
+      if (montoCentimos != null) 'monto_centimos': montoCentimos,
+      if (categoriaId != null) 'categoria_id': categoriaId,
+      if (diaDelMes != null) 'dia_del_mes': diaDelMes,
+      if (metodo != null) 'metodo': metodo,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GastosFijosCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? nombre,
+      Value<int>? montoCentimos,
+      Value<String>? categoriaId,
+      Value<int>? diaDelMes,
+      Value<MetodoPago>? metodo,
+      Value<int>? rowid}) {
+    return GastosFijosCompanion(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      montoCentimos: montoCentimos ?? this.montoCentimos,
+      categoriaId: categoriaId ?? this.categoriaId,
+      diaDelMes: diaDelMes ?? this.diaDelMes,
+      metodo: metodo ?? this.metodo,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (montoCentimos.present) {
+      map['monto_centimos'] = Variable<int>(montoCentimos.value);
+    }
+    if (categoriaId.present) {
+      map['categoria_id'] = Variable<String>(categoriaId.value);
+    }
+    if (diaDelMes.present) {
+      map['dia_del_mes'] = Variable<int>(diaDelMes.value);
+    }
+    if (metodo.present) {
+      map['metodo'] = Variable<String>(
+          $GastosFijosTable.$convertermetodo.toSql(metodo.value));
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GastosFijosCompanion(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('montoCentimos: $montoCentimos, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('diaDelMes: $diaDelMes, ')
+          ..write('metodo: $metodo, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PresupuestosTable extends Presupuestos
+    with TableInfo<$PresupuestosTable, FilaPresupuesto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PresupuestosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _categoriaIdMeta =
+      const VerificationMeta('categoriaId');
+  @override
+  late final GeneratedColumn<String> categoriaId = GeneratedColumn<String>(
+      'categoria_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _limiteCentimosMeta =
+      const VerificationMeta('limiteCentimos');
+  @override
+  late final GeneratedColumn<int> limiteCentimos = GeneratedColumn<int>(
+      'limite_centimos', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [categoriaId, limiteCentimos];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'presupuestos';
+  @override
+  VerificationContext validateIntegrity(Insertable<FilaPresupuesto> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('categoria_id')) {
+      context.handle(
+          _categoriaIdMeta,
+          categoriaId.isAcceptableOrUnknown(
+              data['categoria_id']!, _categoriaIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoriaIdMeta);
+    }
+    if (data.containsKey('limite_centimos')) {
+      context.handle(
+          _limiteCentimosMeta,
+          limiteCentimos.isAcceptableOrUnknown(
+              data['limite_centimos']!, _limiteCentimosMeta));
+    } else if (isInserting) {
+      context.missing(_limiteCentimosMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {categoriaId};
+  @override
+  FilaPresupuesto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaPresupuesto(
+      categoriaId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}categoria_id'])!,
+      limiteCentimos: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}limite_centimos'])!,
+    );
+  }
+
+  @override
+  $PresupuestosTable createAlias(String alias) {
+    return $PresupuestosTable(attachedDatabase, alias);
+  }
+}
+
+class FilaPresupuesto extends DataClass implements Insertable<FilaPresupuesto> {
+  final String categoriaId;
+  final int limiteCentimos;
+  const FilaPresupuesto(
+      {required this.categoriaId, required this.limiteCentimos});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['categoria_id'] = Variable<String>(categoriaId);
+    map['limite_centimos'] = Variable<int>(limiteCentimos);
+    return map;
+  }
+
+  PresupuestosCompanion toCompanion(bool nullToAbsent) {
+    return PresupuestosCompanion(
+      categoriaId: Value(categoriaId),
+      limiteCentimos: Value(limiteCentimos),
+    );
+  }
+
+  factory FilaPresupuesto.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaPresupuesto(
+      categoriaId: serializer.fromJson<String>(json['categoriaId']),
+      limiteCentimos: serializer.fromJson<int>(json['limiteCentimos']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'categoriaId': serializer.toJson<String>(categoriaId),
+      'limiteCentimos': serializer.toJson<int>(limiteCentimos),
+    };
+  }
+
+  FilaPresupuesto copyWith({String? categoriaId, int? limiteCentimos}) =>
+      FilaPresupuesto(
+        categoriaId: categoriaId ?? this.categoriaId,
+        limiteCentimos: limiteCentimos ?? this.limiteCentimos,
+      );
+  FilaPresupuesto copyWithCompanion(PresupuestosCompanion data) {
+    return FilaPresupuesto(
+      categoriaId:
+          data.categoriaId.present ? data.categoriaId.value : this.categoriaId,
+      limiteCentimos: data.limiteCentimos.present
+          ? data.limiteCentimos.value
+          : this.limiteCentimos,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaPresupuesto(')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('limiteCentimos: $limiteCentimos')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(categoriaId, limiteCentimos);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaPresupuesto &&
+          other.categoriaId == this.categoriaId &&
+          other.limiteCentimos == this.limiteCentimos);
+}
+
+class PresupuestosCompanion extends UpdateCompanion<FilaPresupuesto> {
+  final Value<String> categoriaId;
+  final Value<int> limiteCentimos;
+  final Value<int> rowid;
+  const PresupuestosCompanion({
+    this.categoriaId = const Value.absent(),
+    this.limiteCentimos = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PresupuestosCompanion.insert({
+    required String categoriaId,
+    required int limiteCentimos,
+    this.rowid = const Value.absent(),
+  })  : categoriaId = Value(categoriaId),
+        limiteCentimos = Value(limiteCentimos);
+  static Insertable<FilaPresupuesto> custom({
+    Expression<String>? categoriaId,
+    Expression<int>? limiteCentimos,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (categoriaId != null) 'categoria_id': categoriaId,
+      if (limiteCentimos != null) 'limite_centimos': limiteCentimos,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PresupuestosCompanion copyWith(
+      {Value<String>? categoriaId,
+      Value<int>? limiteCentimos,
+      Value<int>? rowid}) {
+    return PresupuestosCompanion(
+      categoriaId: categoriaId ?? this.categoriaId,
+      limiteCentimos: limiteCentimos ?? this.limiteCentimos,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (categoriaId.present) {
+      map['categoria_id'] = Variable<String>(categoriaId.value);
+    }
+    if (limiteCentimos.present) {
+      map['limite_centimos'] = Variable<int>(limiteCentimos.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PresupuestosCompanion(')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('limiteCentimos: $limiteCentimos, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MetasTable extends Metas with TableInfo<$MetasTable, FilaMeta> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MetasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+      'nombre', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _objetivoCentimosMeta =
+      const VerificationMeta('objetivoCentimos');
+  @override
+  late final GeneratedColumn<int> objetivoCentimos = GeneratedColumn<int>(
+      'objetivo_centimos', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _ahorradoCentimosMeta =
+      const VerificationMeta('ahorradoCentimos');
+  @override
+  late final GeneratedColumn<int> ahorradoCentimos = GeneratedColumn<int>(
+      'ahorrado_centimos', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _fechaLimiteMeta =
+      const VerificationMeta('fechaLimite');
+  @override
+  late final GeneratedColumn<DateTime> fechaLimite = GeneratedColumn<DateTime>(
+      'fecha_limite', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _creadaEnMeta =
+      const VerificationMeta('creadaEn');
+  @override
+  late final GeneratedColumn<DateTime> creadaEn = GeneratedColumn<DateTime>(
+      'creada_en', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, nombre, objetivoCentimos, ahorradoCentimos, fechaLimite, creadaEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'metas';
+  @override
+  VerificationContext validateIntegrity(Insertable<FilaMeta> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(_nombreMeta,
+          nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta));
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('objetivo_centimos')) {
+      context.handle(
+          _objetivoCentimosMeta,
+          objetivoCentimos.isAcceptableOrUnknown(
+              data['objetivo_centimos']!, _objetivoCentimosMeta));
+    } else if (isInserting) {
+      context.missing(_objetivoCentimosMeta);
+    }
+    if (data.containsKey('ahorrado_centimos')) {
+      context.handle(
+          _ahorradoCentimosMeta,
+          ahorradoCentimos.isAcceptableOrUnknown(
+              data['ahorrado_centimos']!, _ahorradoCentimosMeta));
+    }
+    if (data.containsKey('fecha_limite')) {
+      context.handle(
+          _fechaLimiteMeta,
+          fechaLimite.isAcceptableOrUnknown(
+              data['fecha_limite']!, _fechaLimiteMeta));
+    }
+    if (data.containsKey('creada_en')) {
+      context.handle(_creadaEnMeta,
+          creadaEn.isAcceptableOrUnknown(data['creada_en']!, _creadaEnMeta));
+    } else if (isInserting) {
+      context.missing(_creadaEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaMeta map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaMeta(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      nombre: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}nombre'])!,
+      objetivoCentimos: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}objetivo_centimos'])!,
+      ahorradoCentimos: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}ahorrado_centimos'])!,
+      fechaLimite: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}fecha_limite']),
+      creadaEn: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}creada_en'])!,
+    );
+  }
+
+  @override
+  $MetasTable createAlias(String alias) {
+    return $MetasTable(attachedDatabase, alias);
+  }
+}
+
+class FilaMeta extends DataClass implements Insertable<FilaMeta> {
+  final String id;
+  final String nombre;
+  final int objetivoCentimos;
+  final int ahorradoCentimos;
+
+  /// Para cuándo se quiere cumplir. Null si no tiene fecha.
+  final DateTime? fechaLimite;
+  final DateTime creadaEn;
+  const FilaMeta(
+      {required this.id,
+      required this.nombre,
+      required this.objetivoCentimos,
+      required this.ahorradoCentimos,
+      this.fechaLimite,
+      required this.creadaEn});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['nombre'] = Variable<String>(nombre);
+    map['objetivo_centimos'] = Variable<int>(objetivoCentimos);
+    map['ahorrado_centimos'] = Variable<int>(ahorradoCentimos);
+    if (!nullToAbsent || fechaLimite != null) {
+      map['fecha_limite'] = Variable<DateTime>(fechaLimite);
+    }
+    map['creada_en'] = Variable<DateTime>(creadaEn);
+    return map;
+  }
+
+  MetasCompanion toCompanion(bool nullToAbsent) {
+    return MetasCompanion(
+      id: Value(id),
+      nombre: Value(nombre),
+      objetivoCentimos: Value(objetivoCentimos),
+      ahorradoCentimos: Value(ahorradoCentimos),
+      fechaLimite: fechaLimite == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fechaLimite),
+      creadaEn: Value(creadaEn),
+    );
+  }
+
+  factory FilaMeta.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaMeta(
+      id: serializer.fromJson<String>(json['id']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      objetivoCentimos: serializer.fromJson<int>(json['objetivoCentimos']),
+      ahorradoCentimos: serializer.fromJson<int>(json['ahorradoCentimos']),
+      fechaLimite: serializer.fromJson<DateTime?>(json['fechaLimite']),
+      creadaEn: serializer.fromJson<DateTime>(json['creadaEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nombre': serializer.toJson<String>(nombre),
+      'objetivoCentimos': serializer.toJson<int>(objetivoCentimos),
+      'ahorradoCentimos': serializer.toJson<int>(ahorradoCentimos),
+      'fechaLimite': serializer.toJson<DateTime?>(fechaLimite),
+      'creadaEn': serializer.toJson<DateTime>(creadaEn),
+    };
+  }
+
+  FilaMeta copyWith(
+          {String? id,
+          String? nombre,
+          int? objetivoCentimos,
+          int? ahorradoCentimos,
+          Value<DateTime?> fechaLimite = const Value.absent(),
+          DateTime? creadaEn}) =>
+      FilaMeta(
+        id: id ?? this.id,
+        nombre: nombre ?? this.nombre,
+        objetivoCentimos: objetivoCentimos ?? this.objetivoCentimos,
+        ahorradoCentimos: ahorradoCentimos ?? this.ahorradoCentimos,
+        fechaLimite: fechaLimite.present ? fechaLimite.value : this.fechaLimite,
+        creadaEn: creadaEn ?? this.creadaEn,
+      );
+  FilaMeta copyWithCompanion(MetasCompanion data) {
+    return FilaMeta(
+      id: data.id.present ? data.id.value : this.id,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      objetivoCentimos: data.objetivoCentimos.present
+          ? data.objetivoCentimos.value
+          : this.objetivoCentimos,
+      ahorradoCentimos: data.ahorradoCentimos.present
+          ? data.ahorradoCentimos.value
+          : this.ahorradoCentimos,
+      fechaLimite:
+          data.fechaLimite.present ? data.fechaLimite.value : this.fechaLimite,
+      creadaEn: data.creadaEn.present ? data.creadaEn.value : this.creadaEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaMeta(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('objetivoCentimos: $objetivoCentimos, ')
+          ..write('ahorradoCentimos: $ahorradoCentimos, ')
+          ..write('fechaLimite: $fechaLimite, ')
+          ..write('creadaEn: $creadaEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, nombre, objetivoCentimos, ahorradoCentimos, fechaLimite, creadaEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaMeta &&
+          other.id == this.id &&
+          other.nombre == this.nombre &&
+          other.objetivoCentimos == this.objetivoCentimos &&
+          other.ahorradoCentimos == this.ahorradoCentimos &&
+          other.fechaLimite == this.fechaLimite &&
+          other.creadaEn == this.creadaEn);
+}
+
+class MetasCompanion extends UpdateCompanion<FilaMeta> {
+  final Value<String> id;
+  final Value<String> nombre;
+  final Value<int> objetivoCentimos;
+  final Value<int> ahorradoCentimos;
+  final Value<DateTime?> fechaLimite;
+  final Value<DateTime> creadaEn;
+  final Value<int> rowid;
+  const MetasCompanion({
+    this.id = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.objetivoCentimos = const Value.absent(),
+    this.ahorradoCentimos = const Value.absent(),
+    this.fechaLimite = const Value.absent(),
+    this.creadaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MetasCompanion.insert({
+    required String id,
+    required String nombre,
+    required int objetivoCentimos,
+    this.ahorradoCentimos = const Value.absent(),
+    this.fechaLimite = const Value.absent(),
+    required DateTime creadaEn,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        nombre = Value(nombre),
+        objetivoCentimos = Value(objetivoCentimos),
+        creadaEn = Value(creadaEn);
+  static Insertable<FilaMeta> custom({
+    Expression<String>? id,
+    Expression<String>? nombre,
+    Expression<int>? objetivoCentimos,
+    Expression<int>? ahorradoCentimos,
+    Expression<DateTime>? fechaLimite,
+    Expression<DateTime>? creadaEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nombre != null) 'nombre': nombre,
+      if (objetivoCentimos != null) 'objetivo_centimos': objetivoCentimos,
+      if (ahorradoCentimos != null) 'ahorrado_centimos': ahorradoCentimos,
+      if (fechaLimite != null) 'fecha_limite': fechaLimite,
+      if (creadaEn != null) 'creada_en': creadaEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MetasCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? nombre,
+      Value<int>? objetivoCentimos,
+      Value<int>? ahorradoCentimos,
+      Value<DateTime?>? fechaLimite,
+      Value<DateTime>? creadaEn,
+      Value<int>? rowid}) {
+    return MetasCompanion(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      objetivoCentimos: objetivoCentimos ?? this.objetivoCentimos,
+      ahorradoCentimos: ahorradoCentimos ?? this.ahorradoCentimos,
+      fechaLimite: fechaLimite ?? this.fechaLimite,
+      creadaEn: creadaEn ?? this.creadaEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (objetivoCentimos.present) {
+      map['objetivo_centimos'] = Variable<int>(objetivoCentimos.value);
+    }
+    if (ahorradoCentimos.present) {
+      map['ahorrado_centimos'] = Variable<int>(ahorradoCentimos.value);
+    }
+    if (fechaLimite.present) {
+      map['fecha_limite'] = Variable<DateTime>(fechaLimite.value);
+    }
+    if (creadaEn.present) {
+      map['creada_en'] = Variable<DateTime>(creadaEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetasCompanion(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('objetivoCentimos: $objetivoCentimos, ')
+          ..write('ahorradoCentimos: $ahorradoCentimos, ')
+          ..write('fechaLimite: $fechaLimite, ')
+          ..write('creadaEn: $creadaEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BaseDeDatos extends GeneratedDatabase {
   _$BaseDeDatos(QueryExecutor e) : super(e);
   $BaseDeDatosManager get managers => $BaseDeDatosManager(this);
@@ -1763,12 +2684,22 @@ abstract class _$BaseDeDatos extends GeneratedDatabase {
   late final $CategoriasTable categorias = $CategoriasTable(this);
   late final $PreferenciasTable preferencias = $PreferenciasTable(this);
   late final $AvisosTable avisos = $AvisosTable(this);
+  late final $GastosFijosTable gastosFijos = $GastosFijosTable(this);
+  late final $PresupuestosTable presupuestos = $PresupuestosTable(this);
+  late final $MetasTable metas = $MetasTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [movimientos, categorias, preferencias, avisos];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        movimientos,
+        categorias,
+        preferencias,
+        avisos,
+        gastosFijos,
+        presupuestos,
+        metas
+      ];
 }
 
 typedef $$MovimientosTableCreateCompanionBuilder = MovimientosCompanion
@@ -2653,6 +3584,522 @@ typedef $$AvisosTableProcessedTableManager = ProcessedTableManager<
     (FilaAviso, BaseReferences<_$BaseDeDatos, $AvisosTable, FilaAviso>),
     FilaAviso,
     PrefetchHooks Function()>;
+typedef $$GastosFijosTableCreateCompanionBuilder = GastosFijosCompanion
+    Function({
+  required String id,
+  required String nombre,
+  required int montoCentimos,
+  required String categoriaId,
+  required int diaDelMes,
+  required MetodoPago metodo,
+  Value<int> rowid,
+});
+typedef $$GastosFijosTableUpdateCompanionBuilder = GastosFijosCompanion
+    Function({
+  Value<String> id,
+  Value<String> nombre,
+  Value<int> montoCentimos,
+  Value<String> categoriaId,
+  Value<int> diaDelMes,
+  Value<MetodoPago> metodo,
+  Value<int> rowid,
+});
+
+class $$GastosFijosTableFilterComposer
+    extends Composer<_$BaseDeDatos, $GastosFijosTable> {
+  $$GastosFijosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+      column: $table.nombre, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get montoCentimos => $composableBuilder(
+      column: $table.montoCentimos, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get diaDelMes => $composableBuilder(
+      column: $table.diaDelMes, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<MetodoPago, MetodoPago, String> get metodo =>
+      $composableBuilder(
+          column: $table.metodo,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+}
+
+class $$GastosFijosTableOrderingComposer
+    extends Composer<_$BaseDeDatos, $GastosFijosTable> {
+  $$GastosFijosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+      column: $table.nombre, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get montoCentimos => $composableBuilder(
+      column: $table.montoCentimos,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get diaDelMes => $composableBuilder(
+      column: $table.diaDelMes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get metodo => $composableBuilder(
+      column: $table.metodo, builder: (column) => ColumnOrderings(column));
+}
+
+class $$GastosFijosTableAnnotationComposer
+    extends Composer<_$BaseDeDatos, $GastosFijosTable> {
+  $$GastosFijosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<int> get montoCentimos => $composableBuilder(
+      column: $table.montoCentimos, builder: (column) => column);
+
+  GeneratedColumn<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => column);
+
+  GeneratedColumn<int> get diaDelMes =>
+      $composableBuilder(column: $table.diaDelMes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MetodoPago, String> get metodo =>
+      $composableBuilder(column: $table.metodo, builder: (column) => column);
+}
+
+class $$GastosFijosTableTableManager extends RootTableManager<
+    _$BaseDeDatos,
+    $GastosFijosTable,
+    FilaGastoFijo,
+    $$GastosFijosTableFilterComposer,
+    $$GastosFijosTableOrderingComposer,
+    $$GastosFijosTableAnnotationComposer,
+    $$GastosFijosTableCreateCompanionBuilder,
+    $$GastosFijosTableUpdateCompanionBuilder,
+    (
+      FilaGastoFijo,
+      BaseReferences<_$BaseDeDatos, $GastosFijosTable, FilaGastoFijo>
+    ),
+    FilaGastoFijo,
+    PrefetchHooks Function()> {
+  $$GastosFijosTableTableManager(_$BaseDeDatos db, $GastosFijosTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GastosFijosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GastosFijosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GastosFijosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> nombre = const Value.absent(),
+            Value<int> montoCentimos = const Value.absent(),
+            Value<String> categoriaId = const Value.absent(),
+            Value<int> diaDelMes = const Value.absent(),
+            Value<MetodoPago> metodo = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GastosFijosCompanion(
+            id: id,
+            nombre: nombre,
+            montoCentimos: montoCentimos,
+            categoriaId: categoriaId,
+            diaDelMes: diaDelMes,
+            metodo: metodo,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String nombre,
+            required int montoCentimos,
+            required String categoriaId,
+            required int diaDelMes,
+            required MetodoPago metodo,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GastosFijosCompanion.insert(
+            id: id,
+            nombre: nombre,
+            montoCentimos: montoCentimos,
+            categoriaId: categoriaId,
+            diaDelMes: diaDelMes,
+            metodo: metodo,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$GastosFijosTable, FilaGastoFijo>(table),
+                    BaseReferences<_$BaseDeDatos, $GastosFijosTable,
+                        FilaGastoFijo>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$GastosFijosTableProcessedTableManager = ProcessedTableManager<
+    _$BaseDeDatos,
+    $GastosFijosTable,
+    FilaGastoFijo,
+    $$GastosFijosTableFilterComposer,
+    $$GastosFijosTableOrderingComposer,
+    $$GastosFijosTableAnnotationComposer,
+    $$GastosFijosTableCreateCompanionBuilder,
+    $$GastosFijosTableUpdateCompanionBuilder,
+    (
+      FilaGastoFijo,
+      BaseReferences<_$BaseDeDatos, $GastosFijosTable, FilaGastoFijo>
+    ),
+    FilaGastoFijo,
+    PrefetchHooks Function()>;
+typedef $$PresupuestosTableCreateCompanionBuilder = PresupuestosCompanion
+    Function({
+  required String categoriaId,
+  required int limiteCentimos,
+  Value<int> rowid,
+});
+typedef $$PresupuestosTableUpdateCompanionBuilder = PresupuestosCompanion
+    Function({
+  Value<String> categoriaId,
+  Value<int> limiteCentimos,
+  Value<int> rowid,
+});
+
+class $$PresupuestosTableFilterComposer
+    extends Composer<_$BaseDeDatos, $PresupuestosTable> {
+  $$PresupuestosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get limiteCentimos => $composableBuilder(
+      column: $table.limiteCentimos,
+      builder: (column) => ColumnFilters(column));
+}
+
+class $$PresupuestosTableOrderingComposer
+    extends Composer<_$BaseDeDatos, $PresupuestosTable> {
+  $$PresupuestosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get limiteCentimos => $composableBuilder(
+      column: $table.limiteCentimos,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$PresupuestosTableAnnotationComposer
+    extends Composer<_$BaseDeDatos, $PresupuestosTable> {
+  $$PresupuestosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get categoriaId => $composableBuilder(
+      column: $table.categoriaId, builder: (column) => column);
+
+  GeneratedColumn<int> get limiteCentimos => $composableBuilder(
+      column: $table.limiteCentimos, builder: (column) => column);
+}
+
+class $$PresupuestosTableTableManager extends RootTableManager<
+    _$BaseDeDatos,
+    $PresupuestosTable,
+    FilaPresupuesto,
+    $$PresupuestosTableFilterComposer,
+    $$PresupuestosTableOrderingComposer,
+    $$PresupuestosTableAnnotationComposer,
+    $$PresupuestosTableCreateCompanionBuilder,
+    $$PresupuestosTableUpdateCompanionBuilder,
+    (
+      FilaPresupuesto,
+      BaseReferences<_$BaseDeDatos, $PresupuestosTable, FilaPresupuesto>
+    ),
+    FilaPresupuesto,
+    PrefetchHooks Function()> {
+  $$PresupuestosTableTableManager(_$BaseDeDatos db, $PresupuestosTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PresupuestosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PresupuestosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PresupuestosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> categoriaId = const Value.absent(),
+            Value<int> limiteCentimos = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PresupuestosCompanion(
+            categoriaId: categoriaId,
+            limiteCentimos: limiteCentimos,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String categoriaId,
+            required int limiteCentimos,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PresupuestosCompanion.insert(
+            categoriaId: categoriaId,
+            limiteCentimos: limiteCentimos,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$PresupuestosTable, FilaPresupuesto>(table),
+                    BaseReferences<_$BaseDeDatos, $PresupuestosTable,
+                        FilaPresupuesto>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PresupuestosTableProcessedTableManager = ProcessedTableManager<
+    _$BaseDeDatos,
+    $PresupuestosTable,
+    FilaPresupuesto,
+    $$PresupuestosTableFilterComposer,
+    $$PresupuestosTableOrderingComposer,
+    $$PresupuestosTableAnnotationComposer,
+    $$PresupuestosTableCreateCompanionBuilder,
+    $$PresupuestosTableUpdateCompanionBuilder,
+    (
+      FilaPresupuesto,
+      BaseReferences<_$BaseDeDatos, $PresupuestosTable, FilaPresupuesto>
+    ),
+    FilaPresupuesto,
+    PrefetchHooks Function()>;
+typedef $$MetasTableCreateCompanionBuilder = MetasCompanion Function({
+  required String id,
+  required String nombre,
+  required int objetivoCentimos,
+  Value<int> ahorradoCentimos,
+  Value<DateTime?> fechaLimite,
+  required DateTime creadaEn,
+  Value<int> rowid,
+});
+typedef $$MetasTableUpdateCompanionBuilder = MetasCompanion Function({
+  Value<String> id,
+  Value<String> nombre,
+  Value<int> objetivoCentimos,
+  Value<int> ahorradoCentimos,
+  Value<DateTime?> fechaLimite,
+  Value<DateTime> creadaEn,
+  Value<int> rowid,
+});
+
+class $$MetasTableFilterComposer extends Composer<_$BaseDeDatos, $MetasTable> {
+  $$MetasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+      column: $table.nombre, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get objetivoCentimos => $composableBuilder(
+      column: $table.objetivoCentimos,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get ahorradoCentimos => $composableBuilder(
+      column: $table.ahorradoCentimos,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get fechaLimite => $composableBuilder(
+      column: $table.fechaLimite, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get creadaEn => $composableBuilder(
+      column: $table.creadaEn, builder: (column) => ColumnFilters(column));
+}
+
+class $$MetasTableOrderingComposer
+    extends Composer<_$BaseDeDatos, $MetasTable> {
+  $$MetasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+      column: $table.nombre, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get objetivoCentimos => $composableBuilder(
+      column: $table.objetivoCentimos,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get ahorradoCentimos => $composableBuilder(
+      column: $table.ahorradoCentimos,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get fechaLimite => $composableBuilder(
+      column: $table.fechaLimite, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get creadaEn => $composableBuilder(
+      column: $table.creadaEn, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MetasTableAnnotationComposer
+    extends Composer<_$BaseDeDatos, $MetasTable> {
+  $$MetasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<int> get objetivoCentimos => $composableBuilder(
+      column: $table.objetivoCentimos, builder: (column) => column);
+
+  GeneratedColumn<int> get ahorradoCentimos => $composableBuilder(
+      column: $table.ahorradoCentimos, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fechaLimite => $composableBuilder(
+      column: $table.fechaLimite, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creadaEn =>
+      $composableBuilder(column: $table.creadaEn, builder: (column) => column);
+}
+
+class $$MetasTableTableManager extends RootTableManager<
+    _$BaseDeDatos,
+    $MetasTable,
+    FilaMeta,
+    $$MetasTableFilterComposer,
+    $$MetasTableOrderingComposer,
+    $$MetasTableAnnotationComposer,
+    $$MetasTableCreateCompanionBuilder,
+    $$MetasTableUpdateCompanionBuilder,
+    (FilaMeta, BaseReferences<_$BaseDeDatos, $MetasTable, FilaMeta>),
+    FilaMeta,
+    PrefetchHooks Function()> {
+  $$MetasTableTableManager(_$BaseDeDatos db, $MetasTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MetasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MetasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MetasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> nombre = const Value.absent(),
+            Value<int> objetivoCentimos = const Value.absent(),
+            Value<int> ahorradoCentimos = const Value.absent(),
+            Value<DateTime?> fechaLimite = const Value.absent(),
+            Value<DateTime> creadaEn = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MetasCompanion(
+            id: id,
+            nombre: nombre,
+            objetivoCentimos: objetivoCentimos,
+            ahorradoCentimos: ahorradoCentimos,
+            fechaLimite: fechaLimite,
+            creadaEn: creadaEn,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String nombre,
+            required int objetivoCentimos,
+            Value<int> ahorradoCentimos = const Value.absent(),
+            Value<DateTime?> fechaLimite = const Value.absent(),
+            required DateTime creadaEn,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MetasCompanion.insert(
+            id: id,
+            nombre: nombre,
+            objetivoCentimos: objetivoCentimos,
+            ahorradoCentimos: ahorradoCentimos,
+            fechaLimite: fechaLimite,
+            creadaEn: creadaEn,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$MetasTable, FilaMeta>(table),
+                    BaseReferences<_$BaseDeDatos, $MetasTable, FilaMeta>(
+                        db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$MetasTableProcessedTableManager = ProcessedTableManager<
+    _$BaseDeDatos,
+    $MetasTable,
+    FilaMeta,
+    $$MetasTableFilterComposer,
+    $$MetasTableOrderingComposer,
+    $$MetasTableAnnotationComposer,
+    $$MetasTableCreateCompanionBuilder,
+    $$MetasTableUpdateCompanionBuilder,
+    (FilaMeta, BaseReferences<_$BaseDeDatos, $MetasTable, FilaMeta>),
+    FilaMeta,
+    PrefetchHooks Function()>;
 
 class $BaseDeDatosManager {
   final _$BaseDeDatos _db;
@@ -2665,4 +4112,10 @@ class $BaseDeDatosManager {
       $$PreferenciasTableTableManager(_db, _db.preferencias);
   $$AvisosTableTableManager get avisos =>
       $$AvisosTableTableManager(_db, _db.avisos);
+  $$GastosFijosTableTableManager get gastosFijos =>
+      $$GastosFijosTableTableManager(_db, _db.gastosFijos);
+  $$PresupuestosTableTableManager get presupuestos =>
+      $$PresupuestosTableTableManager(_db, _db.presupuestos);
+  $$MetasTableTableManager get metas =>
+      $$MetasTableTableManager(_db, _db.metas);
 }

@@ -105,13 +105,55 @@ class Avisos extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Movimientos, Categorias, Preferencias, Avisos])
+/// Cada fila es un gasto fijo: un pago que se repite todos los meses (Fase 4).
+@DataClassName('FilaGastoFijo')
+class GastosFijos extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+  IntColumn get montoCentimos => integer()();
+  TextColumn get categoriaId => text()();
+
+  /// Día del mes en que vence (1 a 31).
+  IntColumn get diaDelMes => integer()();
+  TextColumn get metodo => textEnum<MetodoPago>()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Cada fila es un presupuesto: el límite de gasto al mes de una categoría (Fase 4).
+@DataClassName('FilaPresupuesto')
+class Presupuestos extends Table {
+  TextColumn get categoriaId => text()();
+  IntColumn get limiteCentimos => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {categoriaId};
+}
+
+/// Cada fila es una meta de ahorro (Fase 4).
+@DataClassName('FilaMeta')
+class Metas extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+  IntColumn get objetivoCentimos => integer()();
+  IntColumn get ahorradoCentimos => integer().withDefault(const Constant(0))();
+
+  /// Para cuándo se quiere cumplir. Null si no tiene fecha.
+  DateTimeColumn get fechaLimite => dateTime().nullable()();
+  DateTimeColumn get creadaEn => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Movimientos, Categorias, Preferencias, Avisos, GastosFijos, Presupuestos, Metas])
 class BaseDeDatos extends _$BaseDeDatos {
   BaseDeDatos(super.conexion);
 
   /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -130,6 +172,12 @@ class BaseDeDatos extends _$BaseDeDatos {
             // Versión 4 (Fase 3): se anota el formato de cada aviso. (Si la tabla se acaba
             // de crear en el paso anterior, ya trae esta columna.)
             await m.addColumn(avisos, avisos.formato);
+          }
+          // Versión 5 (Fase 4): tablas nuevas para gastos fijos, presupuestos y metas.
+          if (desde < 5) {
+            await m.createTable(gastosFijos);
+            await m.createTable(presupuestos);
+            await m.createTable(metas);
           }
         },
         onCreate: (m) async {

@@ -13,11 +13,14 @@ import '../pantallas/ajustes_pantalla.dart';
 import '../pantallas/categorias_pantalla.dart';
 import '../pantallas/correo_pantalla.dart';
 import '../pantallas/estadisticas_pantalla.dart';
+import '../pantallas/gastos_fijos_pantalla.dart';
 import '../pantallas/historial_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
 import '../pantallas/mensajes_no_entendidos_pantalla.dart';
+import '../pantallas/metas_pantalla.dart';
 import '../pantallas/onboarding_pantalla.dart';
 import '../pantallas/permisos_pantalla.dart';
+import '../pantallas/presupuestos_pantalla.dart';
 import '../pantallas/probar_lector_pantalla.dart';
 import '../pantallas/proximamente_pantalla.dart';
 import '../pantallas/seguridad_pantalla.dart';
@@ -70,6 +73,9 @@ GoRouter crearEnrutador({required bool mostrarBienvenida}) => GoRouter(
     GoRoute(path: '/sistema-diseno', builder: (context, state) => const SistemaDisenoPantalla()),
     GoRoute(path: '/seguridad', builder: (context, state) => const SeguridadPantalla()),
     GoRoute(path: '/categorias', builder: (context, state) => const CategoriasPantalla()),
+    GoRoute(path: '/gastos-fijos', builder: (context, state) => const GastosFijosPantalla()),
+    GoRoute(path: '/presupuestos', builder: (context, state) => const PresupuestosPantalla()),
+    GoRoute(path: '/metas', builder: (context, state) => const MetasPantalla()),
     GoRoute(path: '/mensajes-no-entendidos', builder: (context, state) => const MensajesNoEntendidosPantalla()),
     GoRoute(path: '/correo', builder: (context, state) => const CorreoPantalla()),
     GoRoute(path: '/permisos', builder: (context, state) => const PermisosPantalla()),

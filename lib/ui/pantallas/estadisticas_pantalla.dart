@@ -408,9 +408,9 @@ class _EstadisticasState extends ConsumerState<EstadisticasPantalla> {
         children: [
           for (final (texto, icono, ruta) in const [
             ('Consejos', Icons.lightbulb_outline, '/proximamente/consejos'),
-            ('Gastos fijos', Icons.event_repeat_outlined, '/proximamente/gastos-fijos'),
-            ('Presupuestos', Icons.speed_outlined, '/proximamente/presupuestos'),
-            ('Metas', Icons.flag_outlined, '/proximamente/metas'),
+            ('Gastos fijos', Icons.event_repeat_outlined, '/gastos-fijos'),
+            ('Presupuestos', Icons.speed_outlined, '/presupuestos'),
+            ('Metas', Icons.flag_outlined, '/metas'),
           ])
             ChipSeleccion(
               texto: texto,

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qué hace: guarda el color morado que va de fondo en el ícono de la app. -->
+<!-- Lenguaje: XML (archivo de configuración de Android) -->
+<resources>
+    <color name="fondo_del_icono">#370C6C</color>
+</resources>

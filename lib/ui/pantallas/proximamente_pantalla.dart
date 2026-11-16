@@ -20,27 +20,6 @@ const Map<String, _Info> _secciones = {
         'gastos hormiga, cuánto ahorrar y 2 o 3 acciones concretas cada semana.',
     fase: 'Fase 5',
   ),
-  'gastos-fijos': (
-    titulo: 'Gastos fijos',
-    icono: Icons.event_repeat_outlined,
-    descripcion: 'La app detectará sola tus pagos de todos los meses (alquiler, luz, suscripciones) '
-        'y te recordará cuándo vencen.',
-    fase: 'Fase 4',
-  ),
-  'presupuestos': (
-    titulo: 'Presupuestos',
-    icono: Icons.speed_outlined,
-    descripcion: 'Pon un límite por categoría y mira una barra que se va llenando. '
-        'Te avisaremos al llegar al 80% y al 100%.',
-    fase: 'Fase 4',
-  ),
-  'metas': (
-    titulo: 'Metas de ahorro',
-    icono: Icons.flag_outlined,
-    descripcion: 'Elige para qué quieres ahorrar, cuánto y para cuándo. '
-        'Te diremos cuánto apartar cada mes.',
-    fase: 'Fase 4',
-  ),
   'categorias': (
     titulo: 'Categorías',
     icono: Icons.category_outlined,

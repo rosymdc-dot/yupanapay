@@ -48,6 +48,7 @@ Carpeta: `lib/datos/`
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
+| `repositorio_planes.dart` | Guarda y lee en la base de datos cifrada los GASTOS FIJOS, los PRESUPUESTOS y las METAS DE AHORRO (Fase 4). |
 | `repositorio_preferencias.dart` | Guarda y lee los AJUSTES sueltos de la app (nombre, modo oscuro, si ya viste la bienvenida, la huella del PIN...) en la base de datos cifrada, como pares "clave = valor". |
 | `servicio_biometria.dart` | Habla con el LECTOR DE HUELLA y con el bloqueo del propio celular (patrón, PIN o contraseña del teléfono). La app nunca ve tu huella: solo le pregunta a Android "¿es el dueño?" y recibe un sí o un no. |
 
@@ -68,6 +69,7 @@ Carpeta: `lib/dominio/`
 | Archivo | Qué hace |
 |---|---|
 | `calculos.dart` | Todos los CÁLCULOS financieros (totales, por categoría, comparación de meses, tendencia). No dibuja nada: solo recibe movimientos y devuelve números. Tiene pruebas en test/calculos_test.dart. |
+| `planes.dart` | Define los tres "planes" de la Fase 4 y sus cálculos: GASTOS FIJOS (pagos de todos los meses), PRESUPUESTOS (un límite de gasto al mes por categoría) y METAS DE AHORRO. No dibuja nada ni toca la base de datos. |
 | `lectores_mensajes.dart` | Los LECTORES de mensajes. Reciben el texto de un aviso (una notificación de Yape, un SMS del Banco de la Nación o uno de sus correos) y sacan los datos: si es ingreso o gasto, el monto, la persona y la fecha. Si el texto no calza EXACTO con un formato conocido, no adivinan: devuelven "no lo reconozco". |
 | `reglas_avisos.dart` | Las REGLAS para registrar un aviso ya leído: saber si el nombre del aviso es el del dueño de la app (dinero entre sus cuentas), armar la "seña" que permite notar un aviso repetido, y escribir la nota del movimiento. No guarda nada: solo decide. |
 | `modelos.dart` | Define QUÉ ES un movimiento y una categoría (los "moldes" de los datos). |
@@ -79,6 +81,7 @@ Carpeta: `lib/ui/estado/`
 
 | Archivo | Qué hace |
 |---|---|
+| `proveedores_planes.dart` | Guarda el ESTADO de la Fase 4 (gastos fijos, presupuestos y metas de ahorro) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 | `proveedores.dart` | Guarda el ESTADO de la app con Riverpod (movimientos, categorías y ajustes) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 
 ## Navegación
@@ -103,6 +106,7 @@ Carpeta: `lib/ui/componentes/`
 | `didacticos.dart` | Piezas DIDÁCTICAS: estado vacío con ilustración, explicación de primera vez, botón "ⓘ" de ayuda y la tarjeta de "dato didáctico". |
 | `esqueleto.dart` | "skeletons": bloques grises que laten mientras cargan los datos, para que se entienda qué va a aparecer (en vez de solo un círculo girando). |
 | `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo. |
+| `planes_widgets.dart` | Piezas que comparten las pantallas de Gastos fijos, Presupuestos y Metas: el campo para escribir un monto, la barra que se va llenando, el círculo con ícono, la fila para elegir una opción y la pregunta antes de eliminar. |
 | `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas, con sus marcas "Por revisar" y "Entre mis cuentas". |
 | `vigilante_avisos.dart` | Pieza invisible que envuelve la app y RECOGE los avisos del celular (los de Yape y del banco que guardó la parte nativa, y los correos) en tres momentos: al abrir la app, al volver a ella, y en el instante en que llega uno con la app abierta. |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
@@ -121,11 +125,14 @@ Carpeta: `lib/ui/pantallas/`
 | `estadisticas_pantalla.dart` | Pantalla de ESTADÍSTICAS: selector Semana/Mes/Año, dona por categoría, barras con tendencia, comparación de los dos últimos meses, calendario de calor, resumen por método de pago y banco, y tarjetas con datos clave. |
 | `graficos.dart` | Los GRÁFICOS interactivos de Estadísticas: dona por categoría, barras con línea de tendencia, comparación de los dos últimos meses y calendario de calor. |
 | `historial_pantalla.dart` | Pantalla de HISTORIAL: lista de movimientos agrupada por día, con buscador, filtros, total del período, detalle para editar o eliminar y exportar a Excel. |
+| `gastos_fijos_pantalla.dart` | Pantalla de GASTOS FIJOS. Es la lista de los pagos que se repiten todos los meses (alquiler, luz, internet...). Muestra cuáles ya se pagaron este mes y cuáles vencen pronto, y con un botón anota el pago como un gasto de hoy. |
 | `inicio_pantalla.dart` | Pantalla de INICIO: saludo, tarjeta con lo gastado en el mes, mini resumen, accesos rápidos y los últimos 5 movimientos. |
 | `mensajes_no_entendidos_pantalla.dart` | Pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que la app no supo leer, para que la persona los anote a mano, copie el texto (y así pedir que se agregue ese formato) o los descarte. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
+| `metas_pantalla.dart` | Pantalla de METAS DE AHORRO. Cada meta dice para qué se quiere ahorrar, cuánto y (si se quiere) para cuándo. Muestra una barra con lo que se lleva juntado y calcula cuánto apartar cada mes para llegar a tiempo. |
 | `permisos_pantalla.dart` | Pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si está activado y lleva a los ajustes del celular para activarlo o quitarlo. |
 | `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda nada: ni el mensaje ni un movimiento. |
+| `presupuestos_pantalla.dart` | Pantalla de PRESUPUESTOS. Un presupuesto es un límite de gasto al mes para una categoría (por ejemplo, "Comida: S/ 300"). Muestra una barra que se va llenando con lo gastado este mes y avisa al llegar al 80% y al pasar el 100%. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
 | `seguridad_pantalla.dart` | Pantalla de SEGURIDAD (se abre desde Ajustes). Permite crear un PIN, cambiarlo o quitarlo (pide el actual) y elegir si también se entra con huella. |
 | `sistema_diseno_pantalla.dart` | Muestra el SISTEMA DE DISEÑO de YupanaPay en una sola pantalla: colores, tipografía, espaciado y componentes base. Se abre desde Ajustes. |
@@ -147,6 +154,7 @@ Carpeta: `test/`
 | `excel_test.dart` | PRUEBAS de la exportación a Excel. Comprueban que el archivo se crea, que trae las hojas pedidas con los montos correctos, que los textos raros (&, <, emojis) no lo rompen, y que solo entran los movimientos de las fechas elegidas. |
 | `lectores_correos_test.dart` | PRUEBAS de los lectores de CORREOS (Fase 3). Usan los dos correos reales que pegó Ismael (mismo formato exacto; nombres y números cambiados por inventados): el de Yape "¡Acabas de yapear exitosamente!" y la constancia del Banco de la Nación. Comprueban monto, fecha, beneficiario y número de operación, y que un correo distinto NO se reconoce. |
 | `lectores_mensajes_test.dart` | PRUEBAS de los lectores de mensajes. Usan los mensajes reales que pegó Ismael (mismo formato exacto; solo se cambiaron los nombres de personas por inventados) y comprueban que se lee bien el monto, el tipo, la persona y la fecha, y que un mensaje desconocido o apenas distinto NO se reconoce. |
+| `planes_test.dart` | PRUEBAS de la Fase 4 (gastos fijos, presupuestos y metas de ahorro). Comprueban los cálculos (vencimientos, avance del presupuesto, cuánto apartar por mes), que todo se guarda en la base de datos, que eliminar una categoría no deja datos sueltos, y que las tres pantallas crean, muestran y marcan como pagado. |
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `probar_lector_test.dart` | PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un mensaje conocido muestra los datos leídos, que con uno desconocido avisa que no lo reconoce, y que no se desborda en un celular pequeño con letra grande. También la pantalla "Mensajes que no entendí" y su aviso en Inicio. |
 | `reglas_avisos_test.dart` | PRUEBAS de las reglas de la parte 2C: reconocer el nombre del dueño de la app, no registrar dos veces el mismo aviso, unir el SMS del banco con la notificación de Yape de un mismo envío, y guardar aparte lo que no se entiende. Los mensajes tienen el formato real; los nombres son inventados. |
@@ -169,6 +177,10 @@ Carpeta: `test/`
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
 | `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
+| `android/app/src/main/res/mipmap-*/ic_launcher.png` y `ic_launcher_foreground.png` | El ÍCONO de la app (la llama), en los 5 tamaños que pide Android. El primero es el ícono clásico; el segundo, la capa del dibujo del ícono "adaptable". |
+| `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | Ícono "adaptable" (Android 8 en adelante): junta un fondo morado liso con el dibujo de la llama; cada celular lo recorta con su forma. |
+| `android/app/src/main/res/values/colors.xml` | Guarda el color morado que va de fondo en el ícono de la app. |
+| `docs/icono/icono_play_store_512.png` | Copia del ícono de 512 x 512 para la ficha de Play Store. |
 
 ## Parte nativa de Android (Kotlin)
 

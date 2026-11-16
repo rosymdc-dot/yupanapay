@@ -4,6 +4,62 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Ícono propio (la llama) y Fase 4: gastos fijos, presupuestos y metas
+
+Estado: **falta que Ismael lo pruebe en su celular.** Está instalado; la app abre sin errores.
+
+**Ícono de la app**
+
+- Ismael entregó la imagen (una llama con chullo y lentes, fondo morado). Ahora es el ícono
+  de YupanaPay en lugar del de Flutter.
+- Se recortó de la imagen y se generó en los 5 tamaños que pide Android, en dos formas: el
+  ícono "adaptable" (Android 8 en adelante; cada celular lo recorta con su propia forma) y
+  el clásico para Android más antiguo.
+- También quedó una copia de 512 x 512 para la ficha de Play Store: `docs/icono/`.
+- No se descargó nada: se hizo con una herramienta que ya trae Windows.
+- **Por saber:** la imagen original mide unos 680 píxeles. Alcanza para el celular, pero para
+  Play Store conviene tener la imagen original en mayor tamaño (1024 o más).
+
+**Fase 4** (se abren desde Inicio > Accesos rápidos, o desde Estadísticas > Más herramientas)
+
+- **Gastos fijos:** lista de los pagos de todos los meses (nombre, monto, día en que vence,
+  categoría y con qué se paga). Muestra cuánto suman, cuánto falta pagar este mes y el
+  estado de cada uno ("Vence en 3 días", "Vence hoy", "Venció ayer", "Pagado este mes").
+  - El botón "Ya lo pagué" anota ese pago como un gasto de hoy (entra en los totales y en
+    "Disponible por día"). "Deshacer" lo quita. Cada mes vuelven a estar pendientes.
+  - Un gasto del día 31 vence el último día en los meses más cortos.
+- **Presupuestos:** un límite de gasto al mes por categoría, con una barra que se llena con
+  lo gastado. Verde si va bien, amarilla desde el 80% y roja desde el 100%; además lo dice
+  con palabras ("Cuidado: solo te quedan...", "Te pasaste por...").
+- **Metas de ahorro:** para qué, cuánto y (opcional) para cuándo. "Sumar ahorro" lleva la
+  cuenta de lo juntado. Si tiene fecha, calcula cuánto apartar cada mes. La app solo lleva
+  la cuenta: no mueve dinero ni cambia los totales.
+- **Avisos en Inicio:** aparece una tarjeta si un gasto fijo vence en 3 días o menos (o ya
+  venció), o si un presupuesto pasó el 80%. Como mucho tres a la vez.
+- **Base de datos (versión 4 a 5):** tres tablas nuevas. Los datos anteriores se conservan.
+- **Al eliminar una categoría:** sus gastos fijos pasan a "Otros" y su presupuesto se quita.
+- **Lo que NO se hizo, a propósito:**
+  - "Disponible por día" no cambió su fórmula: no descuenta los gastos fijos que faltan
+    pagar ni lo de las metas. Es una decisión de Ismael (ver PENDIENTES).
+  - La app no detecta sola los gastos fijos ni manda recordatorios con el celular bloqueado:
+    los avisos se ven al abrir la app. Los recordatorios necesitarían descargar un paquete.
+  - Si la app ya anotó sola un pago (por un aviso del banco) y además se toca "Ya lo pagué",
+    queda dos veces. La pantalla lo advierte; hay que borrar uno en el Historial.
+- **Probado:** 239 pruebas automáticas pasan (antes 216); `flutter analyze` sin errores ni
+  advertencias; la app compila, se instaló por USB y abre sin errores en el registro técnico.
+- **No probado:** ver el ícono y usar las tres pantallas en el celular (eso lo hace Ismael),
+  y la actualización de la base de datos con sus datos reales más allá de que la app abre.
+- **Archivos nuevos:** `lib/dominio/planes.dart`, `lib/datos/repositorio_planes.dart`,
+  `lib/ui/estado/proveedores_planes.dart`, `lib/ui/componentes/planes_widgets.dart`,
+  `lib/ui/pantallas/gastos_fijos_pantalla.dart`, `lib/ui/pantallas/presupuestos_pantalla.dart`,
+  `lib/ui/pantallas/metas_pantalla.dart`, `test/planes_test.dart`,
+  `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`,
+  `android/app/src/main/res/values/colors.xml`, los `ic_launcher_foreground.png` y
+  `docs/icono/icono_play_store_512.png`.
+- **Archivos modificados:** `lib/datos/base_de_datos/base_de_datos.dart` (y su `.g.dart`),
+  `lib/datos/repositorio_drift.dart`, `lib/ui/navegacion/rutas.dart`,
+  `lib/ui/pantallas/inicio_pantalla.dart`, `lib/ui/pantallas/estadisticas_pantalla.dart`,
+  `lib/ui/pantallas/proximamente_pantalla.dart` y los `ic_launcher.png`.
 ## 2026-11-16 · Estrategia de crecimiento
 
 Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael. **No se cambió código.**

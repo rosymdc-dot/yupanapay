@@ -59,6 +59,22 @@ Cómo llevar la app a Play Store y ganar dinero con ella sin perjudicar a quien 
 - [ ] Otros celulares pueden usar otra app de SMS (por ejemplo Samsung Mensajes). Hoy solo
       se escucha Mensajes de Google, que es la de Ismael.
 
+## Fase 4 (gastos fijos, presupuestos y metas): hecha, falta probarla en el celular
+
+- [ ] **Ismael prueba el ícono nuevo** (la llama) en la pantalla del celular.
+- [ ] **Gastos fijos:** crear uno, tocar "Ya lo pagué" (debe aparecer el gasto en Inicio e
+      Historial) y "Deshacer".
+- [ ] **Presupuestos:** poner un límite a una categoría y ver la barra con lo gastado.
+- [ ] **Metas:** crear una con fecha, tocar "Sumar ahorro" y ver cuánto apartar por mes.
+- [ ] **Por decidir (Ismael):** ¿"Disponible por día" debe descontar los gastos fijos que
+      faltan pagar este mes? Hoy no los descuenta (la fórmula no se tocó).
+- [ ] **Por decidir (Ismael):** ¿recordatorios de gastos fijos con la app cerrada? Necesita
+      descargar un paquete de notificaciones (`flutter_local_notifications`) y un permiso más.
+- [ ] Mejora posible: que "Ya lo pagué" reconozca un pago que la app ya anotó sola, para no
+      contarlo dos veces.
+- [ ] Mejora posible: que la app proponga gastos fijos mirando los pagos que se repiten.
+- [ ] Mejora posible: incluir gastos fijos, presupuestos y metas en el Excel.
+
 ## Fase 3 (correos): conectada al Gmail real; falta verla anotar un correo nuevo
 
 - [x] Ismael conectó su Gmail (16 nov 2026). Comprobado por USB: la app entra, busca y el
@@ -101,7 +117,9 @@ Los dos obstáculos reales, por resolver antes de publicar:
 
 Otras cosas que faltan para publicar:
 
-- [ ] Ícono propio de la app (hoy usa el de Flutter).
+- [x] Ícono propio de la app (16 nov 2026). Para la ficha de Play Store conviene conseguir
+      la imagen original en mayor tamaño (1024 píxeles o más); la copia actual sale de una
+      imagen de unos 680.
 - [ ] Versión final ("release") firmada con una llave propia, y guardar esa llave en un
       lugar seguro (si se pierde, no se puede actualizar la app en Play Store).
 - [ ] Política de privacidad publicada en una página web (Google la exige para apps que
@@ -226,6 +244,7 @@ Se tiene en cuenta desde ahora; se prepara cuando la app esté lista para compar
 - [ ] **Fase 2:** notificaciones y SMS con parsers del Banco de la Nación y Cuenta DNI
       (solo con mensajes reales que pegue Ismael).
 - [ ] **Fase 3:** correo Gmail y Outlook.
-- [ ] **Fase 4:** gastos fijos, presupuestos y metas.
+- [ ] **Fase 4:** gastos fijos, presupuestos y metas (hecha el 16 nov 2026; falta confirmarla
+      en el celular).
 - [ ] **Fase 5:** consejos, notificación de pregunta de categoría y pulido visual.
 - [ ] **Fase 6:** extras opcionales.

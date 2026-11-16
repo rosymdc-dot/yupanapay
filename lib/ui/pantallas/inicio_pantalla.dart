@@ -10,11 +10,13 @@ import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
 import '../../dominio/calculos.dart';
 import '../../dominio/modelos.dart';
+import '../../dominio/planes.dart';
 import '../componentes/didacticos.dart';
 import '../componentes/esqueleto.dart';
 import '../componentes/movimiento_widgets.dart';
 import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
+import '../estado/proveedores_planes.dart';
 import 'historial_pantalla.dart' show mostrarDetalleMovimiento;
 
 class InicioPantalla extends ConsumerWidget {
@@ -110,6 +112,7 @@ class _Contenido extends StatelessWidget {
             const SizedBox(height: Espacio.m),
             _AvisoPorRevisar(cantidad: porRevisar),
           ],
+          _AvisosDePlanes(movimientos: movimientos, categorias: categorias),
           const SizedBox(height: Espacio.m),
           Row(
             children: [
@@ -172,15 +175,15 @@ class _Contenido extends StatelessWidget {
             children: [
               Expanded(child: _Acceso(icono: Icons.lightbulb_outline, texto: 'Consejos', color: c.acento, ruta: '/proximamente/consejos')),
               const SizedBox(width: Espacio.m),
-              Expanded(child: _Acceso(icono: Icons.event_repeat_outlined, texto: 'Gastos fijos', color: c.gasto, ruta: '/proximamente/gastos-fijos')),
+              Expanded(child: _Acceso(icono: Icons.event_repeat_outlined, texto: 'Gastos fijos', color: c.gasto, ruta: '/gastos-fijos')),
             ],
           ),
           const SizedBox(height: Espacio.m),
           Row(
             children: [
-              Expanded(child: _Acceso(icono: Icons.speed_outlined, texto: 'Presupuestos', color: c.ingreso, ruta: '/proximamente/presupuestos')),
+              Expanded(child: _Acceso(icono: Icons.speed_outlined, texto: 'Presupuestos', color: c.ingreso, ruta: '/presupuestos')),
               const SizedBox(width: Espacio.m),
-              Expanded(child: _Acceso(icono: Icons.flag_outlined, texto: 'Metas', color: c.ahorro, ruta: '/proximamente/metas')),
+              Expanded(child: _Acceso(icono: Icons.flag_outlined, texto: 'Metas', color: c.ahorro, ruta: '/metas')),
             ],
           ),
           TituloSeccion(
@@ -242,6 +245,87 @@ class _AvisoPorRevisar extends ConsumerWidget {
 
 /// Aviso de que llegaron mensajes de Yape o del banco que la app no supo leer. No se
 /// dibuja nada si no hay ninguno.
+/// Avisos de la Fase 4: gastos fijos que vencen pronto (o ya vencieron) y presupuestos que
+/// están por pasarse o ya se pasaron. Si no hay nada que avisar, no ocupa espacio.
+class _AvisosDePlanes extends ConsumerWidget {
+  const _AvisosDePlanes({required this.movimientos, required this.categorias});
+
+  final List<Movimiento> movimientos;
+  final List<Categoria> categorias;
+
+  /// Con cuántos días de anticipación se avisa de un gasto fijo.
+  static const _diasDeAnticipacion = 3;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colores;
+    final hoy = DateTime.now();
+    final gastos = ref.watch(gastosFijosProvider).asData?.value ?? const <GastoFijo>[];
+    final presupuestos = ref.watch(presupuestosProvider).asData?.value ?? const <Presupuesto>[];
+
+    final avisos = <({IconData icono, Color color, String titulo, String detalle, String ruta})>[];
+    for (final gasto in gastos) {
+      final estado = estadoDeGastoFijo(gasto, movimientos, hoy);
+      final avisar = estado.situacion == SituacionGastoFijo.vencido ||
+          estado.situacion == SituacionGastoFijo.venceHoy ||
+          (estado.situacion == SituacionGastoFijo.porVencer && estado.dias <= _diasDeAnticipacion);
+      if (!avisar) continue;
+      avisos.add((
+        icono: Icons.event_repeat_outlined,
+        color: c.gastoTexto,
+        titulo: '${gasto.nombre}: ${estado.texto.toLowerCase()}',
+        detalle: '${formatoMonto(gasto.montoCentimos)} · toca para ver tus gastos fijos',
+        ruta: '/gastos-fijos',
+      ));
+    }
+    for (final presupuesto in presupuestos) {
+      final avance = avanceDePresupuesto(presupuesto, movimientos, hoy);
+      if (avance.nivel == NivelPresupuesto.bien) continue;
+      final nombre = categoriaPorId(categorias, presupuesto.categoriaId).nombre;
+      final pasado = avance.nivel == NivelPresupuesto.pasado;
+      avisos.add((
+        icono: Icons.speed_outlined,
+        color: pasado ? c.gastoTexto : c.texto,
+        titulo: pasado ? 'Pasaste tu presupuesto de $nombre' : 'Ya usaste el ${avance.porcentaje}% de tu presupuesto de $nombre',
+        detalle: '${formatoMonto(avance.gastadoCentimos)} de ${formatoMonto(avance.limiteCentimos)} · toca para verlo',
+        ruta: '/presupuestos',
+      ));
+    }
+    if (avisos.isEmpty) return const SizedBox.shrink();
+    final textos = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        // Como mucho tres, para no llenar la pantalla de avisos.
+        for (final aviso in avisos.take(3))
+          Padding(
+            padding: const EdgeInsets.only(top: Espacio.m),
+            child: Tarjeta(
+              padding: const EdgeInsets.all(Espacio.m),
+              etiquetaAccesible: aviso.titulo,
+              alTocar: () => context.push(aviso.ruta),
+              child: Row(
+                children: [
+                  Icon(aviso.icono, color: aviso.color),
+                  const SizedBox(width: Espacio.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(aviso.titulo, style: textos.titleSmall),
+                        Text(aviso.detalle, style: textos.bodySmall),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: c.textoSecundario),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _AvisoNoEntendidos extends ConsumerWidget {
   const _AvisoNoEntendidos();
 

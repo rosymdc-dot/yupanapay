@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qué hace: ícono "adaptable" de YupanaPay (Android 8 en adelante). Tiene dos capas: un
+     fondo morado liso y, encima, el dibujo de la llama. Cada celular lo recorta con su
+     propia forma (círculo, cuadrado redondeado...). -->
+<!-- Lenguaje: XML (archivo de configuración de Android) -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/fondo_del_icono" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
