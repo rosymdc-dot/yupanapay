@@ -4,6 +4,44 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-11-16 · Plan maestro reescrito y mensaje para continuar con cualquier IA
+
+Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael, que desde ahora puede
+usar otras IA. **No se cambió código.**
+
+- **`docs/PLAN_MAESTRO.md` reescrito entero** (segunda versión), con el estado real después
+  de la Fase 4, el refuerzo de seguridad, la llave de firma y la versión 0.9.0. Novedades:
+  - Está escrito para cualquier IA, no solo para Claude.
+  - Explica qué cambió de fondo: ya hay otras personas con datos en la app.
+  - Tabla nueva de pruebas pendientes (T1 a T12) y de problemas abiertos (A1 a A12).
+  - Orden de trabajo en siete bloques. Primero recoger lo que encontró la familia y probar
+    la versión final; después, la copia de seguridad, con los puntos que su diseño debe
+    resolver.
+  - **Sección nueva, "Qué hacer cuando algo falla":** quince casos con su salida.
+  - Veinticuatro errores probables, con seis nuevos (Dependabot, creer que se recuerda el
+    proyecto, reescribir documentos, numeración de versiones, compilar fuera de la laptop,
+    romper las promesas a los usuarios).
+- **Nuevo `docs/PROMPT_PARA_CONTINUAR.md`:** el mensaje que Ismael pega al empezar con una IA
+  nueva. Sirve aunque la IA no pueda ejecutar comandos ni ver el repositorio.
+- **Nuevo `AGENTS.md`** en la raíz: aviso corto para las herramientas que buscan ese nombre;
+  remite a `CLAUDE.md` y al plan.
+- **`docs/ESTRATEGIA_DE_CRECIMIENTO.md` ajustada:** dónde estamos (entrando a la etapa 1 con
+  una excepción anotada); gastos fijos, presupuestos y metas ya no pueden ser funciones de
+  pago porque se entregaron gratis; nota sobre código público y pago; referencias al plan nuevo.
+- **`CLAUDE.md`:** aclara que vale para cualquier IA y que ya hay otras personas usando la app.
+- **Encontrado en la revisión (sin corregir, está en el plan):**
+  - Si falta `android/key.properties`, la versión final se firma con la llave de prueba sin
+    avisar; un instalador así no puede actualizar la app de la familia.
+  - GitHub (Dependabot) abrió 8 propuestas de actualización; varias rompen el código si se
+    aceptan sin revisar.
+  - La versión 0.9.0 se entregó sin abrirla en ningún celular.
+- **Probado:** en una copia limpia del commit `348c782`, `flutter test` pasa las 257 pruebas
+  y `flutter analyze` da 0 errores y 0 advertencias (57 avisos informativos).
+  **No probado:** nada en un celular.
+- **Archivos nuevos:** `docs/PROMPT_PARA_CONTINUAR.md`, `AGENTS.md`.
+- **Archivos modificados:** `docs/PLAN_MAESTRO.md`, `docs/ESTRATEGIA_DE_CRECIMIENTO.md`,
+  `CLAUDE.md`, `docs/PENDIENTES.md`, `docs/ARCHIVOS.md`.
+
 ## 2026-11-16 · Documentos al día antes de repartir la app
 
 Solo documentos, sin tocar código (no hizo falta volver a correr las pruebas).

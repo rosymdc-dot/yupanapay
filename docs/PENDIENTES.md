@@ -51,22 +51,33 @@ Lo que queda por hacer después, en orden sugerido: P3 (nombre completo en la bi
 P4 (no volver a bajar correos ya vistos), bloque C (llave de firma, copia de seguridad, guía
 de instalación), y las decisiones de Ismael anotadas en "Refuerzo de seguridad".
 
-## Plan maestro (16 nov 2026)
+## Plan maestro (segunda versión, 16 nov 2026 por la noche)
 
-El orden de trabajo, los problemas encontrados en la revisión y el plan para repartir la app
-están en **`docs/PLAN_MAESTRO.md`**. Resumen de lo que sigue, en este orden:
+El plan se reescribió después de la Fase 4, el refuerzo de seguridad y la versión 0.9.0:
+**`docs/PLAN_MAESTRO.md`**. Está pensado para cualquier IA, porque Ismael puede cambiar de
+una sesión a otra. El mensaje para arrancar una sesión nueva está en
+**`docs/PROMPT_PARA_CONTINUAR.md`**. Lo que sigue, en este orden:
 
-- [ ] **Bloque A · Cerrar la deuda de pruebas en el celular** (D1 a D10 del plan). Primero
-      D1: un Yape recibido de otra persona, con "cód. de seguridad".
-- [ ] **Bloque B · Corregir lo encontrado:** letra Nunito dentro de la app (hoy se baja de
-      internet), pago con Yape anotado dos veces (botón + correo), pedir el nombre completo
-      en la bienvenida, README y versión al día, no volver a bajar correos ya vistos.
-- [ ] **Bloque C · Versión para compartir por APK:** identificador definitivo, ícono, llave
-      de firma, versión final, guía de instalación, copia de seguridad y prueba con otra
-      persona.
-- [ ] Después: Fase 4, más bancos, Play Store y "Iniciar sesión con Google" (bloques D a G).
+- [ ] **Bloque 1 · Recoger lo que encontraron Ismael y su familia.** Confirmar que la versión
+      final 0.9.0 abre y funciona en un celular (nadie la ha abierto todavía). Repasar la
+      tabla de pruebas pendientes (2.4 del plan). Hacer que la compilación final no use la
+      llave de prueba sin avisar.
+- [ ] **Bloque 2 · Copia de seguridad (exportar e importar).** Lo más urgente de programar:
+      hoy quien desinstala o cambia de celular lo pierde todo. Después, pasar el celular de
+      Ismael a la versión final.
+- [ ] **Bloque 3 · Pulir lo que ya usan otras personas:** nombre completo en la bienvenida,
+      guiar el "ajuste restringido" dentro de la app, "Ya lo pagué" sin duplicar, no volver a
+      bajar correos ya vistos, botones "Enviar comentario" y "Compartir este mensaje", ayuda.
+- [ ] **Bloque 4 · Más formatos y más bancos**, solo con mensajes reales. Antes del tercer
+      banco, ordenar el código por "fuentes".
+- [ ] **Bloque 5 · Play Store.** **Bloque 6 · "Iniciar sesión con Google".**
+      **Bloque 7 · Fase 5, foto del comprobante y mantenimiento.**
 
-Preguntas abiertas para Ismael: sección 9 del plan.
+**Ojo con Dependabot:** GitHub abrió 8 propuestas de actualización de paquetes (pestaña
+"Pull requests"). Varias son versiones mayores que rompen el código. No aceptarlas a ciegas:
+ver el error E19 del plan.
+
+Preguntas abiertas para Ismael: sección 10 del plan.
 
 ## Estrategia de crecimiento (16 nov 2026)
 

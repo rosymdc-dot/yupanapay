@@ -1,11 +1,12 @@
 # Estrategia de crecimiento de YupanaPay
 
-Escrita el 16 nov 2026 por Claude (modelo Fable 5.2) a pedido de Ismael. Completa a
+Escrita el 16 nov 2026 por Claude (modelo Fable 5.2) a pedido de Ismael, y revisada esa
+misma noche después de la Fase 4, la llave de firma y la versión 0.9.0. Completa a
 `docs/PLAN_MAESTRO.md`: el plan dice **cómo construir** la app; este documento dice **cómo
 hacerla crecer**: llevarla a Play Store, ganar dinero con ella y sostenerla, sin que quienes
 la usan salgan perjudicados.
 
-**Cómo usar este documento (para cualquier versión de Claude)**
+**Cómo usar este documento (para cualquier IA que continúe el trabajo)**
 
 - Antes de proponer algo que toque precios, anuncios, permisos, datos de usuarios o la
   publicación, lee las secciones 1 y 2. Son los límites.
@@ -64,12 +65,19 @@ descarta, por rentable que parezca.
 
 | Etapa | Qué es | Para quién | Puerta para pasar a la siguiente |
 |---|---|---|---|
-| 0 | Uso propio | Ismael | Deuda de pruebas D1–D9 cerrada (plan maestro, 2.3). Bloque B corregido. |
+| 0 | Uso propio | Ismael | Pruebas pendientes cerradas (plan maestro, tabla 2.4), en especial la versión final abierta en un celular. Copia de seguridad hecha. |
 | 1 | Prueba entre conocidos, por APK | 2 a 10 personas | 5 personas la usan 14 días. Al menos 3 instalaron sin ayuda. Ningún dato perdido. Lista de bancos que faltan. |
 | 2 | Prueba cerrada en Play | 12 a 30 personas | 12 inscritos 14 días seguidos (regla de Google). Sin cierres inesperados graves. La declaración de permisos fue aceptada. |
 | 3 | Publicada en Play, gratis, solo Perú | Público | 60 días publicada. Nota de 4,2 o más con al menos 20 reseñas. Menos del 1% de sesiones con cierre inesperado. Ismael dedica menos de 4 horas por semana a soporte. |
 | 4 | Primer ingreso | Público | Ver sección 5: se prueba un camino de ingreso sin tocar lo gratis. Puerta: al menos 2 de cada 100 usuarios activos pagan, y la nota no baja. |
 | 5 | Crecer | Público y negocios | Decisión de Ismael: cuánto tiempo quiere darle y si suma a otra persona. |
+
+**Dónde estamos (16 nov 2026, noche): entrando a la etapa 1.** Ismael decidió repartir la
+versión 0.9.0 a su familia antes de cerrar del todo la puerta de la etapa 0: quedan pruebas
+pendientes (plan maestro, tabla 2.4) y todavía no existe la copia de seguridad. Se acepta
+porque son pocas personas de confianza y están avisadas, pero tiene un costo: **la etapa 1
+no se amplía a más gente, ni se pasa a la etapa 2, hasta que exista la copia de seguridad y
+la versión final se haya visto funcionar en un celular.**
 
 **Regla de retroceso:** si en cualquier etapa la nota cae por debajo de 4,0, aparece un
 error que pierde datos, o Google manda una advertencia, se detiene todo lo nuevo y se
@@ -91,7 +99,7 @@ proyecto.**
 |---|---|---|
 | **A · Completa** | Yape + SMS del banco por notificación + correo | Primer intento. |
 | **B · Sin SMS** | Yape + correo. El banco se anota por su correo o a mano. | Si Google objeta leer el SMS desde la notificación (su política dice que no se obtengan esos datos "por métodos alternativos"). |
-| **C · Sin correo** | Yape + SMS del banco. Sin conexión a Gmail. | Si la verificación de Google para Gmail no se consigue o exige la revisión de pago (plan maestro, bloque G). |
+| **C · Sin correo** | Yape + SMS del banco. Sin conexión a Gmail. | Si la verificación de Google para Gmail no se consigue o exige la revisión de pago (plan maestro, bloque 6). |
 | **D · Mínima** | Solo notificaciones de billeteras, o solo registro manual con un asistente rápido | Si Google objeta el acceso a notificaciones en sí. |
 
 En todos los casos, **la versión completa sigue existiendo como APK** fuera de la tienda,
@@ -100,7 +108,7 @@ compilación (en Flutter se llaman "flavors"): una sola app que se arma de dos m
 
 **Condición para que esto funcione:** cada fuente (SMS por notificación, correo, cada banco)
 debe poder apagarse con una sola línea, sin tocar el resto. Hoy el correo ya está separado;
-falta separar igual el SMS. Es una tarea para el bloque C del plan maestro.
+falta separar igual el SMS. Es una tarea del bloque 4 del plan maestro.
 
 **Si Google rechaza, en este orden:**
 
@@ -157,12 +165,16 @@ vayan agregando. Cobrar por banco castigaría justo a quien más necesita la app
 **Candidatas a "Pro"** (todas son funciones que hoy no existen):
 
 - Varias monedas a la vez (soles y dólares).
-- Presupuestos por categoría con avisos, y metas de ahorro sin límite.
 - Copia de seguridad automática y cifrada en el Google Drive **de la propia persona**.
 - Reportes en PDF del mes, listos para compartir.
 - Varios perfiles en un mismo celular (personal y negocio).
 - Widget para la pantalla de inicio con "Disponible por día".
 - Temas y colores extra.
+
+**Ya no pueden ser "Pro":** gastos fijos, presupuestos por categoría y metas de ahorro. Se
+hicieron en la Fase 4 y hoy son gratis; por la promesa 1 se quedan gratis. Lo mismo vale
+para cualquier función que se entregue gratis de aquí en adelante: **antes de programar algo
+nuevo, decidir si nace gratis o nace "Pro"**, porque después no se puede cambiar.
 
 **Cómo elegir:** antes de programar una función Pro, preguntar a 5 usuarios reales si
 pagarían por ella. Si menos de 2 dicen que sí, no es Pro: o va gratis, o no va.
@@ -176,6 +188,11 @@ La app le pregunta a Play si esa cuenta tiene la compra, y con eso basta; por es
 hace falta crear usuarios. Debe existir el botón "Restaurar compra" para quien cambia de
 celular. Alguien podría saltarse el pago con trucos: se acepta. Perseguirlo exigiría un
 servidor y castigaría a los honestos.
+
+**El código y el pago:** si el repositorio se hace público, saltarse el pago es fácil para
+cualquiera que sepa compilar. Mientras "Pro" sea una posibilidad, conviene mantener el
+código privado (hoy lo está) o aceptar ese costo a cambio de la confianza que da el código
+abierto. Es una decisión de Ismael; no se toma por descuido.
 
 **La versión APK** no puede usar el cobro de Google. Dos opciones: (a) el APK es la versión
 gratis y Pro solo existe en Play; (b) el APK trae todo gratis mientras sea "versión de
@@ -261,7 +278,7 @@ que Ismael tiene que averiguar con alguien que sí lo sea **antes de cobrar el p
 Cada banco nuevo hoy exige mensajes reales, un lector, pruebas y publicar una versión. Para
 que eso no frene el crecimiento:
 
-1. **Ordenar el código por "fuentes"** (plan maestro, bloque E): cada banco, un archivo con
+1. **Ordenar el código por "fuentes"** (plan maestro, bloque 4): cada banco, un archivo con
    su nombre, su app, sus remitentes y sus lectores.
 2. **Botón "Compartir este mensaje"** en "Mensajes que no entendí": tapa solo los números
    largos (cuentas, celulares, documentos), le muestra a la persona exactamente qué se va a
@@ -308,12 +325,12 @@ falla.
 | I3 | Yape o un banco cambia sus avisos | Suben los "Mensajes que no entendí"; reseñas "ya no anota" | Lector nuevo junto al viejo, versión rápida | Formatos actualizables (7.2, punto 4) |
 | I4 | Android oculta o bloquea las notificaciones | Avisos que llegan vacíos tras actualizar Android | Usar otros campos de la notificación; registro rápido guiado | Correo como fuente principal; importar el estado de cuenta |
 | I5 | Yape o un banco pide retirar la app | Carta o reclamo de marca | Quitar nombres y logos de la ficha; explicar que solo lee avisos del propio usuario | Dejar esa fuente como "avanzada" o solo en APK |
-| I6 | Google cierra las contraseñas de aplicación | El correo deja de conectar | Botón de Google (plan maestro, bloque G) | Publicar sin correo (camino C) |
+| I6 | Google cierra las contraseñas de aplicación | El correo deja de conectar | Botón de Google (plan maestro, bloque 6) | Publicar sin correo (camino C) |
 | I7 | Un error pierde o daña datos | Reportes de datos borrados | Detener el lanzamiento por tramos; versión de arreglo en 48 horas | Herramienta de recuperación desde la copia; explicar con honestidad qué pasó |
 | I8 | Reseñas malas en cadena | Nota bajo 4,0 | Regla de retroceso (sección 3): arreglar la causa principal | Responder a cada una; pedir que actualicen su reseña tras el arreglo |
 | I9 | Nadie paga | Menos de 1 de cada 100 tras 60 días | Revisar qué es Pro y el precio, una vez | Mover el esfuerzo a negocios (M4) o dejarla gratis |
 | I10 | Aparece un competidor grande | Otra app hace lo mismo | Reforzar lo que no pueden copiar fácil: sin servidor, sin anuncios, hecha para Perú | Especializarse (negocios pequeños, o un grupo concreto) |
-| I11 | Se pierde la llave de firma | No se puede firmar una actualización | Usar la copia guardada (plan maestro, bloque C) | Con "Play App Signing" activo, pedir a Google restablecer la llave de subida; activarlo desde el primer día |
+| I11 | Se pierde la llave de firma | No se puede firmar una actualización | Usar la copia guardada (hoy hay una sola, en un USB; falta la segunda) | Con "Play App Signing" activo, pedir a Google restablecer la llave de subida; activarlo desde el primer día |
 | I12 | Ismael se queda sin tiempo | Semanas sin responder soporte | Modo mantenimiento: solo arreglos, sin funciones nuevas, aviso en la app | Sumar a alguien de confianza o abrir el código a colaboradores |
 | I13 | Cambia una regla de Google | Correo de Play Console con fecha límite | Leerlo el mismo día y anotar la fecha en `PENDIENTES.md` | Si no se llega a tiempo, quitar la función afectada antes de la fecha, no después |
 | I14 | Un usuario culpa a la app por un error de dinero | Reclamo directo | Disculparse, revisar el aviso, corregir el lector | Los términos de uso (sección 6) y el estado "por revisar" recuerdan que la app ayuda, no reemplaza revisar |
@@ -364,12 +381,14 @@ Si después de las cinco hay duda: elegir el camino que deja más puertas abiert
 
 Se suman al orden del plan maestro; no lo reemplazan.
 
-- [ ] Bloque C: separar "SMS por notificación" para poder apagarlo con una línea, y preparar
-      las dos formas de armar la app (tienda y APK).
-- [ ] Bloque C: botón "Enviar comentario" y botón "Compartir este mensaje" (con los números
-      tapados y vista previa).
+- [ ] Plan maestro, bloque 4: separar "SMS por notificación" para poder apagarlo con una
+      línea, y preparar las dos formas de armar la app (tienda y APK).
+- [ ] Plan maestro, bloque 3: botón "Enviar comentario" y botón "Compartir este mensaje" (con
+      los números tapados y vista previa).
 - [ ] Antes de la etapa 2: página del proyecto con la política de privacidad y los términos
       de uso; correo del proyecto.
+- [ ] Antes de ampliar la etapa 1: copia de seguridad (plan maestro, bloque 2) y la versión
+      final probada en un celular.
 - [ ] Antes de la etapa 3: activar "Play App Signing"; ayuda dentro de la app.
 - [ ] Antes de la etapa 4: Ismael consulta impuestos y cuenta de cobro; elegir funciones Pro
       preguntando a usuarios reales.

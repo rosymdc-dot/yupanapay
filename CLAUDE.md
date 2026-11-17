@@ -1,12 +1,19 @@
-# YupanaPay · Instrucciones para Claude
+# YupanaPay · Instrucciones para Claude y para cualquier otra IA
 
-Este archivo lo lee Claude Code al abrir el proyecto. Resume cómo se trabaja aquí.
+Este archivo lo lee Claude Code al abrir el proyecto. Resume cómo se trabaja aquí. **Vale
+igual para cualquier otra inteligencia artificial** que continúe el trabajo: Ismael puede
+usar una distinta en cada sesión, y ninguna recuerda lo que hizo la anterior.
 Antes de hacer cualquier cosa, lee también `docs/PENDIENTES.md` (qué falta y qué sigue) y
 las primeras entradas de `docs/CAMBIOS.md` (qué se hizo último).
 
 **Si es tu primera sesión en este proyecto, lee completo `docs/PLAN_MAESTRO.md`:** tiene el
 estado revisado, el orden de trabajo, los errores que es fácil cometer y el plan para que
-otras personas puedan instalar la app. Empieza cada sesión con `git pull`.
+otras personas puedan instalar la app, y qué hacer cuando algo falla (sección 6). Empieza
+cada sesión con `git pull`. El mensaje para arrancar una sesión con una IA nueva está en
+`docs/PROMPT_PARA_CONTINUAR.md`.
+
+**Ya hay otras personas usando la app** (la familia de Ismael, versión 0.9.0). Un cambio de
+tabla sin su migración, o un instalador firmado con otra llave, les hace perder sus datos.
 
 Antes de proponer algo sobre precios, anuncios, permisos, datos de usuarios o la publicación
 en tiendas, lee `docs/ESTRATEGIA_DE_CRECIMIENTO.md`: sus secciones 1 y 2 son límites que no
@@ -112,7 +119,7 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   avisos, correos, montos o nombres. La lista de espera de avisos (Kotlin) va cifrada.
 - Contraste WCAG AA: usar las variantes "Texto" de los colores para texto pequeño.
 
-## Para la Fase 2 (antes de escribir código)
+## Para la Fase 2 (historial: esa fase ya está hecha; sus criterios siguen valiendo para cada banco nuevo)
 
 - Pide a Ismael los mensajes reales que haya juntado (notificaciones de Yape al recibir y al
   pagar; SMS o avisos del Banco de la Nación por depósito, retiro y compra; Cuenta DNI).

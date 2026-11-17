@@ -177,6 +177,8 @@ Carpeta: `test/`
 | `docs/CAMBIOS.md` | Registro de cada modificación. |
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
 | `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
+| `AGENTS.md` | Aviso corto para las IA que buscan ese nombre al abrir el proyecto; remite a `CLAUDE.md` y al plan. |
+| `docs/PROMPT_PARA_CONTINUAR.md` | Mensaje que Ismael pega al empezar una sesión con una IA nueva. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
 | `docs/SEGURIDAD.md` | Qué protege la app, qué no, qué consejos de seguridad web no aplican (y cuándo aplicarían) y cómo avisar de una falla. |
 | `docs/GUIA_INSTALACION.md` | Pasos, en simple, para que otra persona instale el APK de prueba y active el registro automático. |
