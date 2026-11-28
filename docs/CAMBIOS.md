@@ -42,6 +42,24 @@ usar otras IA. **No se cambió código.**
 - **Archivos modificados:** `docs/PLAN_MAESTRO.md`, `docs/ESTRATEGIA_DE_CRECIMIENTO.md`,
   `CLAUDE.md`, `docs/PENDIENTES.md`, `docs/ARCHIVOS.md`.
 
+## 2026-11-28 · Primera instalación en otro celular: Play Protect bloquea el APK
+
+Solo documentos; no se tocó código.
+
+- El compañero de proyecto de Ismael no pudo instalar el APK desde WhatsApp en su Redmi
+  13C (Android 15, HyperOS 2). Leyendo el registro del celular: el archivo llegó completo
+  (mismo MD5 que el original), Play Protect lo analizó como sano, pero lo **rechazó** por
+  la "protección mejorada contra fraudes" de Google: bloquea apps que llegan por WhatsApp,
+  navegador o archivos y piden leer notificaciones. Le pasará a cualquier Android, no solo
+  a Xiaomi.
+- Se instaló por cable desde la computadora de Ismael (Google no aplica ese bloqueo ahí).
+  En Xiaomi hizo falta además activar "Instalar vía USB". La app abre sin errores.
+- `docs/GUIA_INSTALACION.md`: nueva sección con las dos salidas (instalar por cable o
+  apagar Play Protect un momento y volver a encenderlo).
+- `docs/PENDIENTES.md`: lo que falta probar en ese celular y la decisión sobre Play Store.
+- **Probado:** instalación por cable y que la app abre. **No probado:** bienvenida, permiso
+  de notificaciones, un Yape real ni el funcionamiento con la app cerrada en ese celular.
+
 ## 2026-11-16 · Documentos al día antes de repartir la app
 
 Solo documentos, sin tocar código (no hizo falta volver a correr las pruebas).

@@ -22,6 +22,29 @@ Funciona en celulares **Android**. No funciona en iPhone.
    **Más detalles** y luego **Instalar de todas formas**. Sale porque la app todavía no
    está en Play Store.
 
+### Si dice "No se pudo instalar" o "Se bloqueó para protegerte"
+
+Es lo más probable. Google bloquea las apps que llegan por WhatsApp, por el navegador o
+como archivo descargado si piden **leer notificaciones**, porque las apps de estafa usan
+ese permiso para robar códigos del banco. YupanaPay lo pide solo para anotar tus Yape, pero
+Google no lo distingue. El archivo no está dañado. Hay dos salidas:
+
+**A · Que Ismael la instale desde su computadora** (lo más limpio):
+
+1. En el celular, activa las opciones de desarrollador: Ajustes > **Sobre el teléfono** >
+   toca 7 veces **Número de compilación** (en Xiaomi: **Versión de HyperOS** o **de MIUI**).
+2. En Ajustes > (Sistema o **Ajustes adicionales**) > **Opciones de desarrollador**,
+   activa **Depuración USB**. En **Xiaomi** activa también **Instalar vía USB** (pide la
+   cuenta Xiaomi).
+3. Conecta el celular por cable a la computadora de Ismael y acepta "¿Permitir depuración
+   por USB?". Él la instala. Después puedes apagar la depuración: la app sigue funcionando.
+
+**B · Apagar Play Protect solo un momento:**
+
+1. **Play Store** > tu foto de perfil > **Play Protect** > la tuerca ⚙.
+2. Apaga **Analizar apps con Play Protect**, instala el archivo y **vuelve a encenderlo
+   enseguida**. Así el celular sigue protegido contra apps peligrosas de verdad.
+
 ## Paso 2 · Primeros pasos en la app
 
 1. Abre YupanaPay y sigue la bienvenida: tu nombre, tu moneda y, si quieres, un PIN de 6
