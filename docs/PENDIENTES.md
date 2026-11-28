@@ -29,8 +29,8 @@ llave propia), junto con `Como-instalar.md`.
       Protect la rechaza (`INSTALL_FAILED_VERIFICATION_FAILURE`) por la "protección mejorada
       contra fraudes" (app de WhatsApp/navegador + permiso de leer notificaciones). El
       archivo llegó completo (mismo MD5). La guía ya explica las dos salidas.
-- [ ] Probar en ese Redmi: permiso de notificaciones ("ajuste restringido" en HyperOS),
-      un Yape real y que siga anotando con la app cerrada (Xiaomi suele cortar apps en
+- [ ] Probar en ese Redmi: ~~permiso de notificaciones~~ (dado y comprobado por cable el
+      28 nov, junto con batería "Sin restricciones" e inicio automático), un Yape real y que siga anotando con la app cerrada (Xiaomi suele cortar apps en
       segundo plano: "Ahorro de batería > Sin restricciones" y "Inicio automático").
 - [ ] Averiguar si una **actualización** enviada por WhatsApp también la bloquea Play
       Protect (hoy solo se comprobó la primera instalación).
