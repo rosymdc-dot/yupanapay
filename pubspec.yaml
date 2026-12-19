@@ -18,7 +18,7 @@ dependencies:
   # Gestión de estado
   flutter_riverpod: ^2.5.1
   # Navegación entre pantallas
-  go_router: ^14.2.0
+  go_router: ^18.2.1
   # Gráficos interactivos (versión 0.69.x fijada a propósito para evitar cambios de API)
   fl_chart: ^0.69.0
   # Tipografía Nunito
