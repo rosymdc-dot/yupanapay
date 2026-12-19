@@ -4,9 +4,54 @@ App Android de finanzas personales para Perú. Anota tus ingresos y gastos, y re
 los que llegan por avisos de Yape y del Banco de la Nación. Todo se guarda **solo en tu
 celular, cifrado**: no hay servidor ni cuentas de usuario.
 
-**Estado (noviembre de 2026):** versión 0.9.0, en prueba con familiares y amigos. Se reparte
+**Estado (diciembre de 2026):** versión 0.9.0, en prueba con familiares y amigos. Se reparte
 como instalador (APK); todavía no está publicada en ninguna tienda. Si te pasaron el
 instalador, sigue [docs/GUIA_INSTALACION.md](docs/GUIA_INSTALACION.md).
+
+---
+
+## 👋 ¿Acabas de clonar esto? Empieza aquí
+
+**Si vas a programar:** no tienes que adivinar nada. Sigue
+**[docs/EMPEZAR_AQUI.md](docs/EMPEZAR_AQUI.md)** — instala Git y Flutter desde cero, clona el
+proyecto, baja los paquetes y corre la app, paso a paso y en orden.
+
+Resumen rápido, si ya tienes Flutter 3.50:
+
+```bash
+git clone https://github.com/ismaelherrera2026/yupanapay.git
+cd yupanapay
+flutter pub get      # baja los paquetes del proyecto (no están en el repositorio)
+flutter analyze      # debe dar 0 errores y 0 advertencias
+flutter test         # deben pasar todas
+flutter run          # con un celular Android conectado por USB
+```
+
+**Si eres una inteligencia artificial** (Claude, ChatGPT, Gemini, Copilot u otra) y te
+pidieron continuar este proyecto: lee en este orden
+[`AGENTS.md`](AGENTS.md) → [`CLAUDE.md`](CLAUDE.md) →
+[`docs/PLAN_MAESTRO.md`](docs/PLAN_MAESTRO.md) → [`docs/PENDIENTES.md`](docs/PENDIENTES.md).
+En [`docs/PROMPT_PARA_CONTINUAR.md`](docs/PROMPT_PARA_CONTINUAR.md) está el mensaje exacto
+que conviene pegar al empezar una sesión nueva. Ninguna IA recuerda las sesiones anteriores:
+**todo el contexto vive en estos archivos `.md`, no en una conversación.**
+
+### Mapa de los documentos
+
+| Archivo | Qué contiene | Cuándo leerlo |
+|---|---|---|
+| [`AGENTS.md`](AGENTS.md) | Resumen de las reglas para cualquier IA | Primero, siempre |
+| [`CLAUDE.md`](CLAUDE.md) | Reglas de trabajo, comandos y decisiones ya tomadas | Antes de tocar código |
+| [`docs/EMPEZAR_AQUI.md`](docs/EMPEZAR_AQUI.md) | Instalar todo en una computadora nueva | Al clonar |
+| [`docs/PLAN_MAESTRO.md`](docs/PLAN_MAESTRO.md) | Estado, orden de trabajo, riesgos y qué hacer si algo falla | Primera sesión, completo |
+| [`docs/PENDIENTES.md`](docs/PENDIENTES.md) | Qué falta, al día | Siempre |
+| [`docs/CAMBIOS.md`](docs/CAMBIOS.md) | Historial de cada cambio, del más nuevo al más viejo | Para ponerse al corriente |
+| [`docs/ARCHIVOS.md`](docs/ARCHIVOS.md) | Qué hace cada archivo del código | Antes de abrir un archivo |
+| [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md) | Qué protege la app y qué no | Antes de tocar PIN, cifrado o correo |
+| [`docs/GUIA_INSTALACION.md`](docs/GUIA_INSTALACION.md) | Instalar el APK en un celular | Al repartir una versión |
+| [`docs/ESTRATEGIA_DE_CRECIMIENTO.md`](docs/ESTRATEGIA_DE_CRECIMIENTO.md) | Cómo se piensa publicar y crecer | Antes de decidir sobre tiendas o dinero |
+| [`docs/PROMPT_PARA_CONTINUAR.md`](docs/PROMPT_PARA_CONTINUAR.md) | Mensaje para arrancar con una IA nueva | Al empezar una sesión |
+
+---
 
 ## Qué hace hoy
 

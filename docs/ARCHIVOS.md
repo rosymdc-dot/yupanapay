@@ -181,6 +181,7 @@ Carpeta: `test/`
 | `docs/PROMPT_PARA_CONTINUAR.md` | Mensaje que Ismael pega al empezar una sesión con una IA nueva. |
 | `docs/PLAN_MAESTRO.md` | Plan general: estado revisado, orden de trabajo, riesgos, errores probables y cómo llegar a que otros instalen la app. |
 | `docs/SEGURIDAD.md` | Qué protege la app, qué no, qué consejos de seguridad web no aplican (y cuándo aplicarían) y cómo avisar de una falla. |
+| `docs/EMPEZAR_AQUI.md` | Instalar Git, Flutter y el proyecto desde cero en una computadora nueva, y bajar sus paquetes. |
 | `docs/GUIA_INSTALACION.md` | Pasos, en simple, para que otra persona instale el APK de prueba y active el registro automático. |
 | `android/app/build.gradle.kts` | Configura cómo se arma la app para Android: identificador, versión y firma con la llave propia (leída de `android/key.properties`). |
 | `.github/dependabot.yml` | Le pide a GitHub que revise cada semana los paquetes de Dart y de Android y avise si alguno tiene una falla conocida. |

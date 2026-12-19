@@ -4,6 +4,24 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-19 · Guía para instalar desde cero y README para quien clone el proyecto
+
+Preparación para abrir el repositorio a otras personas. **No se cambió código.**
+
+- **Nuevo `docs/EMPEZAR_AQUI.md`:** instalar Git, Flutter y Android Studio desde cero en una
+  computadora nueva (Windows, macOS y Linux), clonar el proyecto, bajar sus paquetes con
+  `flutter pub get`, correr la app en un celular, y una tabla de problemas frecuentes.
+  Los paquetes no están en el repositorio a propósito: se bajan con ese comando.
+- **`README.md`:** sección nueva al inicio con los primeros pasos para quien clona, las
+  instrucciones para una IA que continúe el trabajo, y una tabla con el mapa de todos los
+  documentos `.md` y cuándo leer cada uno.
+- **`docs/ARCHIVOS.md`:** agregado el documento nuevo.
+- **Revisión previa a abrir el repositorio:** se buscó en los archivos y en todo el historial
+  de Git nombres completos, celulares, números de cuenta, correos reales, contraseñas y
+  archivos de firma. No se encontró ninguno: las pruebas usan nombres inventados y `XXXX`.
+- **Probado:** la revisión del repositorio y del historial. **No probado:** nada en un
+  celular; no se tocó código.
+
 ## 2026-11-16 · Plan maestro reescrito y mensaje para continuar con cualquier IA
 
 Hecho desde el chat de Claude (modelo Fable 5.2), a pedido de Ismael, que desde ahora puede
