@@ -1,7 +1,8 @@
 // Qué hace: pantalla "CORREO" (se abre desde Ajustes). Permite conectar una cuenta de Gmail
 //           con una "contraseña de aplicación" para que la app lea SOLO los correos de Yape
-//           y del Banco de la Nación. Explica qué hace y qué no, muestra si está conectado,
-//           y deja revisar ahora o desconectar.
+//           y del Banco de la Nación. Explica qué hace y qué no, muestra si está conectado o
+//           si Gmail ya no acepta la contraseña, y deja revisar ahora, reconectar o
+//           desconectar.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,9 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
   final _usuario = TextEditingController();
   final _clave = TextEditingController();
   bool _ocupado = false;
+
+  /// True cuando la persona tocó "Reconectar" y se le muestran los campos.
+  bool _reconectando = false;
   String? _error;
 
   @override
@@ -57,6 +61,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
     try {
       await ref.read(accionesAvisosProvider).conectarCorreo(_usuario.text, _clave.text);
       _clave.clear();
+      _reconectando = false;
       if (!mounted) return;
       mostrarAviso(context, '¡Correo conectado!', tipo: TipoAviso.exito);
     } on ErrorDeCorreo catch (error) {
@@ -90,12 +95,62 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
     }
   }
 
+  /// Muestra los campos para escribir una contraseña nueva, con el correo ya puesto.
+  void _reconectar() => setState(() {
+        _usuario.text = ref.read(ajustesProvider).correoUsuario;
+        _reconectando = true;
+        _error = null;
+      });
+
   Future<void> _desconectar() async {
     await ref.read(accionesAvisosProvider).desconectarCorreo();
     if (!mounted) return;
-    setState(() => _error = null);
+    setState(() {
+      _reconectando = false;
+      _error = null;
+    });
     mostrarAviso(context, 'Correo desconectado. La contraseña se borró del celular.', tipo: TipoAviso.exito);
   }
+
+  /// Los pasos y los campos para conectar (o reconectar) una cuenta.
+  List<Widget> _formulario() => [
+        const TituloSeccion('Cómo conectarlo'),
+        const _Paso(numero: 1, texto: 'En tu cuenta de Google, activa la "Verificación en dos pasos" (en Seguridad).'),
+        const _Paso(
+          numero: 2,
+          texto: 'Entra a myaccount.google.com/apppasswords, escribe un nombre (por ejemplo '
+              '"YupanaPay") y toca "Crear". Google te mostrará una contraseña de 16 letras.',
+        ),
+        const _Paso(numero: 3, texto: 'Escribe aquí tu correo y esa contraseña, y toca "Conectar".'),
+        const SizedBox(height: Espacio.m),
+        CampoTexto(
+          controlador: _usuario,
+          etiqueta: 'Tu correo de Gmail',
+          pista: 'tucorreo@gmail.com',
+          icono: Icons.alternate_email,
+          teclado: TextInputType.emailAddress,
+          alCambiar: (_) => setState(() {}),
+        ),
+        const SizedBox(height: Espacio.m),
+        CampoTexto(
+          controlador: _clave,
+          etiqueta: 'Contraseña de aplicación',
+          pista: '16 letras, como abcd efgh ijkl mnop',
+          icono: Icons.key_outlined,
+          oculto: true,
+          alCambiar: (_) => setState(() {}),
+        ),
+        const SizedBox(height: Espacio.l),
+        BotonPrincipal(
+          texto: _ocupado ? 'Conectando…' : 'Conectar',
+          icono: Icons.link_rounded,
+          alPresionar: _puedeConectar ? _conectar : null,
+        ),
+        const DatoDidactico(
+          'No escribas aquí la contraseña con la que entras a Gmail: no va a funcionar. '
+          'Tiene que ser la "contraseña de aplicación" que crea Google.',
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +158,12 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
     final textos = Theme.of(context).textTheme;
     final ajustes = ref.watch(ajustesProvider);
     final conectado = ajustes.tieneCorreo;
+    final rechazada = conectado && ajustes.correoClaveRechazada;
+    final (icono, color, titulo) = rechazada
+        ? (Icons.error_outline, c.gastoTexto, 'Gmail ya no acepta la contraseña')
+        : conectado
+            ? (Icons.mark_email_read_outlined, c.ingresoTexto, 'Conectado')
+            : (Icons.mail_outline, c.textoSecundario, 'Sin conectar');
 
     return Scaffold(
       appBar: AppBar(
@@ -120,17 +181,13 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
               Tarjeta(
                 child: Row(
                   children: [
-                    Icon(
-                      conectado ? Icons.mark_email_read_outlined : Icons.mail_outline,
-                      color: conectado ? c.ingresoTexto : c.textoSecundario,
-                      size: 32,
-                    ),
+                    Icon(icono, color: color, size: 32),
                     const SizedBox(width: Espacio.m),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(conectado ? 'Conectado' : 'Sin conectar', style: textos.titleMedium),
+                          Text(titulo, style: textos.titleMedium),
                           Text(
                             conectado
                                 ? ajustes.correoUsuario
@@ -153,6 +210,24 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                     Expanded(child: Text(_error!, style: TextStyle(color: c.gastoTexto, fontSize: 15))),
                   ],
                 ),
+              ],
+              if (rechazada) ...[
+                const SizedBox(height: Espacio.m),
+                Text(
+                  'Suele pasar al borrar la contraseña de aplicación o al cambiar la de tu cuenta '
+                  'de Google. Lo que ya está anotado sigue en tu celular. Si reconectas esta misma '
+                  'cuenta, la app también anota lo que llegó mientras tanto.',
+                  style: textos.bodyMedium,
+                ),
+                const SizedBox(height: Espacio.l),
+                if (_reconectando)
+                  ..._formulario()
+                else
+                  BotonPrincipal(
+                    texto: 'Reconectar',
+                    icono: Icons.link_rounded,
+                    alPresionar: _ocupado ? null : _reconectar,
+                  ),
               ],
               const TituloSeccion('¿Para qué sirve?'),
               Text(
@@ -188,42 +263,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                     'bórrala desde tu cuenta de Google si dejas de usar la app.',
               ),
               if (!conectado) ...[
-                const TituloSeccion('Cómo conectarlo'),
-                const _Paso(numero: 1, texto: 'En tu cuenta de Google, activa la "Verificación en dos pasos" (en Seguridad).'),
-                const _Paso(
-                  numero: 2,
-                  texto: 'Entra a myaccount.google.com/apppasswords, escribe un nombre (por ejemplo '
-                      '"YupanaPay") y toca "Crear". Google te mostrará una contraseña de 16 letras.',
-                ),
-                const _Paso(numero: 3, texto: 'Escribe aquí tu correo y esa contraseña, y toca "Conectar".'),
-                const SizedBox(height: Espacio.m),
-                CampoTexto(
-                  controlador: _usuario,
-                  etiqueta: 'Tu correo de Gmail',
-                  pista: 'tucorreo@gmail.com',
-                  icono: Icons.alternate_email,
-                  teclado: TextInputType.emailAddress,
-                  alCambiar: (_) => setState(() {}),
-                ),
-                const SizedBox(height: Espacio.m),
-                CampoTexto(
-                  controlador: _clave,
-                  etiqueta: 'Contraseña de aplicación',
-                  pista: '16 letras, como abcd efgh ijkl mnop',
-                  icono: Icons.key_outlined,
-                  oculto: true,
-                  alCambiar: (_) => setState(() {}),
-                ),
-                const SizedBox(height: Espacio.l),
-                BotonPrincipal(
-                  texto: _ocupado ? 'Conectando…' : 'Conectar',
-                  icono: Icons.link_rounded,
-                  alPresionar: _puedeConectar ? _conectar : null,
-                ),
-                const DatoDidactico(
-                  'No escribas aquí la contraseña con la que entras a Gmail: no va a funcionar. '
-                  'Tiene que ser la "contraseña de aplicación" que crea Google.',
-                ),
+                ..._formulario(),
               ] else ...[
                 const SizedBox(height: Espacio.l),
                 BotonPrincipal(
@@ -237,9 +277,12 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                   icono: Icons.link_off_rounded,
                   alPresionar: _ocupado ? null : _desconectar,
                 ),
-                const DatoDidactico(
-                  'La app revisa tu correo sola cada vez que la abres o vuelves a ella (como '
-                  'mucho cada 5 minutos). Con la app cerrada no lo revisa: lo hará al abrirla.',
+                DatoDidactico(
+                  rechazada
+                      ? 'Mientras Gmail no acepte la contraseña, la app no revisa tu correo sola. '
+                          'Puedes reconectar o tocar "Revisar el correo ahora" para probar otra vez.'
+                      : 'La app revisa tu correo sola cada vez que la abres o vuelves a ella (como '
+                          'mucho cada 5 minutos). Con la app cerrada no lo revisa: lo hará al abrirla.',
                 ),
               ],
             ],

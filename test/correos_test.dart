@@ -1,8 +1,10 @@
 // Qué hace: PRUEBAS de las partes 3B y 3C, con un correo "de mentira". Comprueban que un
 //           correo con diseño (HTML) se convierte a texto y se lee, que el correo del banco
 //           se junta con su SMS (un solo movimiento), que no se registra dos veces, que la
-//           publicidad se ignora, que solo cuentan los correos posteriores a conectar, y
-//           que la pantalla de Correo conecta, avisa de una contraseña mala y desconecta.
+//           publicidad se ignora, que solo cuentan los correos posteriores a conectar, que
+//           con muchos pendientes no se pierde ninguno aunque se corte a la mitad, qué pasa
+//           cuando Gmail anula la contraseña, y que la pantalla de Correo conecta, avisa de
+//           una contraseña mala, deja reconectar y desconecta.
 //           (La conexión real con Gmail solo se puede probar con una cuenta de verdad.)
 // Lenguaje: Dart (flutter_test + Drift).
 import 'package:drift/native.dart';
@@ -14,6 +16,7 @@ import 'package:yupanapay/datos/base_de_datos/base_de_datos.dart';
 import 'package:yupanapay/datos/cliente_correo.dart';
 import 'package:yupanapay/datos/registrador_avisos.dart';
 import 'package:yupanapay/datos/repositorio_drift.dart';
+import 'package:yupanapay/datos/repositorio_preferencias.dart';
 import 'package:yupanapay/datos/texto_de_correo.dart';
 import 'package:yupanapay/dominio/calculos.dart';
 import 'package:yupanapay/dominio/lectores_mensajes.dart';
@@ -66,14 +69,29 @@ const _smsEnviada = 'Efectuaste un(a) Transf. a Contacto en/via  Banca Movil de 
     'Si no reconoces la oper. llama al 5192000 Anexo 93120';
 const _yapeMio = 'Yape! ANA TORRES te envió un pago por S/ 4.00';
 
-/// Hace de Gmail: tiene una lista de correos y una contraseña correcta.
-class _GmailDePrueba implements ClienteCorreo {
-  static const claveCorrecta = 'abcdefghijklmnop';
+/// Hace de Gmail: tiene una lista de correos y una contraseña correcta. El número (UID) de
+/// cada correo es su puesto en la lista, empezando en 1.
+class _GmailDePrueba implements ClienteCorreo, BuzonDeCorreo {
+  String claveCorrecta = 'abcdefghijklmnop';
   final correos = <CorreoRecibido>[];
   bool sinInternet = false;
+  int vecesQueEntro = 0;
   int vecesQueBusco = 0;
+  final bajados = <int>[];
+
+  /// Si no es null, la conexión se corta al querer bajar este correo.
+  int? seCortaEn;
+
+  /// Algo que pasa justo después de bajar una tanda (por ejemplo, la persona desconecta).
+  Future<void> Function()? alBajar;
+
+  @override
+  int validez = 7;
+  @override
+  String get nombre => 'Todos';
 
   void _revisar(String clave) {
+    vecesQueEntro++;
     if (sinInternet) throw const ErrorDeCorreo(FallaDeCorreo.sinConexion);
     if (clave.replaceAll(' ', '') != claveCorrecta) throw const ErrorDeCorreo(FallaDeCorreo.claveIncorrecta);
   }
@@ -82,22 +100,70 @@ class _GmailDePrueba implements ClienteCorreo {
   Future<void> probar({required String usuario, required String clave}) async => _revisar(clave);
 
   @override
-  Future<List<CorreoRecibido>> buscar({
+  Future<T> conBuzon<T>({
     required String usuario,
     required String clave,
-    required DateTime desde,
+    required Future<T> Function(BuzonDeCorreo buzon) tarea,
   }) async {
     _revisar(clave);
+    return tarea(this);
+  }
+
+  @override
+  Future<List<int>> buscar(String criterio) async {
     vecesQueBusco++;
-    return [...correos];
+    final desde = int.tryParse(RegExp(r'^UID (\d+):').firstMatch(criterio)?.group(1) ?? '') ?? 1;
+    // Como el servidor de verdad: siempre devuelve al menos el último.
+    return [for (var uid = 1; uid <= correos.length; uid++) if (uid >= desde || uid == correos.length) uid];
+  }
+
+  @override
+  Future<List<({int? uid, int? peso})>> pesos(List<int> uids) async => [for (final uid in uids) (uid: uid, peso: 900)];
+
+  @override
+  Future<List<CorreoRecibido>> bajar(List<int> uids) async {
+    if (uids.contains(seCortaEn)) throw const ErrorDeCorreo(FallaDeCorreo.sinConexion);
+    bajados.addAll(uids);
+    await alBajar?.call();
+    return [for (final uid in uids) correos[uid - 1]];
+  }
+}
+
+/// Un registrador al que le falla la base de datos en el correo número [fallaEn].
+class _RegistradorQueFalla extends RegistradorAvisos {
+  _RegistradorQueFalla(super.bd);
+  int? fallaEn;
+  int _van = 0;
+
+  @override
+  Future<ResultadoAviso> procesar({
+    required String texto,
+    FuenteAviso? fuente,
+    required DateTime recibidoEn,
+    String? idAndroid,
+    String miNombre = '',
+    bool esCorreo = false,
+  }) {
+    if (++_van == fallaEn) throw StateError('no hay espacio');
+    return super.procesar(
+      texto: texto,
+      fuente: fuente,
+      recibidoEn: recibidoEn,
+      idAndroid: idAndroid,
+      miNombre: miNombre,
+      esCorreo: esCorreo,
+    );
   }
 }
 
 /// Guarda la contraseña en memoria (en el celular va al almacén cifrado).
 class _AlmacenDePrueba implements AlmacenClaveCorreo {
   String? clave;
+
+  /// Como el almacén de verdad cuando Android falla: responde "no hay", pero no borra nada.
+  bool fallaAlLeer = false;
   @override
-  Future<String?> leer() async => clave;
+  Future<String?> leer() async => fallaAlLeer ? null : clave;
   @override
   Future<void> guardar(String nueva) async => clave = nueva;
   @override
@@ -552,6 +618,259 @@ void main() {
     });
   });
 
+  group('Marca de avance y contraseña anulada', () {
+    late BaseDeDatos bd;
+    late _GmailDePrueba gmail;
+    late _AlmacenDePrueba almacen;
+    late _RegistradorQueFalla registrador;
+    late ProviderContainer app;
+
+    /// Abre la app con lo que haya guardado en la base de datos, como al encender el celular.
+    Future<void> abrirApp() async {
+      final guardado = await RepositorioPreferencias(bd).leerTodo();
+      registrador = _RegistradorQueFalla(bd);
+      app = ProviderContainer(
+        overrides: [
+          baseDeDatosProvider.overrideWithValue(bd),
+          clienteCorreoProvider.overrideWithValue(gmail),
+          almacenClaveCorreoProvider.overrideWithValue(almacen),
+          registradorAvisosProvider.overrideWithValue(registrador),
+          ajustesInicialesProvider.overrideWithValue(Ajustes.desdeGuardado(guardado)),
+        ],
+      );
+    }
+
+    Future<void> cerrarYAbrir() async {
+      app.dispose();
+      await abrirApp();
+    }
+
+    setUp(() async {
+      bd = BaseDeDatos(NativeDatabase.memory());
+      gmail = _GmailDePrueba();
+      almacen = _AlmacenDePrueba();
+      await abrirApp();
+      await app.read(accionesAvisosProvider).conectarCorreo('ejemplo@gmail.com', gmail.claveCorrecta);
+    });
+    tearDown(() async {
+      app.dispose();
+      await bd.close();
+    });
+
+    /// Llegan [cuantos] correos de pagos distintos, uno por segundo.
+    void llegan(int cuantos) {
+      for (var i = 0; i < cuantos; i++) {
+        final n = gmail.correos.length + 1;
+        gmail.correos.add(CorreoRecibido(
+          id: 'correo|$n',
+          fuente: FuenteAviso.yape,
+          asunto: 'Constancia',
+          textos: [_correoYape.replaceFirst('55667788', '${70000000 + n}')],
+          fecha: DateTime.now().add(Duration(seconds: n)),
+        ));
+      }
+    }
+
+    Future<int?> leer({bool aMano = true}) => app.read(accionesAvisosProvider).recogerCorreos(aunqueSeaPronto: aMano);
+    Future<int> registrados() async => (await RepositorioDrift(bd).obtenerMovimientos()).length;
+    Ajustes ajustes() => app.read(ajustesProvider);
+    final esFallaDeCorreo = isA<ErrorDeCorreo>();
+
+    test('con 100 pendientes se registran los 100, y después solo se bajan los nuevos', () async {
+      llegan(100);
+      expect(await leer(), 100);
+      expect(await registrados(), 100);
+      expect(ajustes().correoMarca, '7|100|Todos');
+
+      await cerrarYAbrir();
+      gmail.bajados.clear();
+      expect(await leer(), 0);
+      expect(gmail.bajados, isEmpty);
+      llegan(2);
+      expect(await leer(), 2);
+      expect(gmail.bajados, [101, 102]);
+    });
+
+    test('si se corta el internet a la mitad, la próxima vez sigue sin perder ni repetir', () async {
+      llegan(100);
+      gmail.seCortaEn = 50;
+      await expectLater(leer(), throwsA(esFallaDeCorreo));
+      expect(await registrados(), 40);
+      expect(ajustes().correoMarca, '7|40|Todos');
+      expect(ajustes().correoClaveRechazada, isFalse);
+
+      gmail.seCortaEn = null;
+      await cerrarYAbrir();
+      expect(await leer(), 60);
+      expect(await registrados(), 100);
+    });
+
+    test('si falla la base de datos a media tanda, la marca no avanza y nada se duplica', () async {
+      llegan(30);
+      registrador.fallaEn = 25; // el quinto de la segunda tanda
+      await expectLater(leer(), throwsA(esFallaDeCorreo));
+      expect(await registrados(), 24);
+      expect(ajustes().correoMarca, '7|20|Todos', reason: 'la segunda tanda no quedó completa');
+      expect(await leer(), 6);
+      expect(await registrados(), 30);
+    });
+
+    test('si Gmail vuelve a numerar el buzón, se repasa todo y no se duplica nada', () async {
+      llegan(25);
+      await leer();
+      gmail.validez = 8;
+      llegan(1);
+      expect(await leer(), 1);
+      expect(await registrados(), 26);
+      expect(ajustes().correoMarca, '8|26|Todos');
+    });
+
+    test('quien actualiza la app no tiene marca: se repasa desde que conectó sin repetir', () async {
+      llegan(45);
+      await leer();
+      // Así quedan los ajustes de la versión anterior: sin las dos claves nuevas.
+      await RepositorioPreferencias(bd).guardar({'correo_marca': null, 'correo_clave_rechazada': null});
+      await cerrarYAbrir();
+      expect(ajustes().correoMarca, isEmpty);
+      expect(ajustes().tieneCorreo, isTrue);
+      expect(await leer(aMano: false), 0);
+      expect(await registrados(), 45);
+      expect(ajustes().correoMarca, '7|45|Todos');
+    });
+
+    test('una fuente apagada se ignora; al encenderla se recupera lo que llegó mientras tanto', () async {
+      final notificador = app.read(ajustesProvider.notifier);
+      llegan(3);
+      await leer();
+      await notificador.cambiarLeerFuente(FuenteAviso.yape, false);
+      llegan(2);
+      expect(await leer(), 0);
+      expect(await registrados(), 3);
+      // Encender otra vez lo que ya estaba encendido no borra la marca.
+      await notificador.cambiarLeerFuente(FuenteAviso.bancoNacion, true);
+      expect(ajustes().correoMarca, '7|5|Todos');
+      await notificador.cambiarLeerFuente(FuenteAviso.yape, true);
+      expect(await leer(), 2);
+      expect(await registrados(), 5);
+    });
+
+    test('contraseña anulada: se recuerda, no se insiste sola, y a mano sí se intenta', () async {
+      gmail.claveCorrecta = 'otraclavedistinta';
+      expect(await leer(aMano: false), isNull);
+      expect(ajustes().correoClaveRechazada, isTrue);
+      expect(ajustes().tieneCorreo, isTrue);
+      expect(almacen.clave, isNotNull);
+
+      await cerrarYAbrir();
+      expect(ajustes().correoClaveRechazada, isTrue, reason: 'se guarda en la base de datos');
+      final veces = gmail.vecesQueEntro;
+      expect(await leer(aMano: false), isNull);
+      expect(await leer(aMano: false), isNull);
+      expect(gmail.vecesQueEntro, veces);
+      await expectLater(leer(), throwsA(esFallaDeCorreo.having((e) => e.falla, 'falla', FallaDeCorreo.claveIncorrecta)));
+      expect(gmail.vecesQueEntro, veces + 1);
+
+      // Sin internet el fallo sigue igual; si Gmail vuelve a aceptarla, se limpia.
+      gmail.sinInternet = true;
+      await expectLater(leer(), throwsA(esFallaDeCorreo));
+      expect(ajustes().correoClaveRechazada, isTrue);
+      gmail
+        ..sinInternet = false
+        ..claveCorrecta = 'abcdefghijklmnop';
+      expect(await leer(), 0);
+      expect(ajustes().correoClaveRechazada, isFalse);
+    });
+
+    test('sin internet, o si el celular no pudo leer la contraseña, no cuenta como anulada', () async {
+      gmail.sinInternet = true;
+      expect(await leer(aMano: false), isNull);
+      expect(ajustes().correoClaveRechazada, isFalse);
+      gmail.sinInternet = false;
+
+      almacen.fallaAlLeer = true;
+      final veces = gmail.vecesQueEntro;
+      expect(await leer(aMano: false), isNull);
+      expect(await leer(), isNull);
+      expect(gmail.vecesQueEntro, veces);
+      expect(ajustes().correoClaveRechazada, isFalse);
+      expect(ajustes().tieneCorreo, isTrue);
+
+      almacen.fallaAlLeer = false;
+      llegan(1);
+      expect(await leer(aMano: false), 1);
+    });
+
+    test('al reconectar la misma cuenta se sigue donde quedó; con otra se empieza de nuevo', () async {
+      final acciones = app.read(accionesAvisosProvider);
+      llegan(3);
+      await leer();
+      final desde = ajustes().correoDesdeMs;
+      gmail.claveCorrecta = 'nuevaclavenuevac';
+      await expectLater(leer(), throwsA(esFallaDeCorreo));
+      expect(ajustes().correoClaveRechazada, isTrue);
+      gmail.correos.add(CorreoRecibido(
+        id: 'correo|entretanto',
+        fuente: FuenteAviso.yape,
+        asunto: '',
+        textos: [_correoYape],
+        fecha: DateTime.now(), // llegó con la contraseña anulada, antes de reconectar
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await acciones.conectarCorreo(' Ejemplo@gmail.com', 'nuevaclavenuevac');
+      expect(ajustes().correoClaveRechazada, isFalse);
+      expect((ajustes().correoDesdeMs, ajustes().correoMarca), (desde, '7|3|Todos'));
+      expect(await leer(), 1);
+
+      await app.read(ajustesProvider.notifier).anotarClaveDeCorreo(rechazada: true);
+      await acciones.conectarCorreo('otra@gmail.com', 'nuevaclavenuevac');
+      expect((ajustes().correoMarca, ajustes().correoClaveRechazada), ('', false));
+      expect(ajustes().correoDesdeMs, greaterThan(desde));
+    });
+
+    test('al desconectar se borran la marca y el fallo, también de lo guardado', () async {
+      llegan(1);
+      await leer();
+      await app.read(ajustesProvider.notifier).anotarClaveDeCorreo(rechazada: true);
+      await app.read(accionesAvisosProvider).desconectarCorreo();
+      expect((ajustes().correoMarca, ajustes().correoClaveRechazada), ('', false));
+      final guardado = await RepositorioPreferencias(bd).leerTodo();
+      expect(guardado.keys, isNot(contains('correo_marca')));
+      expect(guardado.keys, isNot(contains('correo_clave_rechazada')));
+    });
+
+    test('si se desconecta mientras se está leyendo, no se guarda nada de esa cuenta', () async {
+      llegan(30);
+      gmail.alBajar = () async {
+        gmail.alBajar = null;
+        await app.read(accionesAvisosProvider).desconectarCorreo();
+      };
+      await leer();
+      expect(await registrados(), 0);
+      expect(ajustes().correoMarca, isEmpty);
+    });
+
+    test('quitar el PIN no borra la marca ni el fallo', () {
+      const con = Ajustes(pinSal: 's', pinHuella: 'h', correoMarca: '7|3|Todos', correoClaveRechazada: true);
+      final sin = con.sinPin();
+      expect((sin.tienePin, sin.correoMarca, sin.correoClaveRechazada), (false, '7|3|Todos', true));
+    });
+
+    test('el registro técnico solo dice cantidades', () async {
+      final lineas = <String>[];
+      final original = debugPrint;
+      debugPrint = (mensaje, {wrapWidth}) => lineas.add(mensaje ?? '');
+      addTearDown(() => debugPrint = original);
+      llegan(2);
+      await leer();
+      gmail.sinInternet = true;
+      await expectLater(leer(), throwsA(esFallaDeCorreo));
+      expect(lineas, [
+        'Correo revisado. {yape: registrado: 2}',
+        'No se pudo leer el correo (ErrorDeCorreo)',
+      ]);
+    });
+  });
+
   group('Pantalla de Correo', () {
     Future<void> esperar(WidgetTester tester) async {
       for (var i = 0; i < 6; i++) {
@@ -592,7 +911,7 @@ void main() {
     Future<void> escribirYConectar(WidgetTester tester, String clave) async {
       final lista = find.byType(Scrollable).first;
       await tester.dragUntilVisible(find.text('Tu correo de Gmail'), lista, const Offset(0, -200));
-      await tester.enterText(find.byType(TextField).at(0), 'ana@gmail.com');
+      await tester.enterText(find.byType(TextField).at(0), 'ejemplo@gmail.com');
       await tester.enterText(find.byType(TextField).at(1), clave);
       await tester.pump();
       await tester.dragUntilVisible(find.text('Conectar'), lista, const Offset(0, -200));
@@ -619,13 +938,48 @@ void main() {
       await escribirYConectar(tester, 'abcd efgh ijkl mnop');
       final lista = find.byType(Scrollable).first;
       await tester.dragUntilVisible(find.text('Conectado'), lista, const Offset(0, 200));
-      expect(find.text('ana@gmail.com'), findsOneWidget);
+      expect(find.text('ejemplo@gmail.com'), findsOneWidget);
       expect(almacen.clave, isNotNull);
       await tester.dragUntilVisible(find.text('Desconectar'), lista, const Offset(0, -200));
       await tester.pump();
       await tester.tap(find.text('Desconectar'));
       await esperar(tester);
       expect(almacen.clave, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('si Gmail anula la contraseña lo dice, y se puede reconectar', (tester) async {
+      final gmail = _GmailDePrueba();
+      final almacen = await montar(tester, gmail);
+      await escribirYConectar(tester, 'abcd efgh ijkl mnop');
+      gmail.claveCorrecta = 'nuevaclavenuevac';
+      final lista = find.byType(Scrollable).first;
+      await tester.dragUntilVisible(find.text('Revisar el correo ahora'), lista, const Offset(0, -200));
+      await tester.pump();
+      await tester.tap(find.text('Revisar el correo ahora'));
+      await esperar(tester);
+
+      await tester.dragUntilVisible(find.text('Gmail ya no acepta la contraseña'), lista, const Offset(0, 200));
+      expect(find.text('Conectado'), findsNothing);
+      expect(find.text('ejemplo@gmail.com'), findsOneWidget);
+      await tester.dragUntilVisible(find.text('Reconectar'), lista, const Offset(0, -100));
+      await tester.pump();
+      await tester.tap(find.text('Reconectar'));
+      await esperar(tester);
+
+      // El correo ya viene escrito: solo falta la contraseña nueva.
+      await tester.dragUntilVisible(find.text('Contraseña de aplicación'), lista, const Offset(0, -100));
+      expect(tester.widget<TextField>(find.byType(TextField).at(0)).controller!.text, 'ejemplo@gmail.com');
+      await tester.enterText(find.byType(TextField).at(1), 'nueva clave nueva c');
+      await tester.pump();
+      await tester.dragUntilVisible(find.text('Conectar'), lista, const Offset(0, -100));
+      await tester.pump();
+      await tester.tap(find.text('Conectar'));
+      await esperar(tester);
+
+      await tester.dragUntilVisible(find.text('Conectado'), lista, const Offset(0, 200));
+      expect(find.text('Gmail ya no acepta la contraseña'), findsNothing);
+      expect(almacen.clave, 'nueva clave nueva c');
       expect(tester.takeException(), isNull);
     });
   });

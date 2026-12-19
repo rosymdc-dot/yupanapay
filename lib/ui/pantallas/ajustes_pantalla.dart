@@ -264,7 +264,9 @@ class AjustesPantalla extends ConsumerWidget {
                 icono: Icons.mail_outline,
                 titulo: 'Correo (pagos con Yape)',
                 detalle: ajustes.tieneCorreo
-                    ? 'Conectado: ${ajustes.correoUsuario}'
+                    ? ajustes.correoClaveRechazada
+                        ? 'Gmail ya no acepta la contraseña. Toca para reconectar'
+                        : 'Conectado: ${ajustes.correoUsuario}'
                     : 'Sin conectar. Sirve para anotar solos los pagos que haces con Yape',
                 alTocar: () => context.push('/correo'),
               ),

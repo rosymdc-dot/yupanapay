@@ -189,97 +189,121 @@ class AccionesAvisos {
   bool _leyendoCorreo = false;
   DateTime? _ultimaLecturaDeCorreo;
 
+  /// Cambia cada vez que se conecta o desconecta un correo. Así una lectura que ya estaba en
+  /// marcha nota que su conexión es vieja y no guarda nada suyo en la nueva.
+  int _conexionDeCorreo = 0;
+
   /// Conecta un correo: primero comprueba que se puede entrar; si sí, guarda la contraseña
   /// cifrada y anota el correo. Lanza [ErrorDeCorreo] si no se pudo entrar.
+  ///
+  /// Si es la MISMA cuenta que ya estaba (se reconecta con otra contraseña), se sigue leyendo
+  /// desde donde se quedó: lo que llegó mientras tanto no se pierde.
   Future<void> conectarCorreo(String usuario, String clave) async {
     await _ref.read(clienteCorreoProvider).probar(usuario: usuario, clave: clave);
+    _conexionDeCorreo++;
     await _ref.read(almacenClaveCorreoProvider).guardar(clave);
-    await _ref.read(ajustesProvider.notifier).cambiarCorreo(usuario, desde: DateTime.now());
+    final anterior = _ref.read(ajustesProvider).correoUsuario;
+    final ajustes = _ref.read(ajustesProvider.notifier);
+    if (anterior.toLowerCase() == usuario.trim().toLowerCase()) {
+      await ajustes.anotarClaveDeCorreo(rechazada: false);
+    } else {
+      await ajustes.cambiarCorreo(usuario, desde: DateTime.now());
+    }
     _ultimaLecturaDeCorreo = null;
   }
 
   /// Desconecta el correo y borra su contraseña del celular. Lo ya anotado no se borra.
   Future<void> desconectarCorreo() async {
+    _conexionDeCorreo++;
     await _ref.read(almacenClaveCorreoProvider).borrar();
     await _ref.read(ajustesProvider.notifier).cambiarCorreo('');
   }
 
   /// Trae los correos nuevos de Yape y del banco y los registra con las reglas. Devuelve
   /// cuántos movimientos nuevos se crearon, o null si no se leyó (no hay correo conectado,
-  /// ya se estaba leyendo, o se leyó hace muy poco y no se pidió [aunqueSeaPronto]).
+  /// ya se estaba leyendo, o no se pidió [aunqueSeaPronto] y se leyó hace muy poco o Gmail
+  /// rechazó la contraseña la última vez).
   /// Lanza [ErrorDeCorreo] solo si se pidió [aunqueSeaPronto]; si no, falla en silencio.
+  ///
+  /// Los correos llegan por tandas. La marca de avance se guarda DESPUÉS de registrar cada
+  /// tanda: si algo se corta a la mitad, la próxima vez se repite solo esa tanda, y el
+  /// registrador ignora los que ya tenía. Si falla la base de datos, también se detiene ahí.
   Future<int?> recogerCorreos({bool aunqueSeaPronto = false}) async {
     final ajustes = _ref.read(ajustesProvider);
     if (!ajustes.tieneCorreo || _leyendoCorreo) return null;
+    // Insistir solo con una contraseña que Gmail ya rechazó puede hacer que bloquee la
+    // cuenta. Se vuelve a intentar únicamente si la persona lo pide.
+    if (ajustes.correoClaveRechazada && !aunqueSeaPronto) return null;
     final ultima = _ultimaLecturaDeCorreo;
     if (!aunqueSeaPronto && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
       return null;
     }
     _leyendoCorreo = true;
+    final conexion = _conexionDeCorreo;
+    // False si mientras se leía la persona desconectó el correo, lo conectó otra vez o movió
+    // un interruptor. Entonces se deja de leer sin tocar la marca: la próxima lectura sigue.
+    bool sigueIgual() {
+      final ahora = _ref.read(ajustesProvider);
+      return conexion == _conexionDeCorreo &&
+          ahora.leerYape == ajustes.leerYape &&
+          ahora.leerBancoNacion == ajustes.leerBancoNacion;
+    }
+
     var nuevos = 0;
     var huboCambios = false;
     try {
       final clave = await _ref.read(almacenClaveCorreoProvider).leer();
       if (clave == null || clave.isEmpty) return null;
-      final desde = DateTime.fromMillisecondsSinceEpoch(ajustes.correoDesdeMs);
-      // El servidor busca por día completo, así que se pide desde el día de la conexión...
-      final correos = await _ref.read(clienteCorreoProvider).buscar(
-            usuario: ajustes.correoUsuario,
-            clave: clave,
-            desde: desde,
-          );
-      correos.sort((a, b) => a.fecha.compareTo(b.fecha));
-      final registrador = _ref.read(registradorAvisosProvider);
       // Resumen para el registro técnico: solo cantidades, nunca lo que dicen los correos.
       final resumen = <String, int>{};
-      void contar(String que) => resumen[que] = (resumen[que] ?? 0) + 1;
-      for (final correo in correos) {
-        // ...y aquí se descartan los de ese día que llegaron antes de conectar.
-        if (correo.fecha.isBefore(desde)) {
-          // No se anota, pero se apunta si el lector lo habría entendido: sirve para saber
-          // si los lectores calzan con los correos reales.
-          final entendido = correo.textos.any((version) => leerCorreo(version) != null);
-          final deOperacion = correo.textos.any(pareceCorreoDeOperacion);
-          contar('anteriores a conectar (${correo.fuente.name}, '
-              '${entendido ? 'el lector lo entiende' : deOperacion ? 'es de operación y NO se entiende' : 'no es de operación'}, '
-              '${correo.textos.length} versiones)');
-          continue;
-        }
-        final encendida = switch (correo.fuente) {
-          FuenteAviso.yape => ajustes.leerYape,
-          FuenteAviso.bancoNacion => ajustes.leerBancoNacion,
-        };
-        if (!encendida) continue;
-        // De las versiones del correo (simple y "con diseño") se usa la que el lector entienda.
-        var texto = correo.textos.first;
-        for (final version in correo.textos) {
-          if (leerCorreo(version) != null) {
-            texto = version;
-            break;
-          }
-        }
-        final resultado = await registrador.procesar(
-          texto: texto,
-          fuente: correo.fuente,
-          recibidoEn: correo.fecha,
-          idAndroid: correo.id,
-          miNombre: ajustes.nombreCompleto,
-          esCorreo: true,
-        );
-        contar('${correo.fuente.name}: ${resultado.name}');
-        if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
-          nuevos++;
-        }
-        if (resultado != ResultadoAviso.repetido &&
-            resultado != ResultadoAviso.noEntendidoRepetido &&
-            resultado != ResultadoAviso.ignorado) {
-          huboCambios = true;
-        }
+      void contar(String que, [int cuantos = 1]) {
+        if (cuantos > 0) resumen[que] = (resumen[que] ?? 0) + cuantos;
       }
-      _ultimaLecturaDeCorreo = DateTime.now();
-      debugPrint('Correo revisado: ${correos.length} de Yape o del banco desde el día de conexión. $resumen');
+
+      await _ref.read(clienteCorreoProvider).conBuzon(
+            usuario: ajustes.correoUsuario,
+            clave: clave,
+            tarea: (buzon) async {
+              final guardados = _ref.read(ajustesProvider.notifier);
+              // Si se llegó hasta aquí, Gmail aceptó la contraseña.
+              if (conexion == _conexionDeCorreo) await guardados.anotarClaveDeCorreo(rechazada: false);
+              final tandas = tandasDeCorreo(
+                buzon,
+                remitentes: remitentesDeCorreo.keys,
+                desde: DateTime.fromMillisecondsSinceEpoch(ajustes.correoDesdeMs),
+                marca: MarcaDeCorreo.desdeTexto(ajustes.correoMarca),
+              );
+              await for (final tanda in tandas) {
+                if (!sigueIgual()) break;
+                contar('muy pesados', tanda.gigantes);
+                contar('descartados', tanda.descartados);
+                for (final correo in tanda.correos) {
+                  final resultado = await _registrarCorreo(correo, ajustes, contar);
+                  if (resultado == ResultadoAviso.registrado ||
+                      resultado == ResultadoAviso.registradoEntreMisCuentas) {
+                    nuevos++;
+                  }
+                  if (resultado != null &&
+                      resultado != ResultadoAviso.repetido &&
+                      resultado != ResultadoAviso.noEntendidoRepetido &&
+                      resultado != ResultadoAviso.ignorado) {
+                    huboCambios = true;
+                  }
+                }
+                if (!sigueIgual()) break;
+                await guardados.guardarMarcaDeCorreo(tanda.marca);
+              }
+            },
+          );
+      if (sigueIgual()) _ultimaLecturaDeCorreo = DateTime.now();
+      debugPrint('Correo revisado. $resumen');
     } on ErrorDeCorreo catch (error) {
       registrarFalla('No se pudo leer el correo', error);
+      // Solo cuenta como contraseña rechazada si Gmail lo dijo, y de la conexión actual. La
+      // falta de internet no cambia nada.
+      if (error.falla == FallaDeCorreo.claveIncorrecta && conexion == _conexionDeCorreo) {
+        await _ref.read(ajustesProvider.notifier).anotarClaveDeCorreo(rechazada: true);
+      }
       if (aunqueSeaPronto) rethrow;
       return null;
     } catch (error) {
@@ -294,6 +318,55 @@ class AccionesAvisos {
       }
     }
     return nuevos;
+  }
+
+  /// Registra un correo con las reglas. Devuelve null si no toca anotarlo: llegó antes de
+  /// conectar, o la persona apagó esa fuente en Registro automático.
+  Future<ResultadoAviso?> _registrarCorreo(
+    CorreoRecibido correo,
+    Ajustes ajustes,
+    void Function(String que) contar,
+  ) async {
+    // El servidor busca por día completo: aquí se dejan fuera los de ese día que llegaron
+    // antes de conectar.
+    if (correo.fecha.isBefore(DateTime.fromMillisecondsSinceEpoch(ajustes.correoDesdeMs))) {
+      // No se anota, pero se apunta si el lector lo habría entendido: sirve para saber
+      // si los lectores calzan con los correos reales.
+      final entendido = correo.textos.any((version) => leerCorreo(version) != null);
+      final deOperacion = correo.textos.any(pareceCorreoDeOperacion);
+      contar('anteriores a conectar (${correo.fuente.name}, '
+          '${entendido ? 'el lector lo entiende' : deOperacion ? 'es de operación y NO se entiende' : 'no es de operación'}, '
+          '${correo.textos.length} versiones)');
+      return null;
+    }
+    final encendida = switch (correo.fuente) {
+      FuenteAviso.yape => ajustes.leerYape,
+      FuenteAviso.bancoNacion => ajustes.leerBancoNacion,
+    };
+    // La marca pasa por encima de estos, pero no se pierden: al encender la fuente la marca
+    // se olvida (ver `cambiarLeerFuente`) y se vuelven a leer.
+    if (!encendida) {
+      contar('${correo.fuente.name}: apagado');
+      return null;
+    }
+    // De las versiones del correo (simple y "con diseño") se usa la que el lector entienda.
+    var texto = correo.textos.first;
+    for (final version in correo.textos) {
+      if (leerCorreo(version) != null) {
+        texto = version;
+        break;
+      }
+    }
+    final resultado = await _ref.read(registradorAvisosProvider).procesar(
+          texto: texto,
+          fuente: correo.fuente,
+          recibidoEn: correo.fecha,
+          idAndroid: correo.id,
+          miNombre: ajustes.nombreCompleto,
+          esCorreo: true,
+        );
+    contar('${correo.fuente.name}: ${resultado.name}');
+    return resultado;
   }
 
   /// Quita un aviso de "Mensajes que no entendí".
@@ -363,6 +436,8 @@ class Ajustes {
     this.leerBancoNacion = true,
     this.correoUsuario = '',
     this.correoDesdeMs = 0,
+    this.correoMarca = '',
+    this.correoClaveRechazada = false,
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -398,6 +473,14 @@ class Ajustes {
   /// Desde cuándo se leen correos (el momento en que se conectó), en milisegundos. Los
   /// correos anteriores no se registran.
   final int correoDesdeMs;
+
+  /// Hasta qué correo se leyó (el texto de una [MarcaDeCorreo]). Vacía = todavía ninguno: se
+  /// lee todo desde [correoDesdeMs].
+  final String correoMarca;
+
+  /// True si la última vez Gmail no aceptó la contraseña guardada (por ejemplo, porque la
+  /// persona la anuló). Mientras tanto la app no revisa el correo sola.
+  final bool correoClaveRechazada;
 
   bool get tieneCorreo => correoUsuario.isNotEmpty;
   final bool modoOscuro;
@@ -446,6 +529,8 @@ class Ajustes {
     bool? leerBancoNacion,
     String? correoUsuario,
     int? correoDesdeMs,
+    String? correoMarca,
+    bool? correoClaveRechazada,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -469,6 +554,8 @@ class Ajustes {
       leerBancoNacion: leerBancoNacion ?? this.leerBancoNacion,
       correoUsuario: correoUsuario ?? this.correoUsuario,
       correoDesdeMs: correoDesdeMs ?? this.correoDesdeMs,
+      correoMarca: correoMarca ?? this.correoMarca,
+      correoClaveRechazada: correoClaveRechazada ?? this.correoClaveRechazada,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -495,6 +582,8 @@ class Ajustes {
         leerBancoNacion: leerBancoNacion,
         correoUsuario: correoUsuario,
         correoDesdeMs: correoDesdeMs,
+        correoMarca: correoMarca,
+        correoClaveRechazada: correoClaveRechazada,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -513,6 +602,8 @@ class Ajustes {
   static const _kLeerBancoNacion = 'leer_banco_nacion';
   static const _kCorreoUsuario = 'correo_usuario';
   static const _kCorreoDesde = 'correo_desde_ms';
+  static const _kCorreoMarca = 'correo_marca';
+  static const _kCorreoClaveRechazada = 'correo_clave_rechazada';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -547,6 +638,10 @@ class Ajustes {
       leerBancoNacion: g[_kLeerBancoNacion] != '0',
       correoUsuario: g[_kCorreoUsuario] ?? '',
       correoDesdeMs: int.tryParse(g[_kCorreoDesde] ?? '') ?? 0,
+      // Quien actualiza desde una versión anterior no tiene estos dos: empieza sin marca (se
+      // repasa desde que conectó, y lo ya registrado se ignora) y sin fallo.
+      correoMarca: g[_kCorreoMarca] ?? '',
+      correoClaveRechazada: g[_kCorreoClaveRechazada] == '1',
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -573,6 +668,8 @@ class Ajustes {
         _kLeerBancoNacion: leerBancoNacion ? '1' : '0',
         _kCorreoUsuario: correoUsuario,
         _kCorreoDesde: correoDesdeMs.toString(),
+        _kCorreoMarca: correoMarca.isEmpty ? null : correoMarca,
+        _kCorreoClaveRechazada: correoClaveRechazada ? '1' : null,
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -621,15 +718,41 @@ class AjustesNotifier extends Notifier<Ajustes> {
       _aplicar(state.copyWith(nombreCompleto: nombre.trim().replaceAll(RegExp(r'\s+'), ' ')));
 
   /// Anota qué correo quedó conectado y desde cuándo se leen sus correos. Con '' se desconecta.
+  /// La marca de avance y el fallo de contraseña eran de la cuenta anterior: se borran.
   Future<void> cambiarCorreo(String usuario, {DateTime? desde}) => _aplicar(
-        state.copyWith(correoUsuario: usuario.trim(), correoDesdeMs: desde?.millisecondsSinceEpoch ?? 0),
+        state.copyWith(
+          correoUsuario: usuario.trim(),
+          correoDesdeMs: desde?.millisecondsSinceEpoch ?? 0,
+          correoMarca: '',
+          correoClaveRechazada: false,
+        ),
       );
 
+  /// Guarda hasta qué correo se leyó. Se llama DESPUÉS de registrar los correos.
+  Future<void> guardarMarcaDeCorreo(MarcaDeCorreo marca) => _aplicar(state.copyWith(correoMarca: marca.texto));
+
+  /// Anota si Gmail rechazó la contraseña guardada, o si ya la acepta.
+  Future<void> anotarClaveDeCorreo({required bool rechazada}) async {
+    if (state.correoClaveRechazada == rechazada) return;
+    await _aplicar(state.copyWith(correoClaveRechazada: rechazada));
+  }
+
   /// Enciende o apaga el registro automático de una fuente (Yape o Banco de la Nación).
-  Future<void> cambiarLeerFuente(FuenteAviso fuente, bool activo) => _aplicar(switch (fuente) {
-        FuenteAviso.yape => state.copyWith(leerYape: activo),
-        FuenteAviso.bancoNacion => state.copyWith(leerBancoNacion: activo),
-      });
+  ///
+  /// Al encenderla se olvida la marca del correo, para volver a leer desde que se conectó:
+  /// así se recuperan los correos que llegaron mientras estaba apagada. Los que ya se habían
+  /// registrado no se repiten.
+  Future<void> cambiarLeerFuente(FuenteAviso fuente, bool activo) {
+    final estaba = switch (fuente) {
+      FuenteAviso.yape => state.leerYape,
+      FuenteAviso.bancoNacion => state.leerBancoNacion,
+    };
+    final marca = activo && !estaba ? '' : null; // null = la marca queda como está
+    return _aplicar(switch (fuente) {
+      FuenteAviso.yape => state.copyWith(leerYape: activo, correoMarca: marca),
+      FuenteAviso.bancoNacion => state.copyWith(leerBancoNacion: activo, correoMarca: marca),
+    });
+  }
 
   /// Cambia cuánto se quiere guardar cada mes (0 = nada).
   Future<void> cambiarApartarAlMes(int centimos) =>
