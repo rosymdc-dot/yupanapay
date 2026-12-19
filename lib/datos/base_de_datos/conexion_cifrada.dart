@@ -1,30 +1,30 @@
 // Qué hace: ABRE la base de datos CIFRADA. Crea (la primera vez) una clave secreta al
 //           azar, la guarda en el almacén seguro de Android (Keystore) y la usa para
-//           cifrar el archivo donde viven tus datos. Sin esa clave, el archivo es ilegible.
+//           cifrar el archivo donde viven tus datos. Sin esa clave, el archivo es ilegible:
+//           por eso nunca se cambia por otra (las reglas están en clave_de_la_base.dart).
 // Lenguaje: Dart (Drift + SQLite3MultipleCiphers + flutter_secure_storage).
 import 'dart:io';
-import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import '../almacen_seguro.dart';
+import 'clave_de_la_base.dart';
 
 const _nombreArchivo = 'yupanapay.db';
 const _claveEnAlmacen = 'clave_base_de_datos_v1';
 
-/// Devuelve la clave de cifrado (64 letras/números). Si no existe, la crea.
-Future<String> _obtenerOCrearClave() async {
-  const almacen = FlutterSecureStorage();
-  final guardada = await almacen.read(key: _claveEnAlmacen);
-  if (guardada != null && guardada.length == 64) return guardada;
+/// La clave guardada en el almacén seguro de Android.
+class _ClaveEnAlmacenSeguro implements AlmacenDeClave {
+  const _ClaveEnAlmacenSeguro();
 
-  final azar = Random.secure();
-  final bytes = List<int>.generate(32, (_) => azar.nextInt(256));
-  final nueva = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-  await almacen.write(key: _claveEnAlmacen, value: nueva);
-  return nueva;
+  @override
+  Future<String?> leer() => almacenSeguro.read(key: _claveEnAlmacen);
+
+  @override
+  Future<void> guardar(String clave) => almacenSeguro.write(key: _claveEnAlmacen, value: clave);
 }
 
 /// Conexión "perezosa": el archivo recién se abre cuando la app pide datos por primera vez.
@@ -32,7 +32,11 @@ QueryExecutor abrirConexionCifrada() {
   return LazyDatabase(() async {
     final carpeta = await getApplicationSupportDirectory();
     final archivo = File(p.join(carpeta.path, _nombreArchivo));
-    final clave = await _obtenerOCrearClave();
+    final clave = await obtenerClaveDeLaBase(
+      almacen: const _ClaveEnAlmacenSeguro(),
+      // Un archivo vacío no tiene nada que perder: cuenta como recién instalada.
+      hayDatosGuardados: archivo.existsSync() && archivo.lengthSync() > 0,
+    );
 
     return NativeDatabase.createInBackground(
       archivo,
