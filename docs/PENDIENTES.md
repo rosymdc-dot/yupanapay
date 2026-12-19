@@ -64,6 +64,19 @@ Lo que queda por hacer después, en orden sugerido: P3 (nombre completo en la bi
 P4 (no volver a bajar correos ya vistos), bloque C (llave de firma, copia de seguridad, guía
 de instalación), y las decisiones de Ismael anotadas en "Refuerzo de seguridad".
 
+## Unión con el gestor de gastos del compañero (19 dic 2026)
+
+Se trae a YupanaPay el saldo diario por ciclo de depósito, las reservas, el clasificador, el
+chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de Jira.
+
+- [x] UPCH-8, 9, 10 y 11 · Proteger la clave, montos con coma, correo con marca y copia de prueba.
+- [x] UPCH-25 y 30 · Clasificador, antifatiga, frases y montos de voucher (todavía sin pantalla).
+- [ ] Ver en un celular lo anterior, y el correo con una cuenta real de Gmail.
+- [ ] UPCH-13 a 18 · Saldo por ciclo, reservas y "¿Ya te depositaron?" (en curso).
+- [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
+- [ ] **Decisión de Ismael:** permiso para leer SMS en una variante aparte (UPCH-23). Hoy la regla
+      del proyecto es "nunca", así que no se sube nada de eso sin su acuerdo.
+
 ## Plan maestro (segunda versión, 16 nov 2026 por la noche)
 
 El plan se reescribió después de la Fase 4, el refuerzo de seguridad y la versión 0.9.0:
@@ -185,7 +198,7 @@ llaves.
       queda un solo gasto con la categoría que se le puso.
 - [ ] P3 · Pedir el nombre completo en la bienvenida.
 - [ ] P6 · Guía paso a paso y número de versión al día (el README ya se actualizó el 16 nov).
-- [ ] P4 · No volver a bajar correos ya vistos.
+- [x] P4 · No volver a bajar correos ya vistos (19 dic 2026, UPCH-10). Falta verlo con una cuenta real.
 - [ ] Mejora: mostrar el texto de la licencia de Nunito en "Acerca de" (Flutter tiene una
       pantalla de licencias lista).
 

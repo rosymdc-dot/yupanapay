@@ -4,6 +4,53 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-19 · Bloque 0 de la unión con el gestor de gastos: proteger los datos
+
+Primer paso para traer a YupanaPay el saldo diario por ciclo de depósito, las reservas y lo
+demás que ya funciona en el gestor de gastos (app Kotlin) del compañero de proyecto. Antes de
+agregar nada se taparon fallos que podían costar datos. Tareas 0.2 a 0.5 del tablero.
+
+- **La base de datos ya no se puede perder por una falla de la clave (UPCH-8).** Había dos
+  caminos al desastre:
+  - Si Android no entregaba la clave, la app creaba otra y la guardaba encima: los datos
+    seguían ahí, pero nadie podía volver a abrirlos.
+  - El paquete del almacén seguro trae de fábrica `resetOnError: true`: ante un error de
+    lectura **borra** lo guardado y responde "no hay nada". Además comparte un solo almacén
+    entre todos y se queda con la configuración del primero que lo usa, así que la
+    contraseña del correo y la clave de la base tienen que abrirlo igual.
+
+  Ahora hay una sola forma de abrirlo (`lib/datos/almacen_seguro.dart`, con esa opción
+  apagada) y las reglas están en `lib/datos/base_de_datos/clave_de_la_base.dart`: la clave se
+  crea solo en la primera instalación; si ya hay datos y no aparece, la app se detiene y
+  muestra "No pudimos abrir tus datos", sin escribir nada.
+- **Se leen los montos de mil soles o más (UPCH-9).** "S/ 1,000.00" se rechazaba a propósito
+  porque faltaba un mensaje real; ya lo hay, del Banco de la Nación. La coma se acepta solo
+  como separador de miles bien puesto: "10,50" o "1,000" se siguen rechazando.
+- **Se lee la transferencia inmediata a otro banco** del Banco de la Nación ("Transf. Interb.
+  Inm"), también con un mensaje real.
+- **Copia de prueba (UPCH-11):** con `yupanapay.copiaDePrueba=true` en
+  `android/local.properties` (no se sube a GitHub) la app se instala al lado de la verdadera,
+  con otro nombre y sus propios datos. Sin esa línea todo se arma igual que antes, y si la
+  computadora tiene la llave de firma definitiva, se niega a armarla para no confundirlas.
+- **El correo ya no se salta ni vuelve a bajar nada (UPCH-10, era la mejora P4).** Antes miraba
+  solo los 40 últimos y los bajaba otra vez en cada revisión. Ahora los trae por tandas de 20,
+  del más antiguo al más nuevo, y recuerda hasta cuál leyó. La marca se guarda **después** de
+  registrar cada tanda: si se corta a la mitad, se repite solo esa tanda y los repetidos se
+  ignoran. También acepta cualquier cantidad de remitentes.
+- **Avisa si Gmail anuló la contraseña (UPCH-10).** Antes seguía diciendo "Conectado". Ahora lo
+  dicen la pantalla Correo (con un botón "Reconectar") y Ajustes, y la app deja de insistir sola.
+  La falta de internet no se confunde con una contraseña rechazada.
+- **Piezas nuevas que todavía no se ven en pantalla**, cada una con sus pruebas:
+  - Clasificador que propone la categoría y aprende de lo que la persona corrige (UPCH-25). Son
+    reglas y repeticiones, sin inteligencia artificial ni internet.
+  - Reglas para no cansar con preguntas: monto mínimo, máximo por hora y silencio de noche (UPCH-25).
+  - Entender frases como "18.50 almuerzo" y hallar el monto en el texto de un voucher (UPCH-30).
+- **Probado:** `flutter analyze` sin errores ni advertencias y `flutter test` completo. Hubo una
+  segunda revisión del código del correo y de la clave.
+  **No probado:** nada en un celular; el correo con una cuenta real de Gmail; vouchers reales.
+- **Al actualizar:** la primera revisión del correo repasa todo desde el día en que se conectó. No
+  duplica, pero gasta más datos esa vez y pueden aparecer "por revisar" pagos que se habían perdido.
+
 ## 2026-12-19 · Guía para instalar desde cero y README para quien clone el proyecto
 
 Preparación para abrir el repositorio a otras personas. **No se cambió código.**

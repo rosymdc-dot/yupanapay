@@ -38,11 +38,12 @@ Carpeta: `lib/datos/`
 
 | Archivo | Qué hace |
 |---|---|
+| `almacen_seguro.dart` | La ÚNICA forma de abrir el almacén seguro de Android, donde viven la clave de la base y la contraseña del correo. Apaga la opción que borraba todo ante un error de lectura. |
 | `catalogo_iconos.dart` | Lista de ÍCONOS que puede tener una categoría. En la base de datos se guarda solo el nombre corto del ícono (por ejemplo "comida") y aquí se convierte en el dibujo. Así la app puede crecer sin romper los datos ya guardados. |
 | `categorias_iniciales.dart` | Las CATEGORÍAS con las que empieza la app la primera vez que se abre. Se copian a la base de datos una sola vez; después el usuario manda. |
 | `datos_ejemplo.dart` | Crea las categorías y unos 34 movimientos FICTICIOS para ver la app funcionando. Las fechas se calculan hacia atrás desde hoy, así siempre hay datos de dos meses. |
 | `exportador_excel.dart` | Arma el archivo de EXCEL (.xlsx) con tus movimientos. Recibe los movimientos y las categorías y devuelve el archivo listo, con una hoja por cada tema: Movimientos, Resumen mensual, Comparación mensual y Por categoría. No dibuja nada ni toca la base de datos. |
-| `cliente_correo.dart` | Se conecta al correo de Gmail (con la "contraseña de aplicación") y trae SOLO los correos de Yape y del Banco de la Nación. Abre el buzón en modo "solo lectura": no borra, no mueve ni marca nada como leído. También guarda esa contraseña en el almacén cifrado del celular. |
+| `cliente_correo.dart` | Se conecta al correo de Gmail (con la "contraseña de aplicación") y trae SOLO los correos de Yape y del Banco de la Nación. Abre el buzón en modo "solo lectura": no borra, no mueve ni marca nada como leído. Los trae por tandas y recuerda hasta cuál leyó. También guarda esa contraseña en el almacén cifrado del celular. |
 | `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, y recoger los avisos que llegaron. |
 | `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. También reconoce el correo de un pago con Yape que la persona ya había anotado a mano. |
 | `texto_de_correo.dart` | Convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas web) en texto simple, como el que se ve al leerlo. Los lectores de correos trabajan sobre ese texto simple. |
@@ -61,6 +62,7 @@ Carpeta: `lib/datos/base_de_datos/`
 |---|---|
 | `base_de_datos.dart` | Define la BASE DE DATOS de la app (sus tablas) con Drift. Aquí se decide qué columnas tiene cada tabla. El archivo base_de_datos.g.dart lo genera Drift solo a partir de este; no se edita a mano. |
 | `base_de_datos.g.dart` | Código que Drift genera solo a partir de `base_de_datos.dart`. No se edita a mano. |
+| `clave_de_la_base.dart` | Las reglas de la CLAVE de la base: se crea solo en la primera instalación, y si ya hay datos y no aparece, la app se detiene en vez de crear otra. |
 | `conexion_cifrada.dart` | ABRE la base de datos CIFRADA. Crea (la primera vez) una clave secreta al azar, la guarda en el almacén seguro de Android (Keystore) y la usa para cifrar el archivo donde viven tus datos. Sin esa clave, el archivo es ilegible. |
 
 ## Dominio (modelos, cálculos y seguridad)
@@ -69,6 +71,13 @@ Carpeta: `lib/dominio/`
 
 | Archivo | Qué hace |
 |---|---|
+| `antifatiga.dart` | Decide si vale la pena PREGUNTAR por un pago o dejarlo por revisar: monto mínimo, máximo de preguntas por hora, silencio de noche y pagos seguidos agrupados. |
+| `extractor_monto.dart` | Busca el MONTO en el texto leído de un voucher. Si duda, devuelve varios candidatos en vez de elegir. |
+| `intenciones.dart` | Entiende FRASES como "18.50 almuerzo" o "¿cuánto gasté hoy?". Si no está claro, dice por qué y no anota nada. |
+| `clasificador/normalizador.dart` | Limpia los textos (tildes, mayúsculas, plurales) para poder compararlos. |
+| `clasificador/reglas_iniciales.dart` | Las palabras que ya vienen con categoría ("menú" es Comida). |
+| `clasificador/memoria.dart` | Lo que la app APRENDE de las categorías que elige la persona: tres veces seguidas lo mismo. |
+| `clasificador/clasificador.dart` | PROPONE la categoría de un movimiento y dice por qué. |
 | `calculos.dart` | Todos los CÁLCULOS financieros (totales, por categoría, comparación de meses, tendencia). No dibuja nada: solo recibe movimientos y devuelve números. Tiene pruebas en test/calculos_test.dart. |
 | `planes.dart` | Define los tres "planes" de la Fase 4 y sus cálculos: GASTOS FIJOS (pagos de todos los meses), PRESUPUESTOS (un límite de gasto al mes por categoría) y METAS DE AHORRO. No dibuja nada ni toca la base de datos. |
 | `lectores_mensajes.dart` | Los LECTORES de mensajes. Reciben el texto de un aviso (una notificación de Yape, un SMS del Banco de la Nación o uno de sus correos) y sacan los datos: si es ingreso o gasto, el monto, la persona y la fecha. Si el texto no calza EXACTO con un formato conocido, no adivinan: devuelven "no lo reconozco". |
@@ -145,6 +154,12 @@ Carpeta: `test/`
 
 | Archivo | Qué hace |
 |---|---|
+| `antifatiga_test.dart` | PRUEBAS de cuándo preguntar y cuándo no. |
+| `clasificador_test.dart` | PRUEBAS del clasificador: reglas, empates, lo que aprende y lo que olvida. |
+| `clave_de_la_base_test.dart` | PRUEBAS de la clave de la base: que nunca se reemplace si ya hay datos. |
+| `cliente_correo_test.dart` | PRUEBAS de la búsqueda, las tandas y la marca del correo, con un servidor de mentira. |
+| `extractor_monto_test.dart` | PRUEBAS del monto de un voucher, con textos simulados. |
+| `intenciones_test.dart` | PRUEBAS de las frases del chat. |
 | `ajustes_y_pin_test.dart` | PRUEBAS de los ajustes guardados y del PIN. Comprueban que el nombre y demás ajustes sobreviven al cerrar la app, que la bienvenida solo sale la primera vez, que el PIN nunca se guarda en claro, que la pantalla de bloqueo solo abre con el PIN correcto o la huella, y que el PIN olvidado se puede quitar con el bloqueo del celular. |
 | `avisos_del_celular_test.dart` | PRUEBAS de la parte 2D, con un celular "de mentira". Comprueban que los avisos que guarda la parte nativa se recogen y se registran, que no se registran dos veces aunque el celular los entregue de nuevo, que se borran de la espera, y que la pantalla del permiso muestra bien si está activado o no. |
 | `calculos_test.dart` | Pruebas automáticas de los cálculos financieros (totales, categorías, comparación de meses, disponible por día y tendencia). |
