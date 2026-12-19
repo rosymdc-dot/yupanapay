@@ -78,7 +78,11 @@ void main() {
       expect(leerCorreo(_correoYape.replaceFirst('15 noviembre 2026', '31 febrero 2026')), isNull);
       expect(leerCorreo(_correoYape.replaceFirst('15 noviembre 2026', '15 noviembrx 2026')), isNull);
       expect(leerCorreo(_correoYape.replaceFirst('Nombre del Beneficiario: ANA TORRES R.\n', '')), isNull);
-      expect(leerCorreo(_correoYape.replaceFirst('S/ 4.00', 'S/ 1,500.00')), isNull);
+      expect(leerCorreo(_correoYape.replaceFirst('S/ 4.00', 'S/ 15,00')), isNull);
+    });
+
+    test('lee un monto con coma de miles', () {
+      expect(leerCorreo(_correoYape.replaceFirst('S/ 4.00', 'S/ 1,500.00'))!.montoCentimos, 150000);
     });
   });
 

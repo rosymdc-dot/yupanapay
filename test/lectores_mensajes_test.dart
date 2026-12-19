@@ -92,11 +92,56 @@ void main() {
       }
     });
 
+    test('lee la transferencia inmediata a otro banco (Interb. Inm)', () {
+      final a = leerAviso(
+        'Efectuaste un(a) Transf. Interb. Inm en/via  Banca Movil de S/ 45.00 el 02/11/2026 10:15:30. $cola',
+      )!;
+      expect(a.formato, FormatoAviso.bnTransferenciaEnviada);
+      expect(a.tipo, TipoMovimiento.gasto);
+      expect(a.montoCentimos, 4500);
+      expect(a.fecha, DateTime(2026, 11, 2, 10, 15, 30));
+    });
+
+    test('una transferencia de un tipo que no hemos visto no se adivina', () {
+      expect(
+        leerAviso('Efectuaste un(a) Transf. Programada en/via  Banca Movil de S/ 45.00 el 02/11/2026 10:15:30. $cola'),
+        isNull,
+      );
+    });
+
     test('una fecha que no existe no se reconoce', () {
       expect(
         leerAviso('Efectuaste un(a) Transf. a Contacto en/via  Banca Movil de S/ 4.00 el 31/02/2026 12:54:05. $cola'),
         isNull,
       );
+    });
+  });
+
+  group('Montos de mil soles o más', () {
+    // El banco los escribe con coma: "S/ 1,000.00" (mensaje real, con el nombre cambiado).
+    int? montoDe(String monto) => leerAviso(
+          'Has recibido una transferencia por S/ $monto de ANA TORRES RUIZ desde BANCO DE CREDITO DEL PERU.',
+        )?.montoCentimos;
+
+    test('la coma de miles se lee y los céntimos quedan exactos', () {
+      expect(montoDe('1,000.00'), 100000);
+      expect(montoDe('12,345.67'), 1234567);
+      expect(montoDe('1,234,567.89'), 123456789);
+      expect(montoDe('1000.00'), 100000);
+    });
+
+    test('vale igual en los otros formatos', () {
+      expect(leerAviso('Yape! ANA TORRES te envió un pago por S/ 1,500.00')!.montoCentimos, 150000);
+      expect(
+        leerAviso('Rosa Dia* te envió un pago por S/ 1,500.00. El cód. de seguridad es: 484')!.montoCentimos,
+        150000,
+      );
+    });
+
+    test('una coma mal puesta o dudosa se rechaza', () {
+      for (final dudoso in ['1,00', '10,50', '1000,00', '1,0000.00', '01,000.00', '0,100.00', '1,000', '1,000.5', '1,,000.00', '1,000,.00']) {
+        expect(montoDe(dudoso), isNull, reason: dudoso);
+      }
     });
   });
 
@@ -115,8 +160,6 @@ void main() {
             'Si no reconoces la oper. llama al 5192000 Anexo 93120'),
         isNull,
       );
-      // Monto con coma de miles: no hay ejemplo real todavía.
-      expect(leerAviso('Yape! ANA TORRES te envió un pago por S/ 1,500.00'), isNull);
       // Texto de más al final.
       expect(leerAviso('Yape! ANA TORRES te envió un pago por S/ 4.00 y algo más'), isNull);
       // Monto cero o con tres decimales.

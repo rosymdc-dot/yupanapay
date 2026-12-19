@@ -152,10 +152,14 @@ AvisoPegado? leerAvisoPegado(String texto) {
 String _limpiar(String texto) => texto.replaceAll(RegExp(r'[\s ]+'), ' ').trim();
 
 /// Convierte "10", "22.1", "2.45" o "24.00" a céntimos. Yape no siempre escribe los dos
-/// decimales. Cualquier otra forma (por ejemplo con comas) devuelve null: todavía no hay
-/// un mensaje real que muestre cómo escriben los montos de mil soles o más.
+/// decimales.
+///
+/// La coma se acepta solo como separador de miles y tal como la escribe el Banco de la
+/// Nación en un mensaje real: "1,000.00", con grupos de tres cifras y los dos decimales.
+/// Algo como "10,50" o "1,000" se puede entender de dos maneras: devuelve null.
 int? _aCentimos(String monto) {
-  final partes = RegExp(r'^(\d{1,7})(?:\.(\d{1,2}))?$').firstMatch(monto);
+  final conMiles = RegExp(r'^[1-9]\d{0,2}(?:,\d{3}){1,2}\.\d{2}$').hasMatch(monto);
+  final partes = RegExp(r'^(\d{1,9})(?:\.(\d{1,2}))?$').firstMatch(conMiles ? monto.replaceAll(',', '') : monto);
   if (partes == null) return null;
   final soles = int.parse(partes.group(1)!);
   final decimales = (partes.group(2) ?? '').padRight(2, '0');
@@ -163,8 +167,10 @@ int? _aCentimos(String monto) {
   return centimos > 0 ? centimos : null;
 }
 
-/// Un monto tal como aparece en los mensajes vistos: números con punto decimal opcional.
-const _monto = r'(\d+(?:\.\d+)?)';
+/// Un monto tal como aparece en los mensajes vistos: números con punto decimal opcional, y
+/// comas de miles. Aquí solo se separa del resto del texto; [_aCentimos] revisa que esté
+/// bien escrito.
+const _monto = r'(\d[\d,]*(?:\.\d+)?)';
 
 class _Lector {
   const _Lector(this.fuente, this.leer);
@@ -236,11 +242,12 @@ AvisoLeido? _bnTransferenciaRecibida(String texto) {
   );
 }
 
-/// Ejemplo real: "Efectuaste un(a) Transf. a Contacto en/via Banca Movil de S/ 53.00 el
-/// 08/11/2026 15:30:08. Si no reconoces la oper. llama al 5192000 Anexo 93120"
+/// Ejemplos reales: "Efectuaste un(a) Transf. a Contacto en/via Banca Movil de S/ 53.00 el
+/// 08/11/2026 15:30:08. Si no reconoces la oper. llama al 5192000 Anexo 93120" y lo mismo
+/// con "Transf. Interb. Inm" (la transferencia inmediata a otro banco).
 /// Este aviso NO dice a quién se le envió el dinero.
 final _expBnEnviada = RegExp(
-  '^Efectuaste un\\(a\\) Transf\\. a Contacto en/via Banca Movil de S/ ?$_monto '
+  '^Efectuaste un\\(a\\) Transf\\. (?:a Contacto|Interb\\. Inm) en/via Banca Movil de S/ ?$_monto '
   'el (\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}):(\\d{2}):(\\d{2})\\. Si no reconoces la oper\\. llama al .+\$',
 );
 
