@@ -16,7 +16,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   # Gestión de estado
-  flutter_riverpod: ^2.5.1
+  flutter_riverpod: ^3.5.0
   # Navegación entre pantallas
   go_router: ^14.2.0
   # Gráficos interactivos (versión 0.69.x fijada a propósito para evitar cambios de API)
