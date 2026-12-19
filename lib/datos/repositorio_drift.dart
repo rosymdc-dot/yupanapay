@@ -93,7 +93,17 @@ class RepositorioDrift implements RepositorioFinanzas {
 
   @override
   Future<void> eliminarMovimiento(String id) async {
-    await (_bd.delete(_bd.movimientos)..where((t) => t.id.equals(id))).go();
+    await _bd.transaction(() async {
+      await (_bd.delete(_bd.movimientos)..where((t) => t.id.equals(id))).go();
+      // Lo que se aprendió de él se va también: guarda a quién se pagó.
+      await (_bd.delete(_bd.correcciones)..where((t) => t.movimientoId.equals(id))).go();
+      // Si era el pago de una reserva, esa plata vuelve a estar apartada.
+      await (_bd.update(_bd.reservas)..where((t) => t.movimientoId.equals(id)))
+          .write(const ReservasCompanion(pagada: Value(false), movimientoId: Value(null)));
+      // Si otro movimiento era su posible copia, ya no hay nada que preguntar.
+      await (_bd.update(_bd.movimientos)..where((t) => t.posibleCopiaDe.equals(id)))
+          .write(const MovimientosCompanion(posibleCopiaDe: Value(null)));
+    });
   }
 
   // ── Categorías ──
@@ -147,6 +157,9 @@ class RepositorioDrift implements RepositorioFinanzas {
       await (_bd.update(_bd.gastosFijos)..where((t) => t.categoriaId.equals(id)))
           .write(GastosFijosCompanion(categoriaId: Value(moverA)));
       await (_bd.delete(_bd.presupuestos)..where((t) => t.categoriaId.equals(id))).go();
+      // Lo aprendido sobre esa categoría ya no sirve para proponer nada.
+      await (_bd.delete(_bd.reglas)..where((t) => t.categoriaId.equals(id))).go();
+      await (_bd.delete(_bd.correcciones)..where((t) => t.categoriaId.equals(id))).go();
       await (_bd.delete(_bd.categorias)..where((t) => t.id.equals(id))).go();
     });
   }

@@ -11,6 +11,9 @@ enum MetodoPago { efectivo, tarjeta, yapePlin, bancoNacion, cuentaDni, otro }
 /// De dónde vino el dato. En la Fase 0 todo es de ejemplo.
 enum OrigenDato { manual, notificacion, sms, correo, importado }
 
+/// Quién puso la categoría de un movimiento.
+enum QuienPusoCategoria { persona, app }
+
 extension MetodoPagoTexto on MetodoPago {
   String get etiqueta => switch (this) {
         MetodoPago.efectivo => 'Efectivo',

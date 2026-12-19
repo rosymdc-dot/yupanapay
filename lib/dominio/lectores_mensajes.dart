@@ -17,6 +17,14 @@ enum FuenteAviso {
   bancoNacion,
 }
 
+/// Por dónde llegó un aviso. Un mismo pago puede llegar por los tres.
+enum CanalAviso {
+  /// La notificación de la propia app (Yape, la app del banco).
+  app,
+  sms,
+  correo,
+}
+
 extension FuenteAvisoTexto on FuenteAviso {
   String get etiqueta => switch (this) {
         FuenteAviso.yape => 'Yape',

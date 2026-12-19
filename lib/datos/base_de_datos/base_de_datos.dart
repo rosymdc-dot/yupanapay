@@ -4,11 +4,24 @@
 // Lenguaje: Dart (Drift sobre SQLite).
 import 'package:drift/drift.dart';
 
+import '../../dominio/calendario_ciclo.dart';
 import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../categorias_iniciales.dart';
 
 part 'base_de_datos.g.dart';
+
+/// Guarda un DÍA del calendario como texto ("2026-10-05") y no como un momento exacto. Un
+/// momento se lee distinto si el celular cambia de zona horaria, y el ciclo se correría un día.
+class _DiaComoTexto extends TypeConverter<DateTime, String> {
+  const _DiaComoTexto();
+
+  @override
+  DateTime fromSql(String guardado) => DateTime.parse('${guardado}T00:00:00Z');
+
+  @override
+  String toSql(DateTime dia) => exigirDia(dia).toIso8601String().substring(0, 10);
+}
 
 /// Cada fila es un gasto o un ingreso.
 @DataClassName('FilaMovimiento')
@@ -33,6 +46,14 @@ class Movimientos extends Table {
 
   /// Dinero pasado entre cuentas propias: no cuenta como gasto ni ingreso (Fase 2).
   BoolColumn get entreMisCuentas => boolean().withDefault(const Constant(false))();
+
+  /// Quién puso la categoría: la persona o la app sola. Null en los movimientos anteriores a
+  /// la versión 6 y en los que todavía nadie clasificó.
+  TextColumn get categoriaPor => textEnum<QuienPusoCategoria>().nullable()();
+
+  /// Si este movimiento podría ser una copia de otro y la app no está segura, aquí va el otro.
+  /// Se quedan los dos hasta que la persona responda.
+  TextColumn get posibleCopiaDe => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -101,6 +122,21 @@ class Avisos extends Table {
   /// El movimiento que se registró (o al que se unió) con este aviso.
   TextColumn get movimientoId => text().nullable()();
 
+  /// Por dónde llegó: la app del banco, un SMS o un correo. Null en los avisos anteriores a
+  /// la versión 6.
+  TextColumn get canal => textEnum<CanalAviso>().nullable()();
+
+  /// Número de operación, si el mensaje lo trae. Es la mejor señal para no repetir un pago.
+  TextColumn get numeroOperacion => text().nullable()();
+
+  /// Cuándo se hizo la operación SEGÚN EL MENSAJE. Null si no lo dice. No es lo mismo que
+  /// [recibidoEn]: un correo puede llegar horas después del pago.
+  DateTimeColumn get operacionEn => dateTime().nullable()();
+
+  /// Cuándo se le preguntó a la persona por este aviso. Sirve para no preguntar dos veces ni
+  /// demasiado seguido.
+  DateTimeColumn get preguntadoEn => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -147,13 +183,95 @@ class Metas extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Movimientos, Categorias, Preferencias, Avisos, GastosFijos, Presupuestos, Metas])
+/// Cada fila es un ciclo: el tiempo entre un depósito y el siguiente. Solo uno está abierto a
+/// la vez (el que no tiene [cerradoEn]); los demás quedan para comparar.
+///
+/// No guarda cuánto se cobró: el depósito es un movimiento de ingreso, y tenerlo también aquí
+/// haría contarlo dos veces.
+@DataClassName('FilaCiclo')
+class Ciclos extends Table {
+  TextColumn get id => text()();
+
+  /// Día en que entró la plata.
+  TextColumn get inicio => text().map(const _DiaComoTexto())();
+
+  /// Día en que se espera el siguiente depósito.
+  TextColumn get proximoDeposito => text().map(const _DiaComoTexto())();
+
+  /// Desde qué momento se cuenta, si el ciclo se configuró a medio camino.
+  DateTimeColumn get cuentaDesde => dateTime().nullable()();
+
+  /// La plata que ya había al empezar a contar.
+  IntColumn get saldoInicialCentimos => integer().withDefault(const Constant(0))();
+  DateTimeColumn get cerradoEn => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Cada fila es plata apartada para un gasto que ya se sabe que viene ("el cuarto, S/ 200").
+@DataClassName('FilaReserva')
+class Reservas extends Table {
+  TextColumn get id => text()();
+  TextColumn get cicloId => text()();
+  TextColumn get nombre => text()();
+  IntColumn get montoCentimos => integer()();
+
+  /// Día en que se piensa pagar. Null si no se sabe.
+  TextColumn get fecha => text().map(const _DiaComoTexto()).nullable()();
+
+  /// True cuando ya se pagó (o ya no hace falta): deja de descontarse.
+  BoolColumn get pagada => boolean().withDefault(const Constant(false))();
+
+  /// El gasto real con el que se pagó. Null si no se pagó o si se marcó a mano.
+  TextColumn get movimientoId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Cada fila es una palabra que la PERSONA aceptó como regla ("gimnasio" es Salud). Las
+/// palabras que la app ya trae no van aquí: están en dominio/clasificador/.
+@DataClassName('FilaRegla')
+class Reglas extends Table {
+  TextColumn get palabra => text()();
+  TextColumn get categoriaId => text()();
+  DateTimeColumn get creadaEn => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {palabra};
+}
+
+/// Cada fila es una categoría que la PERSONA eligió para un movimiento. De aquí aprende la
+/// app. Va una por movimiento: si cambia de idea, la nueva reemplaza a la anterior.
+@DataClassName('FilaCorreccion')
+class Correcciones extends Table {
+  TextColumn get movimientoId => text()();
+  TextColumn get categoriaId => text()();
+
+  /// Lo que la persona escribió, sin las notas que arma la app.
+  TextColumn get textoEscrito => text().nullable()();
+
+  /// A quién se pagó.
+  TextColumn get nombre => text().nullable()();
+  DateTimeColumn get fecha => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {movimientoId};
+}
+
+@DriftDatabase(
+  tables: [
+    Movimientos, Categorias, Preferencias, Avisos, GastosFijos, Presupuestos, Metas, //
+    Ciclos, Reservas, Reglas, Correcciones,
+  ],
+)
 class BaseDeDatos extends _$BaseDeDatos {
   BaseDeDatos(super.conexion);
 
   /// Número de versión de las tablas. Sube en 1 cada vez que se cambia una tabla.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +296,23 @@ class BaseDeDatos extends _$BaseDeDatos {
             await m.createTable(gastosFijos);
             await m.createTable(presupuestos);
             await m.createTable(metas);
+          }
+          // Versión 6: ciclo de depósito, reservas, lo que aprende el clasificador, y más
+          // datos de cada aviso para no repetir un pago. Solo agrega.
+          if (desde < 6) {
+            await m.createTable(ciclos);
+            await m.createTable(reservas);
+            await m.createTable(reglas);
+            await m.createTable(correcciones);
+            await m.addColumn(movimientos, movimientos.categoriaPor);
+            await m.addColumn(movimientos, movimientos.posibleCopiaDe);
+            // Quien viene de antes de la 3 acaba de crear la tabla de avisos, ya completa.
+            if (desde >= 3) {
+              await m.addColumn(avisos, avisos.canal);
+              await m.addColumn(avisos, avisos.numeroOperacion);
+              await m.addColumn(avisos, avisos.operacionEn);
+              await m.addColumn(avisos, avisos.preguntadoEn);
+            }
           }
         },
         onCreate: (m) async {
