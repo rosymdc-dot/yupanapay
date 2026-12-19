@@ -19,7 +19,7 @@ proyecto, baja los paquetes y corre la app, paso a paso y en orden.
 Resumen rápido, si ya tienes Flutter 3.50:
 
 ```bash
-git clone https://github.com/ismaelherrera2026/yupanapay.git
+git clone https://github.com/rosymdc-dot/yupanapay.git
 cd yupanapay
 flutter pub get      # baja los paquetes del proyecto (no están en el repositorio)
 flutter analyze      # debe dar 0 errores y 0 advertencias

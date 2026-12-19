@@ -106,7 +106,7 @@ falta. Lo de Visual Studio (C++) y Chrome no hace falta para este proyecto.
 
 ```powershell
 cd $HOME\Desktop
-git clone https://github.com/ismaelherrera2026/yupanapay.git
+git clone https://github.com/rosymdc-dot/yupanapay.git
 cd yupanapay
 flutter pub get
 ```
@@ -146,7 +146,7 @@ sudo apt update && sudo apt install git
 Después:
 
 ```bash
-git clone https://github.com/ismaelherrera2026/yupanapay.git
+git clone https://github.com/rosymdc-dot/yupanapay.git
 cd yupanapay
 flutter pub get && flutter analyze && flutter test
 ```
