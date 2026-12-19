@@ -19,6 +19,24 @@ if (hayLlavePropia) {
     archivoDeLaLlave.inputStream().use { datosDeLaLlave.load(it) }
 }
 
+// Copia de prueba: instala la app AL LADO de la YupanaPay de verdad, como una app aparte con
+// sus propios datos, para probar cambios sin arriesgar los movimientos reales. Se activa solo
+// en la computadora que agregue esta línea a android/local.properties (no se sube a GitHub):
+//   yupanapay.copiaDePrueba=true
+// Sin esa línea, la app se arma como siempre.
+val ajustesDeEstaPc = Properties()
+val archivoDeAjustesDeEstaPc = rootProject.file("local.properties")
+if (archivoDeAjustesDeEstaPc.exists()) {
+    archivoDeAjustesDeEstaPc.inputStream().use { ajustesDeEstaPc.load(it) }
+}
+val esCopiaDePrueba = ajustesDeEstaPc.getProperty("yupanapay.copiaDePrueba") == "true"
+if (esCopiaDePrueba && hayLlavePropia) {
+    throw GradleException(
+        "Esta computadora tiene la llave de firma definitiva y la copia de prueba activada. " +
+            "Quita yupanapay.copiaDePrueba de android/local.properties para armar la app de verdad."
+    )
+}
+
 android {
     namespace = "pe.yupanapay.yupanapay"
     compileSdk = flutter.compileSdkVersion
@@ -33,6 +51,8 @@ android {
         // Identificador definitivo, decidido por Ismael el 16 nov 2026. No cambiarlo nunca:
         // para Android, otro identificador es otra app.
         applicationId = "pe.yupanapay.yupanapay"
+        if (esCopiaDePrueba) applicationIdSuffix = ".prueba"
+        manifestPlaceholders["nombreDeLaApp"] = if (esCopiaDePrueba) "YupanaPay prueba" else "YupanaPay"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
