@@ -190,6 +190,7 @@ Carpeta: `test/`
 | `GUIA_PASO_A_PASO.md` | Guía de instalación y lista de revisión de la Fase 0 (Parte F). |
 | `.github/ISSUE_TEMPLATE/` | Plantilla para avisar en GitHub que un aviso no se registró o se registró mal. |
 | `docs/CAMBIOS.md` | Registro de cada modificación. |
+| `docs/TAREAS_POR_CLAUDE.md` | Tareas numeradas y repartidas entre los Claude de Ismael, Rosa y Patrick, con las reglas para no chocar. |
 | `docs/PENDIENTES.md` | Lo que falta, por fases. |
 | `docs/ESTRATEGIA_DE_CRECIMIENTO.md` | Cómo hacer crecer la app: promesas a los usuarios, etapas, caminos para Play Store, formas de ganar dinero e imprevistos con sus salidas. |
 | `AGENTS.md` | Aviso corto para las IA que buscan ese nombre al abrir el proyecto; remite a `CLAUDE.md` y al plan. |

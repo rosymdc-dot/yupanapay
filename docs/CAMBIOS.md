@@ -4,6 +4,12 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-19 · Tareas repartidas entre los tres Claude
+
+- **Nuevo `docs/TAREAS_POR_CLAUDE.md`:** lo que falta de la unión con el gestor de gastos, numerado
+  y repartido entre Ismael, Rosa y Patrick, con los archivos de cada tarea, de cuál depende, las
+  reglas para no chocar y el mensaje para pegar en cada Claude. **No se cambió código.**
+
 ## 2026-12-19 · Bloque 0 de la unión con el gestor de gastos: proteger los datos
 
 Primer paso para traer a YupanaPay el saldo diario por ciclo de depósito, las reservas y lo
