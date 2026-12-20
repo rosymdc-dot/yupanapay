@@ -43,6 +43,7 @@ class RepositorioDrift implements RepositorioFinanzas {
         esGastoFijo: f.esGastoFijo,
         porRevisar: f.porRevisar,
         entreMisCuentas: f.entreMisCuentas,
+        posibleCopiaDe: f.posibleCopiaDe,
       );
 
   MovimientosCompanion _aFila(Movimiento m) => MovimientosCompanion.insert(

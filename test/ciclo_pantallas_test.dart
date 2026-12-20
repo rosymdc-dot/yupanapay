@@ -178,6 +178,8 @@ void main() {
     expect(find.text('Hoy puedes gastar'), findsOneWidget);
     expect(find.text('S/ 12.50'), findsOneWidget);
     expect(find.text('Disponible por día'), findsNothing);
+    expect(find.text('Te queda'), findsNothing);
+    expect(find.text('Te pasaste por'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

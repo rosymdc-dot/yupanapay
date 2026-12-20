@@ -48,6 +48,7 @@ Carpeta: `lib/datos/`
 | `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. También reconoce el correo de un pago con Yape que la persona ya había anotado a mano. |
 | `texto_de_correo.dart` | Convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas web) en texto simple, como el que se ve al leerlo. Los lectores de correos trabajan sobre ese texto simple. |
 | `repositorio_ciclo.dart` | Guarda y lee el CICLO de depósito y sus RESERVAS (plata apartada). |
+| `repositorio_copias.dart` | Guarda la respuesta a "¿Es el mismo pago?": junta los dos movimientos o los deja como dos. |
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
@@ -85,6 +86,7 @@ Carpeta: `lib/dominio/`
 | `planes.dart` | Define los tres "planes" de la Fase 4 y sus cálculos: GASTOS FIJOS (pagos de todos los meses), PRESUPUESTOS (un límite de gasto al mes por categoría) y METAS DE AHORRO. No dibuja nada ni toca la base de datos. |
 | `lectores_mensajes.dart` | Los LECTORES de mensajes. Reciben el texto de un aviso (una notificación de Yape, un SMS del Banco de la Nación o uno de sus correos) y sacan los datos: si es ingreso o gasto, el monto, la persona y la fecha. Si el texto no calza EXACTO con un formato conocido, no adivinan: devuelven "no lo reconozco". |
 | `reglas_avisos.dart` | Las REGLAS para registrar un aviso ya leído: saber si el nombre del aviso es el del dueño de la app (dinero entre sus cuentas), armar la "seña" que permite notar un aviso repetido, y escribir la nota del movimiento. No guarda nada: solo decide. |
+| `misma_operacion.dart` | Decide si dos avisos hablan del mismo pago: seguro, con duda o distintos. No guarda nada. |
 | `modelos.dart` | Define QUÉ ES un movimiento y una categoría (los "moldes" de los datos). |
 | `seguridad.dart` | Protege el PIN. El PIN nunca se guarda tal cual: se guarda una "huella matemática" (hash) que no se puede revertir. Para comprobar un PIN se calcula su huella y se compara con la guardada. |
 
@@ -123,6 +125,7 @@ Carpeta: `lib/ui/componentes/`
 | `planes_widgets.dart` | Piezas que comparten las pantallas de Gastos fijos, Presupuestos y Metas: el campo para escribir un monto, la barra que se va llenando, el círculo con ícono, la fila para elegir una opción y la pregunta antes de eliminar. |
 | `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas, con sus marcas "Por revisar" y "Entre mis cuentas". |
 | `tarjeta_ciclo.dart` | La tarjeta "Hoy puedes gastar" de Inicio y la pregunta "¿Ya te depositaron?". |
+| `tarjeta_copia.dart` | La pregunta "¿Es el mismo pago?" de Inicio. |
 | `vigilante_avisos.dart` | Pieza invisible que envuelve la app y RECOGE los avisos del celular (los de Yape y del banco que guardó la parte nativa, y los correos) en tres momentos: al abrir la app, al volver a ella, y en el instante en que llega uno con la app abierta. |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
 
@@ -186,6 +189,7 @@ Carpeta: `test/`
 | `pantallas_test.dart` | PRUEBAS de las pantallas principales. Comprueban que Inicio, Historial, Estadísticas, Ajustes, Seguridad y la Bienvenida se dibujan sin errores tanto con la base de datos VACÍA (app recién instalada) como con movimientos guardados. |
 | `probar_lector_test.dart` | PRUEBAS de la pantalla "Probar lector de mensajes". Comprueban que al pegar un mensaje conocido muestra los datos leídos, que con uno desconocido avisa que no lo reconoce, y que no se desborda en un celular pequeño con letra grande. También la pantalla "Mensajes que no entendí" y su aviso en Inicio. |
 | `reglas_avisos_test.dart` | PRUEBAS de las reglas de la parte 2C: reconocer el nombre del dueño de la app, no registrar dos veces el mismo aviso, unir el SMS del banco con la notificación de Yape de un mismo envío, y guardar aparte lo que no se entiende. Los mensajes tienen el formato real; los nombres son inventados. |
+| `misma_operacion_test.dart` | PRUEBAS de que un pago que avisa por app, SMS y correo quede una sola vez, y de la pregunta cuando hay duda. |
 | `repositorio_drift_test.dart` | PRUEBAS de la base de datos. Comprueban que guardar, editar, borrar y leer funcionan, que los datos siguen ahí al cerrar y volver a abrir, y que el archivo queda cifrado (ilegible sin la clave). |
 | `widget_test.dart` | Pruebas automáticas del formato de montos y fechas. (Se llama widget_test.dart para reemplazar la prueba de ejemplo de Flutter.) |
 

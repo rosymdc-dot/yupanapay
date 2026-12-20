@@ -86,6 +86,7 @@ class Movimiento {
     this.esGastoFijo = false,
     this.porRevisar = false,
     this.entreMisCuentas = false,
+    this.posibleCopiaDe,
   });
 
   final String id;
@@ -112,6 +113,10 @@ class Movimiento {
   /// True si es dinero que la persona pasó entre sus propias cuentas (por ejemplo, de su
   /// banco a su Yape). Se ve en el historial, pero NO cuenta como gasto ni como ingreso.
   final bool entreMisCuentas;
+
+  /// El id de otro movimiento que podría ser este mismo pago, si la app no está segura. Los dos
+  /// cuentan hasta que la persona responda. Solo se lee: lo cambia RepositorioCopias.
+  final String? posibleCopiaDe;
 
   bool get esGasto => tipo == TipoMovimiento.gasto;
 
@@ -144,6 +149,7 @@ class Movimiento {
       esGastoFijo: esGastoFijo,
       porRevisar: porRevisar ?? this.porRevisar,
       entreMisCuentas: entreMisCuentas ?? this.entreMisCuentas,
+      posibleCopiaDe: posibleCopiaDe,
     );
   }
 }

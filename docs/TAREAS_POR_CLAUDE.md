@@ -78,8 +78,9 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 - [x] **18.** UPCH-13 y 14 · Cálculo del ciclo y base versión 6, con su migración.
 - [x] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. *Falta verlo en un celular.*
   Para leer el saldo desde otra pantalla: `resumenCicloProvider` (`proveedores_ciclo.dart`).
-- [~] **20.** UPCH-15, 17 y 18 · Reservas y "¿Ya te depositaron?" hechas. Falta el depósito adelantado.
-- [ ] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Después de la 8 y la 18.*
+- [x] **20.** UPCH-15, 17 y 18 · Reservas, "¿Ya te depositaron?" y depósito adelantado.
+- [x] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Falta verla con avisos
+  reales. Al agregar un banco, indicar el canal de su formato en `lectores_mensajes.dart`.*
 - [ ] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *Después de la 10 y la 21.*
 - [ ] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?". *Después de la 22.*
 

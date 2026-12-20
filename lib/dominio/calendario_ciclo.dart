@@ -68,15 +68,12 @@ DateTime depositoAnterior(DateTime hoy, int diaEsperado) {
 /// Si entró el 3 y se esperaba el 5, el depósito del 5 es el que acaba de llegar, así que el
 /// siguiente es el del otro mes. Con [proximoDeposito] el ciclo duraría solo dos días.
 ///
-/// Pendiente en UPCH-15: el adelanto que cruza de mes (cobrar a fin de mes el depósito de
-/// los primeros días del siguiente). Aquí solo se compara con la fecha del mismo mes.
+/// Vale igual si el adelanto cruza de mes: cobrar el 29 de octubre lo del 1 de noviembre deja
+/// el siguiente en el 1 de diciembre.
 DateTime proximoDepositoTrasCobrar(DateTime cobroEl, int diaEsperado) {
-  exigirDia(cobroEl);
-  final esteMes = _depositoDelMes(cobroEl.year, cobroEl.month, diaEsperado);
-  // TODO(human): UPCH-15. Si el depósito del mes SIGUIENTE cae a [diasDeAdelanto] días o menos,
-  // el que acaba de llegar es ese: hay que devolver el del mes que viene después.
-  final faltan = esteMes.difference(cobroEl).inDays;
-  return faltan > diasDeAdelanto ? esteMes : _depositoDelMes(cobroEl.year, cobroEl.month + 1, diaEsperado);
+  final siguiente = proximoDeposito(cobroEl, diaEsperado);
+  final esElQueAcabaDeLlegar = siguiente.difference(cobroEl).inDays <= diasDeAdelanto;
+  return esElQueAcabaDeLlegar ? proximoDeposito(siguiente, diaEsperado) : siguiente;
 }
 
 /// Día en que cae el depósito en un mes. Si el mes no tiene ese día, es su último día: quien

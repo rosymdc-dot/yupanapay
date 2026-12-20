@@ -16,6 +16,7 @@ import '../componentes/esqueleto.dart';
 import '../componentes/movimiento_widgets.dart';
 import '../componentes/tarjeta.dart';
 import '../componentes/tarjeta_ciclo.dart';
+import '../componentes/tarjeta_copia.dart';
 import '../estado/proveedores.dart';
 import '../estado/proveedores_ciclo.dart';
 import '../estado/proveedores_planes.dart';
@@ -106,7 +107,8 @@ class _Contenido extends ConsumerWidget {
               'Para anotar un gasto o un ingreso, toca el botón morado "+" de abajo.',
         ),
         const TarjetaCiclo(),
-        _TarjetaMes(gastoMes: gastoMes, ingresoMes: ingresoMes, saldo: saldo),
+        _TarjetaMes(gastoMes: gastoMes, ingresoMes: ingresoMes, saldo: usaCiclo ? null : saldo),
+        TarjetaCopia(movimientos: movimientos),
         const _AvisoNoEntendidos(),
         if (movimientos.isEmpty)
           EstadoVacio(
@@ -389,10 +391,12 @@ class _TarjetaMes extends StatelessWidget {
   const _TarjetaMes({required this.gastoMes, required this.ingresoMes, required this.saldo});
   final int gastoMes;
   final int ingresoMes;
-  final int saldo;
+  /// Null = no se muestra: con el saldo por ciclo encendido, la cuenta del mes diría otra cosa.
+  final int? saldo;
 
   @override
   Widget build(BuildContext context) {
+    final saldo = this.saldo;
     final c = context.colores;
     final blancoSuave = Colors.white.withAlpha(225);
     return Tarjeta(
@@ -419,13 +423,14 @@ class _TarjetaMes extends StatelessWidget {
               Expanded(
                 child: _DatoTarjeta(icono: Icons.arrow_upward_rounded, etiqueta: 'Ingresos', valor: formatoMonto(ingresoMes)),
               ),
-              Expanded(
-                child: _DatoTarjeta(
-                  icono: saldo >= 0 ? Icons.account_balance_wallet_outlined : Icons.warning_amber_rounded,
-                  etiqueta: saldo >= 0 ? 'Te queda' : 'Te pasaste por',
-                  valor: formatoMonto(saldo.abs()),
+              if (saldo != null)
+                Expanded(
+                  child: _DatoTarjeta(
+                    icono: saldo >= 0 ? Icons.account_balance_wallet_outlined : Icons.warning_amber_rounded,
+                    etiqueta: saldo >= 0 ? 'Te queda' : 'Te pasaste por',
+                    valor: formatoMonto(saldo.abs()),
+                  ),
                 ),
-              ),
             ],
           ),
         ],

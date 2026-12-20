@@ -63,6 +63,28 @@ extension FormatoAvisoTexto on FormatoAviso {
   /// True si este formato es de un correo (y no de una notificación o SMS).
   bool get esCorreo =>
       this == FormatoAviso.correoYapePagoEnviado || this == FormatoAviso.correoBnTransferenciaEnviada;
+
+  /// Si el dinero entró o salió.
+  TipoMovimiento get tipo => switch (this) {
+        FormatoAviso.yapeRecibidoConCodigo ||
+        FormatoAviso.yapeRecibidoDesdeBanco ||
+        FormatoAviso.bnTransferenciaRecibida =>
+          TipoMovimiento.ingreso,
+        FormatoAviso.bnTransferenciaEnviada ||
+        FormatoAviso.correoYapePagoEnviado ||
+        FormatoAviso.correoBnTransferenciaEnviada =>
+          TipoMovimiento.gasto,
+      };
+
+  /// True si el mensaje trae escrita la hora de la operación.
+  bool get diceLaHora => tipo == TipoMovimiento.gasto;
+
+  /// Por dónde llega este formato. Yape avisa con su app; el banco, por SMS y por correo.
+  CanalAviso get canal => switch (this) {
+        FormatoAviso.yapeRecibidoConCodigo || FormatoAviso.yapeRecibidoDesdeBanco => CanalAviso.app,
+        FormatoAviso.bnTransferenciaRecibida || FormatoAviso.bnTransferenciaEnviada => CanalAviso.sms,
+        FormatoAviso.correoYapePagoEnviado || FormatoAviso.correoBnTransferenciaEnviada => CanalAviso.correo,
+      };
 }
 
 /// Lo que un lector entendió de un aviso.

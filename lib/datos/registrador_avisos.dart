@@ -8,6 +8,7 @@
 import 'package:drift/drift.dart';
 
 import '../dominio/lectores_mensajes.dart';
+import '../dominio/misma_operacion.dart';
 import '../dominio/modelos.dart';
 import '../dominio/reglas_avisos.dart';
 import 'texto_de_correo.dart';
@@ -130,6 +131,9 @@ class RegistradorAvisos {
               fuente: Value(aviso.fuente),
               formato: Value(aviso.formato),
               sena: Value(sena?.texto ?? ''),
+              canal: Value(aviso.formato.canal),
+              numeroOperacion: Value(aviso.numeroOperacion),
+              operacionEn: Value(aviso.fecha),
               recibidoEn: recibidoEn,
               reconocido: true,
               movimientoId: Value(movimientoId),
@@ -139,24 +143,23 @@ class RegistradorAvisos {
       // 4. ¿Es otra cara de una operación ya registrada? Enviar dinero desde mi banco
       //    genera hasta tres avisos: el SMS del banco, su correo y, si fue a mi propio Yape,
       //    la notificación de Yape ("recibiste", con mi nombre). Deben quedar como UN
-      //    movimiento. El aviso de Yape solo cuenta si el nombre es el mío.
-      final esYapeDeOtro = aviso.formato == FormatoAviso.yapeRecibidoDesdeBanco && !esMio;
-      if (!esYapeDeOtro) {
-        final pareja = await _buscarMismaOperacion(aviso, fecha);
-        if (pareja != null) {
-          await _juntar(pareja.movimiento, pareja.formatos, aviso, esMio: esMio);
-          await anotarAviso(pareja.movimiento.id);
-          return ResultadoAviso.unidoConOtro;
-        }
+      //    movimiento. Las reglas están en dominio/misma_operacion.dart.
+      final pareja = await _buscarMismaOperacion(aviso, fecha, esMio: esMio);
+      if (pareja != null && pareja.parecido == Parecido.misma) {
+        await _juntar(pareja.movimiento, pareja.formatos, aviso, esMio: esMio);
+        await anotarAviso(pareja.movimiento.id);
+        return ResultadoAviso.unidoConOtro;
       }
 
       // 4b. ¿Es el correo de un pago con Yape que la persona ya anotó a mano ("Pagué con
       //     Yape")? Regla acordada con Ismael: mismo monto, el mismo día, y que haya
       //     EXACTAMENTE uno. Entonces no se crea otro gasto: el correo se anota junto al
       //     que ya existe, que conserva su categoría. Si hay más de uno, no se adivina.
+      final aMano = await _anotadosAManoParecidos(aviso, fecha);
       if (aviso.formato == FormatoAviso.correoYapePagoEnviado) {
-        final manual = await _buscarPagoYapeAnotadoAMano(aviso.montoCentimos, fecha);
-        if (manual != null) {
+        final conYape = aMano.where((m) => m.metodo == MetodoPago.yapePlin).toList();
+        if (conYape.length == 1) {
+          final manual = conYape.single;
           // Lo único que se completa es a quién se le pagó, si la persona no lo escribió.
           if (manual.comercio.isEmpty && aviso.persona.isNotEmpty) {
             await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(manual.id)))
@@ -167,7 +170,9 @@ class RegistradorAvisos {
         }
       }
 
-      // 5. Movimiento nuevo, "por revisar".
+      // 5. Movimiento nuevo, "por revisar". Si se parece a otro pero no es seguro, se anota
+      //    cuál, para preguntarle a la persona. Mientras tanto quedan los dos.
+      final posibleCopiaDe = pareja?.movimiento.id ?? aMano.firstOrNull?.id;
       final id = _idNuevo('m');
       await _bd.into(_bd.movimientos).insert(
             MovimientosCompanion.insert(
@@ -184,6 +189,7 @@ class RegistradorAvisos {
               origen: aviso.formato.esCorreo ? OrigenDato.correo : OrigenDato.notificacion,
               porRevisar: const Value(true),
               entreMisCuentas: Value(esMio),
+              posibleCopiaDe: Value(posibleCopiaDe),
             ),
           );
       await anotarAviso(id);
@@ -191,56 +197,92 @@ class RegistradorAvisos {
     });
   }
 
-  /// Busca un movimiento registrado solo que pueda ser la misma operación que [aviso]:
-  /// mismo monto, a pocos minutos, y cuyos avisos ya juntados sean compatibles con este.
-  /// Si hay varios, se prefiere el más cercano en el tiempo.
-  Future<({FilaMovimiento movimiento, Set<FormatoAviso?> formatos})?> _buscarMismaOperacion(
+  /// Busca un movimiento con avisos que pueda ser la misma operación que [aviso]. Prefiere uno
+  /// seguro sobre uno dudoso y, entre iguales, el más cercano en el tiempo.
+  Future<({FilaMovimiento movimiento, Set<FormatoAviso?> formatos, Parecido parecido})?> _buscarMismaOperacion(
     AvisoLeido aviso,
-    DateTime fecha,
-  ) async {
+    DateTime fecha, {
+    required bool esMio,
+  }) async {
+    final nueva = CaraDeOperacion(
+      fuente: aviso.fuente,
+      formato: aviso.formato,
+      canal: aviso.formato.canal,
+      tipo: aviso.tipo,
+      fecha: fecha,
+      diceLaHora: aviso.fecha != null,
+      numeroOperacion: aviso.numeroOperacion,
+      esMio: esMio,
+    );
+    // Con un día de más a cada lado, por si la persona corrigió la fecha del movimiento.
+    const margen = Duration(days: 1);
     final candidatos = await (_bd.select(_bd.movimientos)
-          ..where(
-            (m) =>
-                m.montoCentimos.equals(aviso.montoCentimos) &
-                m.origen.isInValues([OrigenDato.notificacion, OrigenDato.correo]) &
-                m.fecha.isBetweenValues(fecha.subtract(ventanaParaUnirAvisos), fecha.add(ventanaParaUnirAvisos)),
-          ))
+          ..where((m) =>
+              m.montoCentimos.equals(aviso.montoCentimos) &
+              m.fecha.isBetweenValues(
+                fecha.subtract(ventanaDeDuda + margen),
+                fecha.add(ventanaDeDuda + margen),
+              )))
         .get();
     candidatos.sort(
       (a, b) => a.fecha.difference(fecha).abs().compareTo(b.fecha.difference(fecha).abs()),
     );
+    ({FilaMovimiento movimiento, Set<FormatoAviso?> formatos, Parecido parecido})? dudosa;
     for (final candidato in candidatos) {
       final avisos = await (_bd.select(_bd.avisos)..where((a) => a.movimientoId.equals(candidato.id))).get();
-      final formatos = avisos.map((a) => a.formato).toSet();
-      if (!puedeSerLaMismaOperacion(aviso.formato, formatos)) continue;
-      // Si ya tiene juntado un aviso de Yape, tiene que haber sido uno con mi nombre.
-      if (formatos.contains(FormatoAviso.yapeRecibidoDesdeBanco) && !candidato.entreMisCuentas) continue;
-      return (movimiento: candidato, formatos: formatos);
+      // Los avisos anteriores a la Fase 3 no guardaron su formato: con ellos no se compara.
+      if (avisos.any((a) => a.formato == null || a.fuente == null)) continue;
+      final parecido = compararOperaciones(nueva, [
+        for (final a in avisos)
+          CaraDeOperacion(
+            fuente: a.fuente!,
+            formato: a.formato!,
+            canal: a.canal ?? a.formato!.canal,
+            // Al juntar banco y Yape queda el tipo del primero; el de cada aviso sale de aquí.
+            tipo: a.formato!.tipo,
+            // Antes de la versión 6 la hora del mensaje quedaba solo en el movimiento.
+            fecha: a.operacionEn ?? (a.canal == null ? candidato.fecha : a.recibidoEn),
+            diceLaHora: a.operacionEn != null || (a.canal == null && a.formato!.diceLaHora),
+            numeroOperacion: a.numeroOperacion,
+            esMio: candidato.entreMisCuentas,
+          ),
+      ]);
+      if (parecido == Parecido.distinta) continue;
+      final hallado = (movimiento: candidato, formatos: avisos.map((a) => a.formato).toSet(), parecido: parecido);
+      if (parecido == Parecido.misma) return hallado;
+      dudosa ??= hallado;
     }
-    return null;
+    return dudosa;
   }
 
-  /// Busca un gasto anotado A MANO con Yape, del mismo monto y del mismo día que [fecha],
-  /// que todavía no tenga un correo junto. Devuelve algo solo si hay exactamente uno.
-  Future<FilaMovimiento?> _buscarPagoYapeAnotadoAMano(int montoCentimos, DateTime fecha) async {
+  /// Los movimientos anotados A MANO que podrían ser este mismo pago: mismo monto, tipo y día,
+  /// con el método de ese banco (o el pago de una reserva, que se anota sin saber el método), y
+  /// sin avisos ni otra duda pendiente. Del más cercano al más lejano en el tiempo.
+  Future<List<FilaMovimiento>> _anotadosAManoParecidos(AvisoLeido aviso, DateTime fecha) async {
     final inicioDelDia = DateTime(fecha.year, fecha.month, fecha.day);
     final finDelDia = DateTime(fecha.year, fecha.month, fecha.day + 1).subtract(const Duration(seconds: 1));
     final candidatos = await (_bd.select(_bd.movimientos)
           ..where(
             (m) =>
-                m.montoCentimos.equals(montoCentimos) &
-                m.tipo.equalsValue(TipoMovimiento.gasto) &
+                m.montoCentimos.equals(aviso.montoCentimos) &
+                m.tipo.equalsValue(aviso.tipo) &
                 m.origen.equalsValue(OrigenDato.manual) &
-                m.metodo.equalsValue(MetodoPago.yapePlin) &
                 m.fecha.isBetweenValues(inicioDelDia, finDelDia),
           ))
         .get();
     final libres = <FilaMovimiento>[];
     for (final candidato in candidatos) {
       final avisos = await (_bd.select(_bd.avisos)..where((a) => a.movimientoId.equals(candidato.id))).get();
-      if (avisos.isEmpty) libres.add(candidato);
+      final dudas = await (_bd.select(_bd.movimientos)..where((m) => m.posibleCopiaDe.equals(candidato.id))).get();
+      if (avisos.isNotEmpty || dudas.isNotEmpty) continue;
+      if (candidato.metodo != aviso.fuente.metodo) {
+        final reserva = await (_bd.select(_bd.reservas)..where((r) => r.movimientoId.equals(candidato.id))).get();
+        if (reserva.isEmpty) continue;
+      }
+      libres.add(candidato);
     }
-    return libres.length == 1 ? libres.single : null;
+    libres.sort((a, b) => a.fecha.difference(fecha).abs().compareTo(b.fecha.difference(fecha).abs()));
+    return libres;
   }
 
   /// Completa un movimiento ya registrado con lo que aporta otro aviso de la misma

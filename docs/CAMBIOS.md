@@ -4,6 +4,29 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Un pago que avisa por varios lados se cuenta una sola vez
+
+Un mismo pago puede llegar por la app, por SMS y por correo (UPCH-24 y UPCH-15).
+
+- **Cuándo son el mismo:** si los dos avisos traen número de operación, ese número decide. Si no,
+  tienen que coincidir banco, monto y tipo, venir por caminos distintos y tener la hora del pago a 5
+  minutos o menos. Un correo que llega horas después se une igual, porque se mira la hora escrita en
+  el mensaje. Vale en cualquier orden, también de mi banco a mi Yape.
+- **Si hay duda, la app pregunta** "¿Es el mismo pago?" en Inicio. Mientras tanto quedan los dos y
+  los dos cuentan. Nunca une un caso dudoso sin un toque, y conserva la categoría que puso la persona.
+- **Lo anotado a mano también se compara** con el aviso del banco, incluido el pago de una reserva.
+- **Depósito adelantado (UPCH-15):** si llega unos días antes, aunque sea en el mes anterior, el
+  ciclo nuevo va hasta el depósito siguiente y ya no sale de pocos días.
+- **Inicio:** con el saldo por ciclo encendido se oculta "Te queda / Te pasaste por" del mes, porque
+  contradecía al saldo del ciclo. En la pantalla del ciclo los montos quedan alineados.
+- La base de datos no cambia de versión: usa columnas que ya estaban en la 6.
+- **Probado:** `flutter test` completo y `flutter analyze` sin errores ni advertencias. En un HONOR
+  con Android 17: bienvenida, saldo del ciclo, apartar y pagar una reserva, e instalar encima sin
+  perder datos. **No probado en el celular:** la pregunta "¿Es el mismo pago?", confirmar un depósito,
+  deshacer el pago de una reserva, ni avisos reales del banco.
+- **Límite:** por ahora solo hay lectores de Yape y Banco de la Nación. Si un aviso se parece a
+  varios movimientos a la vez, se pregunta por el más cercano.
+
 ## 2026-12-19 · Saldo diario hasta el próximo depósito y plata apartada
 
 Para quien recibe su dinero una vez al mes (becarios, por ejemplo): la app dice cuánto puede gastar

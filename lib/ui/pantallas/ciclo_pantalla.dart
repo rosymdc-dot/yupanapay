@@ -233,9 +233,16 @@ class _Linea extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Espacio.xs),
       child: Row(
         children: [
-          Expanded(child: Text(etiqueta, style: estilo)),
+          Expanded(flex: 3, child: Text(etiqueta, style: estilo)),
           const SizedBox(width: Espacio.m),
-          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(valor, style: estilo))),
+          Expanded(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(valor, style: estilo),
+            ),
+          ),
         ],
       ),
     );

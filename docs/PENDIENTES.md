@@ -73,8 +73,11 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-25 y 30 · Clasificador, antifatiga, frases y montos de voucher (todavía sin pantalla).
 - [ ] Ver en un celular lo anterior, y el correo con una cuenta real de Gmail.
 - [x] UPCH-13, 14, 16, 17 y 18 · Saldo por ciclo, reservas y "¿Ya te depositaron?".
-- [ ] Recorrer en un celular el saldo por ciclo: empezar, apartar, pagar y confirmar un depósito.
-- [ ] UPCH-15 · Depósito adelantado que cruza de mes.
+- [x] Recorrer en un celular el saldo por ciclo: empezar, apartar y pagar (HONOR, 20 dic 2026).
+- [ ] En el celular: confirmar un depósito, deshacer el pago de una reserva y cambiar la fecha.
+- [ ] En el celular, con avisos reales: un pago que llegue por SMS y correo queda una sola vez, y la
+      pregunta "¿Es el mismo pago?" (UPCH-24).
+- [x] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
 - [ ] **Decisión de Ismael:** permiso para leer SMS en una variante aparte (UPCH-23). Hoy la regla
       del proyecto es "nunca", así que no se sube nada de eso sin su acuerdo.

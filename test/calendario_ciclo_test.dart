@@ -121,6 +121,21 @@ void main() {
       expect(proximoDepositoTrasCobrar(_dia(2026, 10, 17), 25), _dia(2026, 10, 25));
     });
 
+    test('el adelanto puede cruzar de mes y de año', () {
+      expect(proximoDepositoTrasCobrar(_dia(2026, 10, 29), 1), _dia(2026, 12, 1));
+      expect(proximoDepositoTrasCobrar(_dia(2026, 12, 30), 2), _dia(2027, 2, 2));
+      // 7 días antes todavía es el mismo depósito; 8 días antes, ya no.
+      expect(proximoDepositoTrasCobrar(_dia(2026, 10, 25), 1), _dia(2026, 12, 1));
+      expect(proximoDepositoTrasCobrar(_dia(2026, 10, 24), 1), _dia(2026, 11, 1));
+    });
+
+    test('un cobro normal de fin de mes no se salta un mes', () {
+      expect(proximoDepositoTrasCobrar(_dia(2026, 2, 28), 31), _dia(2026, 3, 31));
+      expect(proximoDepositoTrasCobrar(_dia(2026, 10, 31), 30), _dia(2026, 11, 30));
+      // Adelanto de lo del 31 de enero: el siguiente es el último día de febrero.
+      expect(proximoDepositoTrasCobrar(_dia(2026, 1, 29), 31), _dia(2026, 2, 28));
+    });
+
     test('con día 31 también respeta el último día del mes', () {
       expect(proximoDepositoTrasCobrar(_dia(2026, 1, 31), 31), _dia(2026, 2, 28));
       expect(proximoDepositoTrasCobrar(_dia(2028, 1, 31), 31), _dia(2028, 2, 29));
