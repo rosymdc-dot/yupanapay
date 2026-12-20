@@ -15,6 +15,7 @@ import 'package:yupanapay/dominio/modelos.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
 import 'package:yupanapay/ui/pantallas/agregar_movimiento_pantalla.dart';
 import 'package:yupanapay/ui/pantallas/mensajes_no_entendidos_pantalla.dart';
+import 'package:yupanapay/ui/pantallas/probar_lector_pantalla.dart';
 
 void main() {
   late BaseDeDatos bd;
@@ -141,6 +142,22 @@ void main() {
       await esperar(tester);
       expect(find.textContaining('más de un número'), findsOneWidget);
     });
+  });
+
+  testWidgets('un mensaje pegado de otro banco se puede anotar, y solo al guardar', (tester) async {
+    await abrir(tester, const ProbarLectorPantalla());
+    await tester.enterText(find.byType(TextField), 'Consumo inventado de S/ 23.40 en BODEGA INVENTADA');
+    await tester.pump();
+    await tester.tap(find.text('Leer mensaje'));
+    await tester.pump();
+    await tester.tap(find.text('Gasté'));
+    await esperar(tester);
+    expect(find.widgetWithText(TextField, '23.40'), findsOneWidget);
+    expect(await movimientos(tester), isEmpty);
+    await tester.tap(find.text('Comida'));
+    await tester.pump();
+    await guardar(tester);
+    expect((await movimientos(tester)).single.montoCentimos, 2340);
   });
 
   group('Proponer la categoría y aprender', () {

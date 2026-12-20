@@ -1,17 +1,21 @@
 // Qué hace: pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de
 //           Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda
-//           nada: ni el mensaje ni un movimiento.
+//           nada. Si no reconoce el mensaje (por ejemplo, de otro banco), ofrece anotarlo a mano
+//           con "Gasté" o "Recibí".
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
+import '../../datos/registrador_avisos.dart';
 import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../componentes/botones.dart';
 import '../componentes/tarjeta.dart';
+import 'agregar_movimiento_pantalla.dart' show AvisoPorAnotar;
 
 class ProbarLectorPantalla extends StatefulWidget {
   const ProbarLectorPantalla({super.key});
@@ -27,6 +31,9 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
   bool _leyo = false;
   AvisoPegado? _resultado;
 
+  /// Cuándo se leyó. Identifica al mensaje: si se guarda dos veces, se reemplaza.
+  DateTime _leidoEn = DateTime.now();
+
   @override
   void dispose() {
     _texto.dispose();
@@ -37,6 +44,7 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
     FocusScope.of(context).unfocus();
     setState(() {
       _leyo = true;
+      _leidoEn = DateTime.now();
       _resultado = leerAvisoPegado(_texto.text);
     });
   }
@@ -130,7 +138,16 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
               ),
               if (_leyo) ...[
                 const SizedBox(height: Espacio.l),
-                if (_resultado == null) const _NoReconocido() else _Reconocido(aviso: _resultado!.aviso),
+                if (_resultado == null)
+                  _NoReconocido(
+                    aviso: AvisoNoEntendido(
+                      id: 'pegado${_leidoEn.microsecondsSinceEpoch}',
+                      texto: _texto.text.trim(),
+                      recibidoEn: _leidoEn,
+                    ),
+                  )
+                else
+                  _Reconocido(aviso: _resultado!.aviso),
                 if (_resultado?.sobraTexto ?? false) ...[
                   const SizedBox(height: Espacio.s),
                   Text(
@@ -149,7 +166,8 @@ class _ProbarLectorState extends State<ProbarLectorPantalla> {
 }
 
 class _NoReconocido extends StatelessWidget {
-  const _NoReconocido();
+  const _NoReconocido({required this.aviso});
+  final AvisoNoEntendido aviso;
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +186,25 @@ class _NoReconocido extends StatelessWidget {
           ),
           const SizedBox(height: Espacio.s),
           Text(
-            'No calza con ninguno de los formatos que la app conoce, así que no lo registraría: '
-            'te avisaría para que lo anotes tú. Revisa que esté copiado completo y tal como llegó.',
+            'Todavía no conozco este formato. Si es un pago, dime qué fue y lo dejo listo para que '
+            'lo confirmes. Si es de Yape o del Banco de la Nación, revisa que esté completo.',
             style: textos.bodySmall,
+          ),
+          const SizedBox(height: Espacio.s),
+          Wrap(
+            spacing: Espacio.s,
+            children: [
+              TextButton.icon(
+                onPressed: () => context.push('/agregar', extra: AvisoPorAnotar(aviso, TipoMovimiento.gasto)),
+                icon: const Icon(Icons.arrow_downward_rounded),
+                label: const Text('Gasté'),
+              ),
+              TextButton.icon(
+                onPressed: () => context.push('/agregar', extra: AvisoPorAnotar(aviso, TipoMovimiento.ingreso)),
+                icon: const Icon(Icons.arrow_upward_rounded),
+                label: const Text('Recibí'),
+              ),
+            ],
           ),
         ],
       ),

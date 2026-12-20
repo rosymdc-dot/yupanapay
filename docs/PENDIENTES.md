@@ -74,7 +74,7 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [ ] Ver en un celular lo anterior, y el correo con una cuenta real de Gmail.
 - [x] UPCH-13, 14, 16, 17 y 18 · Saldo por ciclo, reservas y "¿Ya te depositaron?".
 - [x] Recorrer en un celular el saldo por ciclo: empezar, apartar y pagar (HONOR, 20 dic 2026).
-- [ ] En el celular: confirmar un depósito, deshacer el pago de una reserva y cambiar la fecha.
+- [x] En el celular: confirmar un depósito (también adelantado), deshacer el pago de una reserva y cambiar la fecha.
 - [ ] En el celular, con avisos reales: un pago que llegue por SMS y correo queda una sola vez, y la
       pregunta "¿Es el mismo pago?" (UPCH-24).
 - [x] UPCH-15 · Depósito adelantado que cruza de mes.
@@ -83,7 +83,8 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
 - [ ] UPCH-27 · La pregunta en la notificación, cuando esté la tarea 10.
-- [ ] UPCH-27 y 28 · Verlas en el celular.
+- [x] UPCH-27 · Ver la categoría propuesta en el celular.
+- [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
 - [ ] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
 - [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 

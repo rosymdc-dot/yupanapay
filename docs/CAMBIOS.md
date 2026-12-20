@@ -4,6 +4,17 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Anotar un mensaje pegado de otro banco, y pruebas en el celular
+
+- **Probar lector de mensajes:** si la app no reconoce lo que pegaste, ahora ofrece **Gasté** y
+  **Recibí**. Antes solo decía que no lo conocía y no había cómo anotarlo.
+- **Probado en un HONOR con Android 17, con datos inventados:** confirmar un depósito, depósito
+  adelantado que cruza de mes, deshacer el pago de una reserva, cambiar la fecha, la fila de Ajustes,
+  anotar un mensaje pegado, la categoría propuesta y la pantalla del permiso de SMS.
+- **Pruebas automáticas:** `flutter test` completo y `flutter analyze` sin errores ni advertencias.
+- **No probado en el celular:** un SMS, una notificación o un correo reales; "¿Es el mismo pago?"; y la
+  lista "Mensajes que no entendí" con un mensaje dentro.
+
 ## 2026-12-20 · "¿Gasté, recibí o no es?" y categoría propuesta
 
 - **Mensajes que no entendí (UPCH-28):** cada mensaje pregunta "¿Qué fue?" con **Gasté**, **Recibí** y
