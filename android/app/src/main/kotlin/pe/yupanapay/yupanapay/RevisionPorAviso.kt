@@ -1,0 +1,156 @@
+// Qué hace: revisa el correo (y los avisos en espera) EN EL MOMENTO en que pasa algo que lo
+//           justifica, aunque la app esté cerrada: llega un correo a Gmail, llega un aviso de
+//           Yape o un SMS del banco, o la persona desbloquea el celular. Así no depende solo de
+//           la revisión cada 30 minutos, que algunos celulares (HONOR, Huawei) atrasan.
+//           Solo trabaja si "Revisar con la app cerrada" está encendido.
+// Lenguaje: Kotlin.
+package pe.yupanapay.yupanapay
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.job.JobScheduler
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import io.flutter.plugin.common.MethodChannel
+import java.util.TreeSet
+
+/** Todo aquí corre en el hilo principal de Android: por eso no hacen falta candados. */
+object RevisionPorAviso {
+    /** Entre una revisión y la siguiente, como mínimo. Diez correos seguidos = una revisión. */
+    private const val ENTRE_REVISIONES_MS = 60_000L
+
+    /** Al desbloquear el celular solo se revisa si la última fue hace más que esto. */
+    private const val AL_DESBLOQUEAR_MS = 15 * 60 * 1000L
+
+    /** Lo máximo que el celular se mantiene despierto por una revisión. */
+    private const val DESPIERTO_MAX_MS = 75_000L
+
+    /** Desde cuánto una espera se le encarga a la alarma de Android y no a este proceso:
+     *  así sobrevive si Android cierra la app, y el celular no queda despierto esperando. */
+    private const val CON_ALARMA_DESDE_MS = 30_000L
+
+    private val reloj = Handler(Looper.getMainLooper())
+
+    /** Momentos pedidos (en el reloj de Android que no cuenta el sueño), sin repetir. */
+    private val pedidos = TreeSet<Long>()
+    private var ultima = 0L
+    private var trabajando = false
+    private var despierto: PowerManager.WakeLock? = null
+
+    /** True si la persona encendió "Revisar con la app cerrada" (la tarea está programada). */
+    fun encendida(contexto: Context): Boolean = try {
+        val programador = contexto.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+        programador.getPendingJob(TareaDeCorreo.ID) != null
+    } catch (error: Exception) {
+        false
+    }
+
+    /** Pide una revisión dentro de [enMs]. Varias peticiones cercanas se juntan en una. */
+    fun pedir(contexto: Context, enMs: Long = 0L) {
+        val app = contexto.applicationContext
+        if (!encendida(app)) return
+        if (enMs >= CON_ALARMA_DESDE_MS) return programarAlarma(app, enMs)
+        // Espera corta: el procesador sigue despierto hasta que termine (o como mucho esto).
+        despertar(app, enMs + DESPIERTO_MAX_MS)
+        pedidos += SystemClock.elapsedRealtime() + enMs
+        programarSiguiente(app)
+    }
+
+    /** Al desbloquear: solo si hace rato que no se revisa. */
+    fun alDesbloquear(contexto: Context) {
+        if (ultima == 0L || SystemClock.elapsedRealtime() - ultima > AL_DESBLOQUEAR_MS) pedir(contexto)
+    }
+
+    private fun programarSiguiente(app: Context) {
+        if (trabajando) return // al terminar se mira lo que quedó pendiente
+        val primero = pedidos.firstOrNull() ?: return soltar()
+        val cuando = maxOf(primero, ultima + ENTRE_REVISIONES_MS)
+        reloj.removeCallbacksAndMessages(null)
+        reloj.postDelayed({ revisar(app) }, maxOf(0L, cuando - SystemClock.elapsedRealtime()))
+    }
+
+    private fun revisar(app: Context) {
+        val ahora = SystemClock.elapsedRealtime()
+        // Todo lo pedido hasta ahora queda cubierto por esta revisión.
+        pedidos.headSet(ahora, true).clear()
+        trabajando = true
+        ultima = ahora
+        val listo = {
+            trabajando = false
+            programarSiguiente(app)
+        }
+        val appAbierta = ActividadPrincipal.canalAbierto
+        if (appAbierta == null) {
+            MotorSinPantalla.trabajar(app, listo)
+            return
+        }
+        // La app sigue viva: revisa ella misma, sin encender otro motor.
+        var termino = false
+        val terminar = {
+            if (!termino) {
+                termino = true
+                listo()
+            }
+        }
+        reloj.postDelayed(terminar, DESPIERTO_MAX_MS)
+        appAbierta.invokeMethod("revisarTodo", null, object : MethodChannel.Result {
+            override fun success(resultado: Any?) = terminar()
+            override fun error(codigo: String, mensaje: String?, detalle: Any?) = terminar()
+            override fun notImplemented() = terminar()
+        })
+    }
+
+    /** Un solo candado de "no dormir" para todo: pedir otra vez solo le renueva el tiempo. */
+    private fun despertar(app: Context, ms: Long) {
+        try {
+            val candado = despierto ?: (app.getSystemService(Context.POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "YupanaPay:revisarCorreo")
+                .apply { setReferenceCounted(false) }
+                .also { despierto = it }
+            candado.acquire(ms)
+        } catch (error: Exception) {
+            // Sin esto la revisión igual ocurre, solo que quizá cuando el celular despierte.
+        }
+    }
+
+    /** Sin nada pendiente, el celular puede volver a dormir de inmediato. */
+    private fun soltar() {
+        try {
+            despierto?.takeIf { it.isHeld }?.release()
+        } catch (error: Exception) {
+            // Ya se había soltado por tiempo.
+        }
+    }
+
+    /** Una sola alarma: si llega otro pago antes, la nueva reemplaza a la anterior. */
+    private fun programarAlarma(app: Context, enMs: Long) {
+        try {
+            val alarmas = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val cuando = SystemClock.elapsedRealtime() + enMs
+            val accion = PendingIntent.getBroadcast(
+                app, 0, Intent(app, AlarmaDeRevision::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmas.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, cuando, accion)
+            } else {
+                alarmas.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, cuando, accion)
+            }
+        } catch (error: Exception) {
+            // Queda la revisión de cada 30 minutos.
+        }
+    }
+}
+
+/** Android la llama cuando suena la alarma de [RevisionPorAviso]: revisa en ese momento. */
+class AlarmaDeRevision : BroadcastReceiver() {
+    override fun onReceive(contexto: Context, intent: Intent) {
+        RevisionPorAviso.pedir(contexto)
+    }
+}

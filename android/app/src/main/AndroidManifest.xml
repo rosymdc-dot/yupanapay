@@ -7,6 +7,9 @@
          internet, y seguir haciéndolo después de reiniciar el celular. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Mantener el celular despierto como máximo unos 80 segundos mientras revisa el correo,
+         cuando llega un pago o un correo. Sin esto Android lo dejaría para más tarde. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Permite pedir la huella o el bloqueo del celular para entrar a la app. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
@@ -56,6 +59,11 @@
             android:name=".TareaDeCorreo"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <!-- Revisa el correo unos minutos después de un pago, cuando el banco ya lo mandó.
+             Solo esta app puede activarla. -->
+        <receiver
+            android:name=".AlarmaDeRevision"
+            android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

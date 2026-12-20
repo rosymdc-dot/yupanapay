@@ -155,13 +155,21 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
           ),
           const _Punto(
             icono: Icons.battery_saver_outlined,
-            texto: 'Batería: se despierta cada 30 minutos o más, trabaja unos segundos y se apaga. Con la '
-                'batería baja, espera.',
+            texto: 'Batería: revisa cuando llega un correo, un Yape o un SMS del banco, o al desbloquear el '
+                'celular. Si no pasa nada, cada 30 minutos o más. Trabaja unos segundos y se apaga.',
           ),
           const _Punto(
             icono: Icons.data_usage_outlined,
             texto: 'Internet: solo trae los correos nuevos de Yape y del banco. Sin conexión, no se despierta.',
           ),
+          if (ajustes.correoConAppCerrada) ...[
+            const SizedBox(height: Espacio.s),
+            Text(
+              'En celulares HONOR o Huawei: Ajustes > Batería > Inicio de aplicaciones > YupanaPay, y activa '
+              'los tres interruptores. Si deja de anotar después de actualizar la app, reinicia el celular.',
+              style: textos.bodySmall,
+            ),
+          ],
           if (ajustes.correoConAppCerrada && conAhorro) ...[
             const SizedBox(height: Espacio.s),
             Text(

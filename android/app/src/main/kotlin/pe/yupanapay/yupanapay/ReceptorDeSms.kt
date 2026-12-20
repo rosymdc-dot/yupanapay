@@ -30,6 +30,12 @@ class ReceptorDeSms : BroadcastReceiver() {
             contexto.checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
     }
 
+    /** Con la app cerrada, la registra ya; y revisa el correo cuando ya debió llegar. */
+    private fun avisarRevision(contexto: Context) {
+        if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedir(contexto)
+        RevisionPorAviso.pedir(contexto, ServicioNotificaciones.CORREO_DESPUES_MS)
+    }
+
     override fun onReceive(contexto: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
         try {
@@ -40,6 +46,7 @@ class ReceptorDeSms : BroadcastReceiver() {
             } ?: return
             if (ColaDeAvisos.agregar(contexto.applicationContext, aviso)) {
                 ActividadPrincipal.alLlegarAviso?.invoke()
+                avisarRevision(contexto)
             }
         } catch (error: Exception) {
             // Se anota que falló, nunca lo que decía el mensaje.

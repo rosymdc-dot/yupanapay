@@ -1,12 +1,18 @@
 // Qué hace: ESCUCHA las notificaciones del celular (con el permiso "acceso a
 //           notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del
 //           Banco de la Nación (número 20705) que muestra la app de SMS del celular. Las demás
-//           (WhatsApp, correo, otros SMS…) se ignoran al instante: no se leen ni se guardan.
+//           (WhatsApp, otros SMS…) se ignoran al instante: no se leen ni se guardan.
+//           De Gmail solo se mira QUIÉN avisa (el nombre de la app), nunca el texto: si llegó
+//           un correo, se pide revisar el correo, que ya filtra solo los de Yape y del banco.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
 import android.app.Notification
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -18,6 +24,14 @@ import android.util.Log
 
 class ServicioNotificaciones : NotificationListenerService() {
 
+    /** Al desbloquear el celular, se revisa si hace rato que no se hace. */
+    private val alDesbloquear = object : BroadcastReceiver() {
+        override fun onReceive(contexto: Context, intent: Intent) {
+            RevisionPorAviso.alDesbloquear(contexto)
+        }
+    }
+    private var escuchandoDesbloqueo = false
+
     companion object {
         // Datos comprobados en el celular de Ismael el 15 nov 2026 (no inventados):
         /** Nombre interno de la app Yape. */
@@ -26,6 +40,15 @@ class ServicioNotificaciones : NotificationListenerService() {
         /** Nombre interno de la app Mensajes de Google (la que muestra los SMS en ese
          *  celular). Solo se usa si Android no dice cuál es la app de SMS del teléfono. */
         const val PAQUETE_MENSAJES = "com.google.android.apps.messaging"
+
+        /** Nombre interno de la app Gmail. De ella solo se usa saber que avisó. */
+        const val PAQUETE_GMAIL = "com.google.android.gm"
+
+        /** Tras un pago, cuánto se espera a que el banco mande también el correo. */
+        const val CORREO_DESPUES_MS = 3 * 60 * 1000L
+
+        /** Tras un aviso de Gmail, unos segundos para que el correo ya esté en el servidor. */
+        private const val TRAS_GMAIL_MS = 5_000L
 
         /** Número desde el que el Banco de la Nación manda sus SMS. */
         const val REMITENTE_BANCO_NACION = "20705"
@@ -38,8 +61,12 @@ class ServicioNotificaciones : NotificationListenerService() {
      *  celular). Se revisan los avisos que ya están en la barra, por si llegaron antes. */
     override fun onListenerConnected() {
         Log.i(ETIQUETA, "Servicio conectado: escuchando avisos de Yape y del 20705")
+        escucharDesbloqueo(true)
         try {
-            activeNotifications?.forEach { revisar(it) }
+            val enLaBarra = activeNotifications ?: emptyArray()
+            enLaBarra.forEach { revisar(it) }
+            // Un correo que llegó mientras el servicio estaba apagado también cuenta.
+            if (enLaBarra.any { it.packageName == PAQUETE_GMAIL }) RevisionPorAviso.pedir(this, TRAS_GMAIL_MS)
         } catch (error: Exception) {
             // Si Android no deja leerlas en este momento, se sigue con las que lleguen después.
         }
@@ -49,6 +76,7 @@ class ServicioNotificaciones : NotificationListenerService() {
      *  Se le pide que lo vuelva a conectar, para no dejar de escuchar. */
     override fun onListenerDisconnected() {
         Log.i(ETIQUETA, "Servicio desconectado: se pide volver a conectarlo")
+        escucharDesbloqueo(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 requestRebind(ComponentName(this, ServicioNotificaciones::class.java))
@@ -58,9 +86,39 @@ class ServicioNotificaciones : NotificationListenerService() {
         }
     }
 
+    override fun onDestroy() {
+        escucharDesbloqueo(false)
+        super.onDestroy()
+    }
+
+    private fun escucharDesbloqueo(si: Boolean) {
+        if (si == escuchandoDesbloqueo) return
+        try {
+            if (si) {
+                val filtro = IntentFilter(Intent.ACTION_USER_PRESENT)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(alDesbloquear, filtro, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    registerReceiver(alDesbloquear, filtro)
+                }
+            } else {
+                unregisterReceiver(alDesbloquear)
+            }
+            escuchandoDesbloqueo = si
+        } catch (error: Exception) {
+            // Sin esto queda la revisión por aviso y la de cada 30 minutos.
+        }
+    }
+
     /** Android llama aquí cada vez que aparece una notificación de cualquier app. */
     override fun onNotificationPosted(notificacion: StatusBarNotification?) {
-        if (notificacion != null) revisar(notificacion)
+        if (notificacion == null) return
+        // De Gmail solo importa que avisó: no se abre la notificación.
+        if (notificacion.packageName == PAQUETE_GMAIL) {
+            RevisionPorAviso.pedir(this, TRAS_GMAIL_MS)
+            return
+        }
+        revisar(notificacion)
     }
 
     private fun revisar(notificacion: StatusBarNotification) {
@@ -80,6 +138,9 @@ class ServicioNotificaciones : NotificationListenerService() {
         // Si la app está abierta, se le avisa para que los registre de inmediato.
         if (hayNuevos) {
             Handler(Looper.getMainLooper()).post { ActividadPrincipal.alLlegarAviso?.invoke() }
+            // Con la app cerrada, se registra ya; y el correo del mismo pago se busca después.
+            if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedir(this)
+            RevisionPorAviso.pedir(this, CORREO_DESPUES_MS)
         }
     }
 

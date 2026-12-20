@@ -239,7 +239,11 @@ llaves.
 - [x] 3B · Reglas: juntar el correo con el SMS y la notificación de la misma operación.
 - [x] 3C · Conexión con Gmail por contraseña de aplicación (decidido por Ismael; no usa
       Outlook).
-- [ ] Mejora posible: revisar el correo también con la app cerrada (hoy solo al abrirla).
+- [x] Revisar el correo también con la app cerrada (UPCH-29, 20 dic): al llegar un correo, un Yape o
+      un SMS del banco, al desbloquear y cada 30 minutos. Visto en un HONOR después de reiniciar.
+- [ ] Medir batería e internet durante un día con la revisión encendida (UPCH-29).
+- [ ] En HONOR, al reinstalar la app Android no volvió a conectar el servicio de avisos (ni quitando
+      y dando el permiso); volvió al reiniciar. Ver si pasa también al actualizar desde la tienda.
 
 ## Para publicar en Play Store y que sea fácil para cualquiera (pedido de Ismael, 16 nov 2026)
 

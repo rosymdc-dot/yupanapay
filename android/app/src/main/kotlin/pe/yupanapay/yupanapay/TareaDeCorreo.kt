@@ -18,7 +18,7 @@ import io.flutter.plugin.common.MethodChannel
 class TareaDeCorreo : JobService() {
 
     companion object {
-        private const val ID = 29
+        const val ID = 29
 
         /** Cada cuánto. Android puede tardar más para juntar tareas y cuidar la batería. */
         private const val CADA_MS = 30 * 60 * 1000L

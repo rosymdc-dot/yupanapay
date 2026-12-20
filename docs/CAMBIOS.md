@@ -4,6 +4,28 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · El correo se revisa solo, en el momento en que pasa algo
+
+- **Por qué:** en HONOR la revisión cada 30 minutos no corrió en más de una hora: una regla propia del
+  sistema (`HN_USER_EXPERIENCE`) la atrasa mientras se usa el celular.
+- **Ahora revisa también (UPCH-29), con la app cerrada:** 5 segundos después de un aviso de Gmail (de
+  Gmail solo se mira que avisó, nunca el texto); al llegar un Yape o un SMS del banco, al instante y otra
+  vez 3 minutos después con una alarma de Android; y al desbloquear, si la última fue hace más de 15
+  minutos. La revisión cada 30 minutos queda de respaldo. Solo con el interruptor encendido.
+- **Batería:** pedidos cercanos se juntan en uno (como mínimo 1 minuto entre revisiones) y el celular
+  queda despierto como mucho unos 80 segundos. Permiso nuevo `WAKE_LOCK`, que Android da sin preguntar.
+- **Correo:** la pantalla explica cuándo revisa y qué activar en HONOR y Huawei.
+- Con la app cerrada, un Yape o SMS nuevo también se registra al instante si el interruptor está
+  encendido. Eso adelanta la tarea 10 (UPCH-26) para ese caso.
+- **Probado:** `flutter test` completo y `flutter analyze` sin errores ni advertencias. En un HONOR con
+  Android 17, después de reiniciar y sin abrir la app, la "Última revisión" quedó en la hora del
+  desbloqueo: la revisión corrió sola (pudo ser por el desbloqueo o por el reinicio). **No probado:** el
+  texto nuevo de la pantalla (se cortó la conexión con el celular), el aviso de Gmail y la alarma de 3 minutos con un pago real, y la
+  batería en un día. En HONOR, tras reinstalar, el servicio de avisos no volvió a conectarse hasta
+  reiniciar.
+- Revisado con DeepSeek: un solo candado de "no dormir" que se suelta al terminar, y la espera larga
+  pasó a una alarma de Android para no dejar el celular despierto.
+
 ## 2026-12-20 · Correo con la app cerrada y pantalla de Correo guiada
 
 - **Conectar el correo:** tres pasos con su botón. Dos abren la página exacta de Google (verificación en
