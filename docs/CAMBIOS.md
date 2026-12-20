@@ -4,6 +4,25 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Recibir el SMS del banco cuando llega (variante aparte)
+
+Desde Android 15 el celular oculta el texto de algunos avisos del banco, y la app no podía leer las
+transferencias del Banco de la Nación (UPCH-23, aceptado por Ismael).
+
+- **La app normal no cambia y no lleva el permiso.** Para armar la variante que sí lo lleva se agrega
+  `yupanapay.leerSms=true` en `android/local.properties`, que no se sube a GitHub.
+- **Viene apagado.** Se activa en Ajustes > Registro automático, donde se explica qué lee y qué no.
+- **Solo el mensaje que llega**, nunca los que ya están guardados. Primero se mira quién lo envió: si no es
+  el 20705, se descarta sin leer el texto.
+- **No se anota dos veces:** con este permiso se ignora la notificación del mismo SMS. Un SMS largo que
+  llega en partes se une antes de leerlo.
+- **Textos:** la bienvenida y Registro automático ya no dicen que la app nunca pide ese permiso.
+- **Probado:** `flutter test` completo, `flutter analyze` sin errores ni advertencias, las dos variantes
+  compiladas (solo una contiene el permiso) y la lógica en Kotlin con textos inventados. **No probado:**
+  un SMS real del banco en el celular.
+- **Límite:** si se apaga "Banco de la Nación" pero el permiso sigue dado, el SMS espera cifrado hasta
+  abrir la app y ahí se descarta. Solo se conoce el número del Banco de la Nación.
+
 ## 2026-12-20 · Reparto nuevo y herramientas para los tres Claude
 
 - **Reparto:** Rosa hace también las tareas que eran de Ismael, empezando por la 8 y la 10. Leer el SMS

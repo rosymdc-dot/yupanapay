@@ -1,10 +1,11 @@
 // Qué hace: es la "ventana" de la app en Android. Además de mostrar la app (como antes),
 //           abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de
 //           notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera.
-//           También puede ocultar el contenido de la app en capturas y en "apps recientes".
+//           También pide el permiso de SMS (solo en la variante que lo lleva) y puede ocultar el contenido de la app en capturas y en "apps recientes".
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -13,6 +14,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -26,6 +28,13 @@ class ActividadPrincipal : FlutterFragmentActivity() {
         var alLlegarAviso: (() -> Unit)? = null
 
         private const val CANAL = "pe.yupanapay/avisos"
+    }
+
+    /** Quién espera la respuesta de la persona al permiso de SMS. */
+    private var alResponderSms: MethodChannel.Result? = null
+    private val pedirSms = registerForActivityResult(ActivityResultContracts.RequestPermission()) { dado ->
+        alResponderSms?.success(dado)
+        alResponderSms = null
     }
 
     private fun componenteDelServicio() = ComponentName(this, ServicioNotificaciones::class.java)
@@ -47,6 +56,22 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                     // Abre la pantalla de Android donde se activa o desactiva el permiso.
                     startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     resultado.success(null)
+                }
+                "lecturaDeSms" -> resultado.success(
+                    when {
+                        !ReceptorDeSms.disponible(this) -> "noDisponible"
+                        ReceptorDeSms.activo(this) -> "activa"
+                        else -> "apagada"
+                    },
+                )
+                "pedirPermisoDeSms" -> {
+                    // Si ya hay una pregunta abierta, la segunda se responde con "no".
+                    if (alResponderSms != null || !ReceptorDeSms.disponible(this)) {
+                        resultado.success(false)
+                    } else {
+                        alResponderSms = resultado
+                        pedirSms.launch(Manifest.permission.RECEIVE_SMS)
+                    }
                 }
                 "sinRestriccionDeBateria" -> {
                     // True si Android NO le aplica el ahorro de batería a esta app.

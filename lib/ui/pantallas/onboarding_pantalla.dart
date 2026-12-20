@@ -467,7 +467,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
           ),
         ),
         const SizedBox(height: Espacio.m),
-        const _NotaMuestra('La app no pide permiso para leer tus SMS ni tus contactos, y nada sale de tu celular.'),
+        const _NotaMuestra('La app no puede ver los SMS que ya tienes ni tus contactos, y nada sale de tu celular.'),
       ],
     );
   }

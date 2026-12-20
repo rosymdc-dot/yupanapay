@@ -49,6 +49,7 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
       ref.invalidate(resumenCicloProvider);
       ref.invalidate(permisoDeAvisosProvider);
       ref.invalidate(sinRestriccionDeBateriaProvider);
+      ref.invalidate(lecturaDeSmsProvider);
       _recoger();
     }
   }

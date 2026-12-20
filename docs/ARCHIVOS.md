@@ -232,6 +232,11 @@ Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
 | `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |
 | `CifradoLocal.kt` | CIFRA y descifra lo que la parte nativa guarda en el celular (la lista de espera de avisos), con una llave del almacén de llaves de Android. |
 | `ServicioNotificaciones.kt` | ESCUCHA las notificaciones del celular (con el permiso "acceso a notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás se ignoran al instante: no se leen ni se guardan. |
+| `SmsEntrante.kt` | DECIDE qué hacer con un SMS que llega: mira primero quién lo envió y, si es un banco de la lista, une sus partes y arma el aviso. |
+| `ReceptorDeSms.kt` | RECIBE el SMS del banco y lo deja en la lista de espera. Solo funciona en la variante con permiso de SMS. |
+
+`android/app/src/conSms/AndroidManifest.xml` agrega el permiso de SMS y su receptor. Solo se usa si
+`android/local.properties` dice `yupanapay.leerSms=true`.
 
 `android/app/src/main/AndroidManifest.xml` declara la ventana de la app, el servicio que
 escucha notificaciones y los permisos.

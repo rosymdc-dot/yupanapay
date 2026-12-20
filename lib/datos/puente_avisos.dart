@@ -28,6 +28,17 @@ class AvisoEnEspera {
   final DateTime recibidoEn;
 }
 
+/// Si la app puede recibir el SMS del banco en el momento en que llega. Los nombres son los
+/// mismos que manda Kotlin.
+enum LecturaDeSms {
+  /// Esta versión de la app no lleva el permiso.
+  noDisponible,
+
+  /// La lleva, pero la persona no lo activó.
+  apagada,
+  activa,
+}
+
 /// Lo que la app necesita de la parte nativa. Las pruebas usan una versión de mentira.
 abstract class PuenteAvisos {
   /// True si la persona le dio a YupanaPay el "acceso a notificaciones".
@@ -42,6 +53,12 @@ abstract class PuenteAvisos {
 
   /// Abre "Información de la aplicación" de YupanaPay en los ajustes del celular.
   Future<void> abrirAjustesDeLaApp();
+
+  /// Si se puede recibir el SMS del banco directamente.
+  Future<LecturaDeSms> lecturaDeSms();
+
+  /// Hace que Android le pregunte a la persona por el permiso de SMS. Devuelve true si lo dio.
+  Future<bool> pedirPermisoDeSms();
 
   /// Los avisos que llegaron y todavía no se registraron (no los borra).
   Future<List<AvisoEnEspera>> leerAvisos();
@@ -115,6 +132,27 @@ class PuenteAvisosReal implements PuenteAvisos {
       await _canal.invokeMethod<void>('abrirAjustesDeLaApp');
     } catch (error) {
       registrarFalla('No se pudieron abrir los ajustes de la app', error);
+    }
+  }
+
+  @override
+  Future<LecturaDeSms> lecturaDeSms() async {
+    try {
+      final estado = await _canal.invokeMethod<String>('lecturaDeSms');
+      return LecturaDeSms.values.asNameMap()[estado] ?? LecturaDeSms.noDisponible;
+    } catch (error) {
+      registrarFalla('No se pudo consultar el permiso de SMS', error);
+      return LecturaDeSms.noDisponible;
+    }
+  }
+
+  @override
+  Future<bool> pedirPermisoDeSms() async {
+    try {
+      return await _canal.invokeMethod<bool>('pedirPermisoDeSms') ?? false;
+    } catch (error) {
+      registrarFalla('No se pudo pedir el permiso de SMS', error);
+      return false;
     }
   }
 

@@ -74,7 +74,10 @@ hoy no aplican. **Si algún día se agrega un servidor, todos pasan a ser obliga
 - **Acceso a notificaciones:** para registrar solos los avisos de Yape y del 20705. Lo
   activas tú en los ajustes del celular y lo puedes quitar cuando quieras.
 - **Huella:** para entrar sin escribir el PIN, si lo eliges.
-- La app **no** pide permiso de SMS, contactos, ubicación, cámara ni archivos.
+- **SMS que llegan (solo en una variante aparte):** la app normal no lleva este permiso. La
+  variante lo trae apagado; si lo activas, recibe el SMS en el momento en que llega y descarta
+  sin leer todo lo que no venga del 20705. No puede ver los SMS que ya tienes guardados.
+- La app **no** pide permiso para leer tus SMS guardados, contactos, ubicación, cámara ni archivos.
 
 ## Cómo avisar de una falla de seguridad
 

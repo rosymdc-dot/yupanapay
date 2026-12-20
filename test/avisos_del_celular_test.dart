@@ -60,6 +60,20 @@ class _CelularDePrueba implements PuenteAvisos {
   @override
   Future<void> abrirAjustesDeLaApp() async => vecesQueAbrioLaApp++;
 
+  LecturaDeSms sms = LecturaDeSms.noDisponible;
+
+  /// Lo que la persona responde cuando Android pregunta por el permiso de SMS.
+  bool aceptaSms = true;
+
+  @override
+  Future<LecturaDeSms> lecturaDeSms() async => sms;
+
+  @override
+  Future<bool> pedirPermisoDeSms() async {
+    if (aceptaSms) sms = LecturaDeSms.activa;
+    return aceptaSms;
+  }
+
   @override
   Future<List<AvisoEnEspera>> leerAvisos() async => [...enEspera];
 
@@ -281,6 +295,36 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('la versión normal no habla del permiso de SMS', (tester) async {
+      await montar(tester, _CelularDePrueba(permiso: true, sinAhorro: true), const PermisosPantalla());
+      await tester.dragUntilVisible(
+        find.textContaining('no le aplica el ahorro de batería'),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      expect(find.textContaining('SMS del banco:'), findsNothing);
+      expect(find.text('Activar los SMS del banco'), findsNothing);
+    });
+
+    for (final acepta in [true, false]) {
+      testWidgets('el permiso de SMS viene apagado y la persona ${acepta ? 'lo activa' : 'dice que no'}',
+          (tester) async {
+        final celular = _CelularDePrueba()
+          ..sms = LecturaDeSms.apagada
+          ..aceptaSms = acepta;
+        await montar(tester, celular, const PermisosPantalla());
+        final boton = find.text('Activar los SMS del banco');
+        await tester.dragUntilVisible(boton, find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.ensureVisible(boton);
+        await tester.pumpAndSettle();
+        await tester.tap(boton);
+        await tester.pumpAndSettle();
+        expect(boton, acepta ? findsNothing : findsOneWidget);
+        expect(find.textContaining('No se activó'), acepta ? findsNothing : findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('con el permiso dado y el ahorro de batería puesto, explica cómo quitarlo', (tester) async {
       final celular = _CelularDePrueba(permiso: true);

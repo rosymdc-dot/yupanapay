@@ -1,13 +1,16 @@
 // Qué hace: pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de
 //           "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si
-//           está activado y lleva a los ajustes del celular para activarlo o quitarlo.
+//           está activado y lleva a los ajustes del celular para activarlo o quitarlo. En la
+//           versión que lo permite, también ofrece recibir el SMS del banco.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
+import '../../datos/puente_avisos.dart';
 import '../../dominio/lectores_mensajes.dart';
+import '../componentes/avisos.dart';
 import '../componentes/botones.dart';
 import '../componentes/didacticos.dart';
 import '../componentes/tarjeta.dart';
@@ -22,6 +25,7 @@ class PermisosPantalla extends ConsumerWidget {
     final textos = Theme.of(context).textTheme;
     final activo = ref.watch(permisoDeAvisosProvider).asData?.value ?? false;
     final ajustes = ref.watch(ajustesProvider);
+    final lecturaDeSms = ref.watch(lecturaDeSmsProvider).asData?.value ?? LecturaDeSms.noDisponible;
     final sinAhorro = ref.watch(sinRestriccionDeBateriaProvider).asData?.value ?? false;
 
     return Scaffold(
@@ -94,8 +98,8 @@ class PermisosPantalla extends ConsumerWidget {
               ),
               const _Punto(
                 icono: Icons.sms_failed_outlined,
-                texto: 'No pide permiso para leer tus SMS. Solo ve el aviso que la app Mensajes '
-                    'muestra en pantalla.',
+                texto: 'Con este permiso no puede abrir tus SMS. Solo ve el aviso que la app '
+                    'Mensajes muestra en pantalla.',
               ),
               const _Punto(
                 icono: Icons.undo_rounded,
@@ -115,6 +119,7 @@ class PermisosPantalla extends ConsumerWidget {
                         'interruptor y acepta el aviso de Android. Al volver, esta pantalla se '
                         'actualiza sola.',
               ),
+              if (lecturaDeSms != LecturaDeSms.noDisponible) _SmsDelBanco(activa: lecturaDeSms == LecturaDeSms.activa),
               if (activo) ...[
                 const TituloSeccion('¿Qué avisos anota?'),
                 SwitchListTile(
@@ -164,6 +169,71 @@ class PermisosPantalla extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Explica y pide el permiso para recibir el SMS del banco. Solo aparece en la versión de la
+/// app que lleva ese permiso, y viene apagado.
+class _SmsDelBanco extends ConsumerWidget {
+  const _SmsDelBanco({required this.activa});
+  final bool activa;
+
+  Future<void> _activar(BuildContext context, WidgetRef ref) async {
+    final dado = await ref.read(puenteAvisosProvider).pedirPermisoDeSms();
+    // Si la pantalla ya se cerró no hay nada que refrescar aquí: el vigilante lo hace al volver.
+    if (!context.mounted) return;
+    ref.invalidate(lecturaDeSmsProvider);
+    if (dado) return;
+    mostrarAviso(
+      context,
+      'No se activó. Si Android no te preguntó, abre los ajustes de la app, entra a "Permisos" y elige "SMS".',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textos = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TituloSeccion(activa ? 'SMS del banco: activado' : 'SMS del banco: desactivado'),
+        Text(
+          'Los celulares nuevos ocultan el texto de algunos avisos del banco, y la app no puede '
+          'anotarlos. Con este permiso, la app recibe el SMS cuando llega.',
+          style: textos.bodyMedium,
+        ),
+        const SizedBox(height: Espacio.s),
+        const _Punto(
+          icono: Icons.check_rounded,
+          texto: 'Primero mira quién lo envió. Si no es el 20705 (Banco de la Nación), lo descarta: '
+              'no lo lee ni lo guarda.',
+        ),
+        const _Punto(
+          icono: Icons.history_toggle_off_rounded,
+          texto: 'No puede ver los SMS que ya tienes guardados, solo el que llega.',
+        ),
+        const SizedBox(height: Espacio.s),
+        if (!activa) ...[
+          BotonPrincipal(
+            texto: 'Activar los SMS del banco',
+            icono: Icons.sms_outlined,
+            alPresionar: () => _activar(context, ref),
+          ),
+          const SizedBox(height: Espacio.s),
+        ],
+        BotonSecundario(
+          texto: activa ? 'Quitar el permiso de SMS' : 'Abrir los permisos de la app',
+          icono: Icons.open_in_new_rounded,
+          alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDeLaApp(),
+        ),
+        if (!activa)
+          const DatoDidactico(
+            'Si "SMS" aparece bloqueado: en "Información de la aplicación" toca los tres puntos '
+            'de arriba y elige "Permitir ajustes restringidos". Android lo pide en las apps que '
+            'no vienen de su tienda.',
+          ),
+      ],
     );
   }
 }

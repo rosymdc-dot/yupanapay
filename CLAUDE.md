@@ -147,7 +147,8 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   `RegistradorAvisos`. Los lectores son estrictos (no adivinan).
 - SMS (aceptado por Ismael el 20 dic 2026, tarea 13 de Patrick): solo el mensaje que llega
   (`RECEIVE_SMS`), nunca el historial; solo de bancos que la persona encienda; apagado de fábrica; y en una
-  variante aparte, porque Google Play casi nunca lo acepta. La variante normal no lleva el permiso.
+  variante aparte, porque Google Play casi nunca lo acepta. La variante normal no lleva el permiso; la otra
+  se arma con `yupanapay.leerSms=true` en `android/local.properties`. El permiso es el único interruptor.
 - Correos (Fase 3): Gmail por IMAP con "contraseña de aplicación" (paquete `enough_mail`),
   solo lectura y solo de los remitentes de Yape y del Banco de la Nación. La contraseña va en
   flutter_secure_storage, nunca en `preferencias`. Decidido por Ismael; no usa Outlook.

@@ -96,6 +96,9 @@ class ServicioNotificaciones : NotificationListenerService() {
         } ?: PAQUETE_MENSAJES
         // Lo primero: si no es Yape ni la app de SMS, no se mira nada más.
         if (paquete != PAQUETE_YAPE && paquete != appDeSms) return emptyList()
+        // Con el permiso de SMS, el mensaje ya llega completo por ReceptorDeSms. Leerlo otra vez
+        // desde la notificación lo anotaría dos veces.
+        if (paquete != PAQUETE_YAPE && ReceptorDeSms.activo(applicationContext)) return emptyList()
 
         val datos = notificacion.notification ?: return emptyList()
         // Cuando hay varias notificaciones de una app, Android agrega un "resumen" del grupo

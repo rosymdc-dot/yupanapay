@@ -80,7 +80,8 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
 - [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
-- [ ] UPCH-23 · Programarlo (Patrick).
+- [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
+- [ ] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
 - [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 
 ## Plan maestro (segunda versión, 16 nov 2026 por la noche)

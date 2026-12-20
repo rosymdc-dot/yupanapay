@@ -37,6 +37,11 @@ if (esCopiaDePrueba && hayLlavePropia) {
     )
 }
 
+// Leer el SMS del banco cuando llega: la app normal NO pide ese permiso. Para armar la variante
+// que sí lo pide, se agrega esta línea a android/local.properties (no se sube a GitHub):
+//   yupanapay.leerSms=true
+val leeSms = ajustesDeEstaPc.getProperty("yupanapay.leerSms") == "true"
+
 android {
     namespace = "pe.yupanapay.yupanapay"
     compileSdk = flutter.compileSdkVersion
@@ -73,6 +78,14 @@ android {
                 storeFile = file(datosDeLaLlave.getProperty("storeFile"))
                 storePassword = datosDeLaLlave.getProperty("storePassword")
             }
+        }
+    }
+
+    if (leeSms) {
+        // Se suma un manifiesto con el permiso y el receptor. El de "debug" y "profile" solo
+        // pide internet, que el principal ya pide: por eso se puede reemplazar.
+        for (tipo in listOf("debug", "profile", "release")) {
+            sourceSets.maybeCreate(tipo).manifest.srcFile("src/conSms/AndroidManifest.xml")
         }
     }
 

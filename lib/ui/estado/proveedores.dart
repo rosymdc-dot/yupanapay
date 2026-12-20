@@ -82,6 +82,11 @@ final sinRestriccionDeBateriaProvider = FutureProvider<bool>(
   (ref) => ref.watch(puenteAvisosProvider).sinRestriccionDeBateria(),
 );
 
+/// Si la app puede recibir el SMS del banco en el momento en que llega.
+final lecturaDeSmsProvider = FutureProvider<LecturaDeSms>(
+  (ref) => ref.watch(puenteAvisosProvider).lecturaDeSms(),
+);
+
 /// El que se conecta al correo (Gmail) para traer los correos de Yape y del banco.
 final clienteCorreoProvider = Provider<ClienteCorreo>((ref) => ClienteCorreoGmail());
 

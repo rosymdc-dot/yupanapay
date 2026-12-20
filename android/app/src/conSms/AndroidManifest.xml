@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Este archivo solo se usa si android/local.properties dice yupanapay.leerSms=true.
+         Sin esa línea, la app no lleva el permiso de SMS.
+
+         RECEIVE_SMS deja ver el mensaje EN EL MOMENTO en que llega. No se pide READ_SMS, que
+         daría acceso a todos los mensajes guardados en el celular. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <application>
+        <!-- La línea android:permission hace que SOLO Android pueda avisarle de un SMS. Así
+             otra app no puede mandarle un mensaje falso. -->
+        <receiver
+            android:name=".ReceptorDeSms"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
