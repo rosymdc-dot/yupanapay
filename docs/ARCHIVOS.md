@@ -11,6 +11,7 @@ Carpeta: `lib/`
 | Archivo | Qué hace |
 |---|---|
 | `app.dart` | Configura la app (tema claro/oscuro, idioma español, navegación y bloqueo con PIN). |
+| `segundo_plano.dart` | Lo que la app hace SIN abrirse: anota los avisos en espera y los correos nuevos, cierra la base de datos y avisa que terminó. |
 | `main.dart` | Punto de arranque de la app. Abre la base de datos cifrada, lee los ajustes guardados (nombre, modo oscuro, PIN, si ya viste la bienvenida) y recién entonces abre YupanaPay. |
 
 ## Tema y medidas (colores, tipografía, espacios)
@@ -231,6 +232,8 @@ Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
 | Archivo | Qué hace |
 |---|---|
 | `ActividadPrincipal.kt` | Es la "ventana" de la app en Android. Además de mostrar la app, abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera. |
+| `MotorSinPantalla.kt` | Enciende la parte en Dart sin abrir la pantalla, máximo 60 segundos, y la apaga. Uno solo a la vez; si la persona abre la app, le cede la base de datos. |
+| `TareaDeCorreo.kt` | Revisa el correo cada 30 minutos o más con la app cerrada, si la persona lo activó. Usa el programador de Android y solo corre con internet y batería. |
 | `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |
 | `CifradoLocal.kt` | CIFRA y descifra lo que la parte nativa guarda en el celular (la lista de espera de avisos), con una llave del almacén de llaves de Android. |
 | `ServicioNotificaciones.kt` | ESCUCHA las notificaciones del celular (con el permiso "acceso a notificaciones") y se queda SOLO con dos: las de la app Yape y los SMS del Banco de la Nación (número 20705) que muestra la app Mensajes. Todas las demás se ignoran al instante: no se leen ni se guardan. |

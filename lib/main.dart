@@ -2,6 +2,8 @@
 //           guardados (nombre, modo oscuro, PIN, si ya viste la bienvenida) y recién
 //           entonces abre YupanaPay.
 // Lenguaje: Dart (Flutter).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,8 +11,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app.dart';
 import 'datos/base_de_datos/base_de_datos.dart';
 import 'datos/base_de_datos/conexion_cifrada.dart';
+import 'datos/puente_avisos.dart';
 import 'datos/repositorio_preferencias.dart';
 import 'ui/estado/proveedores.dart';
+
+// Así lo que la app hace sin abrirse queda dentro del APK aunque nadie lo llame desde Dart.
+export 'segundo_plano.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,15 +25,22 @@ Future<void> main() async {
   // prohíbe bajarla de internet: la app solo usa internet para leer el correo.
   GoogleFonts.config.allowRuntimeFetching = false;
 
+  final puente = PuenteAvisosReal();
+  await puente.esperarTurno();
+
   // La base de datos se abre una sola vez aquí y la misma se usa en toda la app.
   final bd = BaseDeDatos(abrirConexionCifrada());
   try {
     final guardado = await RepositorioPreferencias(bd).leerTodo();
+    final ajustes = Ajustes.desdeGuardado(guardado);
+    // "Forzar detención" borra la tarea de Android: al abrir la app se vuelve a poner.
+    unawaited(puente.programarCorreo(ajustes.revisaConAppCerrada));
     runApp(
       ProviderScope(
         overrides: [
           baseDeDatosProvider.overrideWithValue(bd),
-          ajustesInicialesProvider.overrideWithValue(Ajustes.desdeGuardado(guardado)),
+          ajustesInicialesProvider.overrideWithValue(ajustes),
+          puenteAvisosProvider.overrideWithValue(puente),
         ],
         child: const YupanaPayApp(),
       ),

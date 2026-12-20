@@ -39,6 +39,10 @@ enum LecturaDeSms {
   activa,
 }
 
+/// Las páginas de la cuenta de Google que la app sabe abrir. Los nombres y las direcciones
+/// están en ActividadPrincipal.kt.
+enum PaginaDeGoogle { verificacionEnDosPasos, contrasenasDeAplicacion }
+
 /// Lo que la app necesita de la parte nativa. Las pruebas usan una versión de mentira.
 abstract class PuenteAvisos {
   /// True si la persona le dio a YupanaPay el "acceso a notificaciones".
@@ -72,18 +76,73 @@ abstract class PuenteAvisos {
   /// Con [activo] en true, Android no deja hacer capturas de la app y la muestra en blanco
   /// en la vista de apps recientes.
   Future<void> ocultarContenido(bool activo);
+
+  /// Abre una página en el navegador del celular. Devuelve false si no se pudo.
+  Future<bool> abrirPagina(PaginaDeGoogle pagina);
+
+  /// Enciende o apaga la revisión del correo con la app cerrada.
+  Future<void> programarCorreo(bool activo);
+
+  /// Qué hacer cuando Android pide una revisión y la app sigue viva detrás de otra.
+  set alPedirRevision(Future<void> Function()? revisar);
 }
 
 /// Versión real, para el celular.
 class PuenteAvisosReal implements PuenteAvisos {
   PuenteAvisosReal() {
     _canal.setMethodCallHandler((llamada) async {
-      if (llamada.method == 'avisosNuevos') _llegadas.add(null);
+      switch (llamada.method) {
+        case 'avisosNuevos':
+          _llegadas.add(null);
+        case 'revisarTodo':
+          await _revisar?.call();
+        case 'para':
+          if (!_parar.isCompleted) _parar.complete();
+      }
     });
   }
 
   static const _canal = MethodChannel('pe.yupanapay/avisos');
   final _llegadas = StreamController<void>.broadcast();
+  final _parar = Completer<void>();
+  Future<void> Function()? _revisar;
+
+  @override
+  set alPedirRevision(Future<void> Function()? revisar) => _revisar = revisar;
+
+  /// Se completa cuando la parte nativa pide dejar el trabajo sin pantalla.
+  Future<void> get alPedirParar => _parar.future;
+
+  /// Avisa que el trabajo sin pantalla terminó, para que lo apaguen.
+  Future<void> avisarQueTermine() => _canal.invokeMethod<void>('termine');
+
+  /// Espera a que el trabajo sin pantalla suelte la base de datos. Casi siempre no hay ninguno.
+  Future<void> esperarTurno() async {
+    try {
+      await _canal.invokeMethod<void>('esperarTurno');
+    } catch (error) {
+      registrarFalla('No se pudo esperar el turno', error);
+    }
+  }
+
+  @override
+  Future<bool> abrirPagina(PaginaDeGoogle pagina) async {
+    try {
+      return await _canal.invokeMethod<bool>('abrirPagina', {'pagina': pagina.name}) ?? false;
+    } catch (error) {
+      registrarFalla('No se pudo abrir la página', error);
+      return false;
+    }
+  }
+
+  @override
+  Future<void> programarCorreo(bool activo) async {
+    try {
+      await _canal.invokeMethod<void>('programarCorreo', {'activo': activo});
+    } catch (error) {
+      registrarFalla('No se pudo programar la revisión del correo', error);
+    }
+  }
 
   @override
   Stream<void> get alLlegarAvisos => _llegadas.stream;

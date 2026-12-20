@@ -10,22 +10,24 @@ Hoy los avisos esperan en una cola hasta que abres la app. Para preguntar en el 
 ## Qué vas a aprender
 **Trabajo en segundo plano.** Es un vigilante nocturno: enciende una luz, anota quién tocó la puerta y la apaga. **Turnos:** si la tienda abre mientras anota, no pueden escribir los dos en el mismo cuaderno.
 
+## Lo que ya existe (lo hizo Patrick con la tarea 11, el 20 dic 2026)
+- `android/.../MotorSinPantalla.kt`: `MotorSinPantalla.trabajar(contexto) { }` enciende Dart sin pantalla, anota
+  los avisos en espera y los correos, y se apaga. Ya tiene el turno, el límite de 60 segundos y el
+  "ceder la base" cuando se abre la app.
+- `lib/segundo_plano.dart`: la función que corre sin pantalla (`revisarSinPantalla`).
+- `ActividadPrincipal.canalAbierto`: no es null mientras la app está viva.
+
 ## Archivos
-- **Nuevos:** `lib/datos/recolector.dart`, `lib/segundo_plano.dart`, `android/.../MotorSinPantalla.kt`, `test/recolector_test.dart`.
-- **Cambian:** `lib/ui/estado/proveedores.dart` (`AccionesAvisos`), `ServicioNotificaciones.kt`, `ActividadPrincipal.kt`.
-- **No tocar:** `registrador_avisos.dart` (reglas de Patrick) ni las tablas.
+- **Cambia:** `ServicioNotificaciones.kt`.
+- **No tocar:** `registrador_avisos.dart` (reglas de Patrick), las tablas ni `MotorSinPantalla.kt` sin hablarlo.
 
-## Pasos (súbelos en dos partes)
-**Parte A, sin cambiar nada visible**
-1. Mover a `recolector.dart` la lógica de `recogerAvisosDelCelular` y `recogerCorreos`. Recibe por parámetro el registrador, el puente, el cliente de correo y los ajustes; no conoce pantallas ni Riverpod.
-2. `AccionesAvisos` solo la llama y refresca las pantallas. Todas las pruebas deben pasar igual. Subir.
-
-**Parte B, la app cerrada**
-
-3. En `segundo_plano.dart`, una función con `@pragma('vm:entry-point')` que abre la base, recoge los avisos, cierra la base y avisa que terminó.
-4. En Kotlin, un `FlutterEngine` que ejecuta esa función. Necesita el mismo canal `pe.yupanapay/avisos` con `leerAvisos` y `quitarAvisos`: sacar esos dos casos de `ActividadPrincipal.kt` a una función compartida.
-5. `ServicioNotificaciones.kt`: con la app abierta, todo sigue igual (`alLlegarAviso`). Con la app cerrada, enciende el motor.
-6. Un solo turno a la vez, con un máximo de 30 segundos. Si la app se abre mientras el motor trabaja, espera a que termine.
+## Pasos
+1. En `ServicioNotificaciones.kt`, después de guardar el aviso en `ColaDeAvisos`: si la app está abierta
+   todo sigue igual (`alLlegarAviso`). Si `ActividadPrincipal.canalAbierto` es null, llama a
+   `MotorSinPantalla.trabajar(applicationContext) {}` en el hilo principal.
+2. Ojo: así también se revisa el correo. Si eso gasta internet en cada notificación, agrega un parámetro
+   para que el motor solo recoja avisos. Muéstraselo a Patrick antes.
+3. Prueba en el celular con la app cerrada: debe anotarse una sola vez.
 
 ## Errores fáciles de cometer
 - El segundo plano **nunca** crea la clave de la base. Si no la encuentra, se detiene y no toca nada (ver `conexion_cifrada.dart`).
@@ -40,7 +42,7 @@ Hoy los avisos esperan en una cola hasta que abres la app. Para preguntar en el 
 - [ ] El motor se apaga al terminar.
 
 ## Cómo se prueba
-La parte A, con pruebas automáticas. La B necesita un celular y un aviso real. Si no puedes probarla, súbela con la nota "No probado en el celular" y Patrick la prueba.
+Necesita un celular y un aviso real. Si no puedes probarla, súbela con la nota "No probado en el celular" y Patrick la prueba.
 
 ## Depende de
 La 8.

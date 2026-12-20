@@ -3,6 +3,10 @@
          mano: leer los correos de Yape y del Banco de la Nación (Ajustes > Correo).
          Los movimientos y demás datos nunca salen del celular. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Para revisar el correo con la app cerrada, si la persona lo activa: saber si hay
+         internet, y seguir haciéndolo después de reiniciar el celular. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Permite pedir la huella o el bloqueo del celular para entrar a la app. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
@@ -47,6 +51,11 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
+        <!-- Revisa el correo cada cierto tiempo. SOLO Android puede despertarla. -->
+        <service
+            android:name=".TareaDeCorreo"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

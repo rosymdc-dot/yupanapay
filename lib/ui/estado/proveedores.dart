@@ -193,6 +193,12 @@ class AccionesAvisos {
     return nuevos;
   }
 
+  /// Una revisión completa: primero los avisos en espera y después el correo.
+  Future<void> revisarTodo() async {
+    await recogerAvisosDelCelular();
+    await recogerCorreos();
+  }
+
   bool _leyendoCorreo = false;
   DateTime? _ultimaLecturaDeCorreo;
 
@@ -302,7 +308,10 @@ class AccionesAvisos {
               }
             },
           );
-      if (sigueIgual()) _ultimaLecturaDeCorreo = DateTime.now();
+      if (sigueIgual()) {
+        _ultimaLecturaDeCorreo = DateTime.now();
+        await _ref.read(ajustesProvider.notifier).anotarRevisionDeCorreo();
+      }
       debugPrint('Correo revisado. $resumen');
     } on ErrorDeCorreo catch (error) {
       registrarFalla('No se pudo leer el correo', error);
@@ -460,6 +469,8 @@ class Ajustes {
     this.correoDesdeMs = 0,
     this.correoMarca = '',
     this.correoClaveRechazada = false,
+    this.correoConAppCerrada = false,
+    this.correoRevisadoMs = 0,
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -504,7 +515,17 @@ class Ajustes {
   /// persona la anuló). Mientras tanto la app no revisa el correo sola.
   final bool correoClaveRechazada;
 
+  /// True si la persona quiere que el correo se revise aunque la app esté cerrada.
+  final bool correoConAppCerrada;
+
+  /// Cuándo se revisó el correo por última vez, en milisegundos (0 = nunca).
+  final int correoRevisadoMs;
+
   bool get tieneCorreo => correoUsuario.isNotEmpty;
+
+  /// Si toca revisar con la app cerrada. Con la contraseña rechazada no se insiste: Gmail
+  /// podría bloquear la cuenta.
+  bool get revisaConAppCerrada => correoConAppCerrada && tieneCorreo && !correoClaveRechazada;
   final bool modoOscuro;
   final Moneda moneda;
   final int? ingresoMensualCentimos;
@@ -553,6 +574,8 @@ class Ajustes {
     int? correoDesdeMs,
     String? correoMarca,
     bool? correoClaveRechazada,
+    bool? correoConAppCerrada,
+    int? correoRevisadoMs,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -578,6 +601,8 @@ class Ajustes {
       correoDesdeMs: correoDesdeMs ?? this.correoDesdeMs,
       correoMarca: correoMarca ?? this.correoMarca,
       correoClaveRechazada: correoClaveRechazada ?? this.correoClaveRechazada,
+      correoConAppCerrada: correoConAppCerrada ?? this.correoConAppCerrada,
+      correoRevisadoMs: correoRevisadoMs ?? this.correoRevisadoMs,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -606,6 +631,8 @@ class Ajustes {
         correoDesdeMs: correoDesdeMs,
         correoMarca: correoMarca,
         correoClaveRechazada: correoClaveRechazada,
+        correoConAppCerrada: correoConAppCerrada,
+        correoRevisadoMs: correoRevisadoMs,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -626,6 +653,8 @@ class Ajustes {
   static const _kCorreoDesde = 'correo_desde_ms';
   static const _kCorreoMarca = 'correo_marca';
   static const _kCorreoClaveRechazada = 'correo_clave_rechazada';
+  static const _kCorreoConAppCerrada = 'correo_con_app_cerrada';
+  static const _kCorreoRevisado = 'correo_revisado_ms';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -664,6 +693,8 @@ class Ajustes {
       // repasa desde que conectó, y lo ya registrado se ignora) y sin fallo.
       correoMarca: g[_kCorreoMarca] ?? '',
       correoClaveRechazada: g[_kCorreoClaveRechazada] == '1',
+      correoConAppCerrada: g[_kCorreoConAppCerrada] == '1',
+      correoRevisadoMs: int.tryParse(g[_kCorreoRevisado] ?? '') ?? 0,
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -692,6 +723,8 @@ class Ajustes {
         _kCorreoDesde: correoDesdeMs.toString(),
         _kCorreoMarca: correoMarca.isEmpty ? null : correoMarca,
         _kCorreoClaveRechazada: correoClaveRechazada ? '1' : null,
+        _kCorreoConAppCerrada: correoConAppCerrada ? '1' : '0',
+        _kCorreoRevisado: correoRevisadoMs.toString(),
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -724,10 +757,15 @@ class AjustesNotifier extends Notifier<Ajustes> {
 
   /// Cambia los ajustes en pantalla y los guarda en la base de datos.
   Future<void> _aplicar(Ajustes nuevos) async {
+    final antes = state;
     state = nuevos;
     monedaDeLaApp = nuevos.moneda;
     try {
       await ref.read(repositorioPreferenciasProvider).guardar(nuevos.paraGuardar());
+      // Un solo lugar para conectar, desconectar, mover el interruptor o una contraseña anulada.
+      if (antes.revisaConAppCerrada != nuevos.revisaConAppCerrada) {
+        await ref.read(puenteAvisosProvider).programarCorreo(nuevos.revisaConAppCerrada);
+      }
     } catch (error) {
       registrarFalla('No se pudieron guardar los ajustes', error);
     }
@@ -747,11 +785,19 @@ class AjustesNotifier extends Notifier<Ajustes> {
           correoDesdeMs: desde?.millisecondsSinceEpoch ?? 0,
           correoMarca: '',
           correoClaveRechazada: false,
+          correoRevisadoMs: 0,
         ),
       );
 
   /// Guarda hasta qué correo se leyó. Se llama DESPUÉS de registrar los correos.
   Future<void> guardarMarcaDeCorreo(MarcaDeCorreo marca) => _aplicar(state.copyWith(correoMarca: marca.texto));
+
+  /// Enciende o apaga la revisión del correo con la app cerrada.
+  Future<void> cambiarCorreoConAppCerrada(bool activo) => _aplicar(state.copyWith(correoConAppCerrada: activo));
+
+  /// Anota que el correo se acaba de revisar.
+  Future<void> anotarRevisionDeCorreo() =>
+      _aplicar(state.copyWith(correoRevisadoMs: DateTime.now().millisecondsSinceEpoch));
 
   /// Anota si Gmail rechazó la contraseña guardada, o si ya la acepta.
   Future<void> anotarClaveDeCorreo({required bool rechazada}) async {

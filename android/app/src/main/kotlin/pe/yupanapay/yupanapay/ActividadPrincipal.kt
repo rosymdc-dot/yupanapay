@@ -27,7 +27,17 @@ class ActividadPrincipal : FlutterFragmentActivity() {
         @Volatile
         var alLlegarAviso: (() -> Unit)? = null
 
-        private const val CANAL = "pe.yupanapay/avisos"
+        /** Por dónde hablarle a la app abierta. Null si está cerrada. */
+        var canalAbierto: MethodChannel? = null
+            private set
+
+        const val CANAL = "pe.yupanapay/avisos"
+
+        /** Las únicas páginas de internet que la app puede abrir (en el navegador). */
+        private val PAGINAS = mapOf(
+            "verificacionEnDosPasos" to "https://myaccount.google.com/signinoptions/twosv",
+            "contrasenasDeAplicacion" to "https://myaccount.google.com/apppasswords",
+        )
     }
 
     /** Quién espera la respuesta de la persona al permiso de SMS. */
@@ -95,15 +105,24 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                     }
                     resultado.success(null)
                 }
-                "leerAvisos" -> resultado.success(ColaDeAvisos.leer(applicationContext))
-                "quitarAvisos" -> {
-                    val ids = llamada.argument<List<String>>("ids") ?: emptyList()
-                    ColaDeAvisos.quitar(applicationContext, ids)
-                    resultado.success(null)
+                "abrirPagina" -> {
+                    val direccion = PAGINAS[llamada.argument<String>("pagina")]
+                    resultado.success(
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(direccion!!)))
+                            true
+                        } catch (error: Exception) {
+                            false // no hay navegador, o la página no es de la lista
+                        },
+                    )
                 }
-                else -> resultado.notImplemented()
+                // Si justo se estaba revisando el correo sin pantalla, espera a que suelte la
+                // base de datos.
+                "esperarTurno" -> MotorSinPantalla.parar { resultado.success(null) }
+                else -> if (!atenderSinPantalla(applicationContext, llamada, resultado)) resultado.notImplemented()
             }
         }
+        canalAbierto = canal
         alLlegarAviso = { canal.invokeMethod("avisosNuevos", null) }
         ColaDeAvisos.protegerLoGuardado(applicationContext)
 
@@ -120,6 +139,7 @@ class ActividadPrincipal : FlutterFragmentActivity() {
 
     override fun onDestroy() {
         alLlegarAviso = null
+        canalAbierto = null
         super.onDestroy()
     }
 }

@@ -4,6 +4,28 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Correo con la app cerrada y pantalla de Correo guiada
+
+- **Conectar el correo:** tres pasos con su botón. Dos abren la página exacta de Google (verificación en
+  dos pasos y contraseñas de aplicación) y el tercero pega las 16 letras. Explica la contraseña aparte
+  como una copia de la llave que se puede anular.
+- **Revisar con la app cerrada (UPCH-29):** interruptor en Correo, apagado de fábrica. Usa el
+  programador propio de Android (`JobScheduler`), sin descargar nada: cada 30 minutos o más, solo con
+  internet y sin batería baja. Sigue después de reiniciar. Muestra la hora de la última revisión.
+- **Un solo turno con la base de datos:** si la app sigue viva detrás de otra, revisa ella misma. Si está
+  cerrada, `MotorSinPantalla.kt` enciende la parte en Dart sin pantalla, máximo 60 segundos, y la apaga.
+  Si la persona abre la app en ese momento, el motor cierra la base de datos antes de que la app la abra.
+- **Sin insistir:** si Gmail rechaza la contraseña, la tarea se apaga sola hasta reconectar.
+- **Parte de la tarea 10 (UPCH-26):** el motor sin pantalla también anota los avisos en espera. Falta
+  encenderlo apenas llega una notificación.
+- Solo en la versión de prueba, el motor deja `ultima_revision_sin_pantalla.txt` con la hora, cuánto tardó
+  y si terminó bien. No lleva datos del correo.
+- **Probado:** `flutter test` completo (3 pruebas nuevas) y `flutter analyze` sin errores ni advertencias.
+  En el celular: la pantalla nueva, encender el interruptor (Android programa la tarea y la conserva al
+  reinstalar) y una vuelta con la app viva detrás. **No probado aún:** una vuelta con la app cerrada,
+  porque HONOR no deja forzarla por adb y hay que esperar su turno; y el gasto de batería en un día.
+- Revisado con DeepSeek: se corrigieron el motor que no arranca y el aviso doble de "terminé".
+
 ## 2026-12-20 · Primer SMS real del banco
 
 - **Probado por Patrick en un HONOR con Android 17:** una transferencia real desde el Banco de la Nación,

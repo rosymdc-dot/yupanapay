@@ -5,11 +5,14 @@
 //           desconectar.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
+import '../../core/utilidades/formato.dart';
 import '../../datos/cliente_correo.dart';
+import '../../datos/puente_avisos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/botones.dart';
 import '../componentes/campo_texto.dart';
@@ -112,16 +115,102 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
     mostrarAviso(context, 'Correo desconectado. La contraseña se borró del celular.', tipo: TipoAviso.exito);
   }
 
+  Future<void> _abrir(PaginaDeGoogle pagina) async {
+    final abrio = await ref.read(puenteAvisosProvider).abrirPagina(pagina);
+    if (abrio || !mounted) return;
+    mostrarAviso(context, 'No se pudo abrir el navegador. Entra a myaccount.google.com.');
+  }
+
+  Future<void> _pegarClave() async {
+    final copiado = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';
+    if (!mounted) return;
+    if (copiado.isEmpty) {
+      mostrarAviso(context, 'Primero copia las 16 letras que te dio Google.');
+      return;
+    }
+    setState(() => _clave.text = copiado);
+  }
+
+  /// El interruptor para revisar con la app cerrada, y cuándo fue la última revisión.
+  Widget _conAppCerrada(Ajustes ajustes) {
+    final textos = Theme.of(context).textTheme;
+    final revisado = DateTime.fromMillisecondsSinceEpoch(ajustes.correoRevisadoMs);
+    final conAhorro = !(ref.watch(sinRestriccionDeBateriaProvider).valueOrNull ?? true);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: ajustes.correoConAppCerrada,
+            onChanged: ref.read(ajustesProvider.notifier).cambiarCorreoConAppCerrada,
+            title: Text('Revisar con la app cerrada', style: textos.titleSmall),
+            subtitle: Text('Anota tus pagos aunque no abras la app.', style: textos.bodySmall),
+          ),
+          const SizedBox(height: Espacio.s),
+          Text(
+            ajustes.correoRevisadoMs == 0
+                ? 'Última revisión: todavía ninguna.'
+                : 'Última revisión: ${etiquetaDia(revisado, DateTime.now()).toLowerCase()}, ${horaCorta(revisado)}.',
+            style: textos.bodyMedium,
+          ),
+          const _Punto(
+            icono: Icons.battery_saver_outlined,
+            texto: 'Batería: se despierta cada 30 minutos o más, trabaja unos segundos y se apaga. Con la '
+                'batería baja, espera.',
+          ),
+          const _Punto(
+            icono: Icons.data_usage_outlined,
+            texto: 'Internet: solo trae los correos nuevos de Yape y del banco. Sin conexión, no se despierta.',
+          ),
+          if (ajustes.correoConAppCerrada && conAhorro) ...[
+            const SizedBox(height: Espacio.s),
+            Text(
+              'Tu celular le aplica ahorro de batería a YupanaPay y puede atrasar la revisión. Si no se '
+              'anota nada con la app cerrada, entra a "Batería" y permite que trabaje en segundo plano.',
+              style: textos.bodySmall,
+            ),
+            TextButton.icon(
+              onPressed: ref.read(puenteAvisosProvider).abrirAjustesDeLaApp,
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: const Text('Abrir los ajustes de la app'),
+            ),
+          ],
+        ],
+    );
+  }
+
   /// Los pasos y los campos para conectar (o reconectar) una cuenta.
   List<Widget> _formulario() => [
-        const TituloSeccion('Cómo conectarlo'),
-        const _Paso(numero: 1, texto: 'En tu cuenta de Google, activa la "Verificación en dos pasos" (en Seguridad).'),
-        const _Paso(
-          numero: 2,
-          texto: 'Entra a myaccount.google.com/apppasswords, escribe un nombre (por ejemplo '
-              '"YupanaPay") y toca "Crear". Google te mostrará una contraseña de 16 letras.',
+        const TituloSeccion('Conéctalo en 3 pasos'),
+        Text(
+          'Vas a crear una contraseña aparte, solo para YupanaPay. Es como darle una copia de la llave: '
+          'tu contraseña de siempre no se comparte, y puedes anular la copia cuando quieras.',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const _Paso(numero: 3, texto: 'Escribe aquí tu correo y esa contraseña, y toca "Conectar".'),
+        const SizedBox(height: Espacio.m),
+        _Paso(
+          numero: 1,
+          titulo: 'Activa la verificación en dos pasos',
+          texto: 'Google la pide antes de darte la contraseña aparte. Si ya la tienes, pasa al paso 2.',
+          boton: 'Abrir verificación',
+          alPresionar: () => _abrir(PaginaDeGoogle.verificacionEnDosPasos),
+        ),
+        _Paso(
+          numero: 2,
+          titulo: 'Crea la contraseña',
+          texto: 'Escribe el nombre "YupanaPay" y toca "Crear". Google te mostrará 16 letras una sola vez: '
+              'cópialas antes de cerrar esa página.',
+          boton: 'Abrir contraseñas de Google',
+          alPresionar: () => _abrir(PaginaDeGoogle.contrasenasDeAplicacion),
+        ),
+        _Paso(
+          numero: 3,
+          titulo: 'Vuelve aquí y pégala',
+          texto: 'Escribe tu Gmail, toca "Pegar las 16 letras" y después "Conectar".',
+          boton: 'Pegar las 16 letras',
+          icono: Icons.content_paste_outlined,
+          alPresionar: _pegarClave,
+        ),
         const SizedBox(height: Espacio.m),
         CampoTexto(
           controlador: _usuario,
@@ -148,7 +237,8 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
         ),
         const DatoDidactico(
           'No escribas aquí la contraseña con la que entras a Gmail: no va a funcionar. '
-          'Tiene que ser la "contraseña de aplicación" que crea Google.',
+          'Tiene que ser la "contraseña de aplicación" que crea Google. Si Google dice que esa opción no '
+          'está disponible, revisa el paso 1. Las cuentas de una universidad o empresa pueden no permitirla.',
         ),
       ];
 
@@ -189,9 +279,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                         children: [
                           Text(titulo, style: textos.titleMedium),
                           Text(
-                            conectado
-                                ? ajustes.correoUsuario
-                                : 'La app no lee ningún correo.',
+                            conectado ? ajustes.correoUsuario : 'La app no lee ningún correo.',
                             style: textos.bodySmall,
                           ),
                         ],
@@ -229,6 +317,10 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                     alPresionar: _ocupado ? null : _reconectar,
                   ),
               ],
+              if (conectado && !rechazada) ...[
+                const SizedBox(height: Espacio.m),
+                _conAppCerrada(ajustes),
+              ],
               const TituloSeccion('¿Para qué sirve?'),
               Text(
                 'Yape no manda notificación cuando TÚ pagas: solo envía un correo. Si conectas tu '
@@ -236,6 +328,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                 'la Nación con el nombre de a quién le enviaste.',
                 style: textos.bodyMedium,
               ),
+              if (!conectado) ..._formulario(),
               const TituloSeccion('¿Qué hace la app con tu correo?'),
               const _Punto(
                 icono: Icons.check_rounded,
@@ -262,9 +355,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                     'aplicación da acceso a todo tu correo, por eso créala solo para YupanaPay y '
                     'bórrala desde tu cuenta de Google si dejas de usar la app.',
               ),
-              if (!conectado) ...[
-                ..._formulario(),
-              ] else ...[
+              if (conectado) ...[
                 const SizedBox(height: Espacio.l),
                 BotonPrincipal(
                   texto: _ocupado ? 'Revisando…' : 'Revisar el correo ahora',
@@ -281,8 +372,8 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                   rechazada
                       ? 'Mientras Gmail no acepte la contraseña, la app no revisa tu correo sola. '
                           'Puedes reconectar o tocar "Revisar el correo ahora" para probar otra vez.'
-                      : 'La app revisa tu correo sola cada vez que la abres o vuelves a ella (como '
-                          'mucho cada 5 minutos). Con la app cerrada no lo revisa: lo hará al abrirla.',
+                      : 'La app también revisa tu correo cada vez que la abres o vuelves a ella (como '
+                          'mucho cada 5 minutos).',
                 ),
               ],
             ],
@@ -314,21 +405,36 @@ class _Punto extends StatelessWidget {
   }
 }
 
+/// Un paso numerado con su explicación y el botón que lo hace.
 class _Paso extends StatelessWidget {
-  const _Paso({required this.numero, required this.texto});
+  const _Paso({
+    required this.numero,
+    required this.titulo,
+    required this.texto,
+    required this.boton,
+    required this.alPresionar,
+    this.icono = Icons.open_in_new_rounded,
+  });
   final int numero;
+  final String titulo;
   final String texto;
+  final String boton;
+  final IconData icono;
+  final VoidCallback alPresionar;
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Espacio.xs),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: Espacio.s),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 28, child: Text('$numero.', style: textos.titleSmall)),
-          Expanded(child: Text(texto, style: textos.bodyMedium)),
+          Text('$numero. $titulo', style: textos.titleSmall),
+          const SizedBox(height: Espacio.xs),
+          Text(texto, style: textos.bodyMedium),
+          const SizedBox(height: Espacio.s),
+          BotonSecundario(texto: boton, icono: icono, alPresionar: alPresionar),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../datos/puente_avisos.dart';
 import '../estado/proveedores.dart';
 import '../estado/proveedores_ciclo.dart';
 
@@ -20,12 +21,15 @@ class VigilanteDeAvisos extends ConsumerStatefulWidget {
 
 class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindingObserver {
   StreamSubscription<void>? _llegadas;
+  late final PuenteAvisos _puente;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _llegadas = ref.read(puenteAvisosProvider).alLlegarAvisos.listen((_) => _recoger());
+    _puente = ref.read(puenteAvisosProvider);
+    _llegadas = _puente.alLlegarAvisos.listen((_) => _recoger());
+    _puente.alPedirRevision = () => ref.read(accionesAvisosProvider).revisarTodo();
     // Si la persona pidió ocultar la app en capturas, se aplica al abrir.
     if (ref.read(ajustesProvider).ocultarCapturas) {
       unawaited(ref.read(puenteAvisosProvider).ocultarContenido(true));
@@ -38,6 +42,7 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _llegadas?.cancel();
+    _puente.alPedirRevision = null;
     super.dispose();
   }
 

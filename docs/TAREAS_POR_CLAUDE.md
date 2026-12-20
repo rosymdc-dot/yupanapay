@@ -43,9 +43,10 @@ guía con archivos, pasos y errores comunes: ábrela antes de empezar.
 
 - [ ] **8.** UPCH-19 · [Catálogo único de bancos](tareas/UPCH-19.md). **Empezar por esta.** (antes de Ismael)
 - [ ] **10.** UPCH-26 · [Registrar con la app cerrada](tareas/UPCH-26.md). *Después de la 8.* Patrick la
-  espera para terminar la 22. (antes de Ismael)
+  espera para terminar la 22. **Ya existe el motor sin pantalla** (lo hizo Patrick con la 11): falta
+  encenderlo al llegar una notificación. Lee la guía. (antes de Ismael)
 - [ ] **9.** UPCH-22 · ["Buscar mis bancos" en el correo](tareas/UPCH-22.md). *Después de la 8.* (antes de Ismael)
-- [ ] **11.** UPCH-29 · [Correo en segundo plano](tareas/UPCH-29.md). *Después de la 10.* (antes de Ismael)
+- [x] **11.** UPCH-29 · Correo en segundo plano. **La hizo Patrick** el 20 dic 2026.
 - [ ] **14.** UPCH-32 · [Compartir un voucher](tareas/UPCH-32.md). *Se puede empezar cuando sea.*
 - [ ] **15.** UPCH-31 · [Pantalla del chat](tareas/UPCH-31.md). *Se puede empezar cuando sea.*
 - [ ] **16.** UPCH-35 · [Limpieza automática](tareas/UPCH-35.md). *Se puede empezar cuando sea; es la más corta.*

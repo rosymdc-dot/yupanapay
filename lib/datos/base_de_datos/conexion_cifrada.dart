@@ -28,14 +28,15 @@ class _ClaveEnAlmacenSeguro implements AlmacenDeClave {
 }
 
 /// Conexión "perezosa": el archivo recién se abre cuando la app pide datos por primera vez.
-QueryExecutor abrirConexionCifrada() {
+/// Con [soloSiExiste] (la app trabajando sin pantalla) nunca crea la clave: si falta, falla.
+QueryExecutor abrirConexionCifrada({bool soloSiExiste = false}) {
   return LazyDatabase(() async {
     final carpeta = await getApplicationSupportDirectory();
     final archivo = File(p.join(carpeta.path, _nombreArchivo));
     final clave = await obtenerClaveDeLaBase(
       almacen: const _ClaveEnAlmacenSeguro(),
       // Un archivo vacío no tiene nada que perder: cuenta como recién instalada.
-      hayDatosGuardados: archivo.existsSync() && archivo.lengthSync() > 0,
+      hayDatosGuardados: soloSiExiste || archivo.existsSync() && archivo.lengthSync() > 0,
     );
 
     return NativeDatabase.createInBackground(
