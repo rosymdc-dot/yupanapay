@@ -63,7 +63,7 @@ Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
 - [x] **20.** UPCH-15, 17 y 18 · Reservas, "¿Ya te depositaron?" y depósito adelantado.
 - [x] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Falta verla con avisos
   reales. Al agregar un banco, indicar el canal de su formato en `lectores_mensajes.dart`.*
-- [~] **13.** UPCH-23 · Leer el SMS del banco cuando llega. Ismael la aceptó el 20 dic 2026. En una variante
+- [x] **13.** UPCH-23 · Leer el SMS del banco cuando llega. Ismael la aceptó el 20 dic 2026. En una variante
   aparte y apagado de fábrica.
 - [~] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?".
 - [~] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *La notificación espera la 10.*

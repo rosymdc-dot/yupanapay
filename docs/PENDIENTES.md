@@ -85,7 +85,7 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [ ] UPCH-27 · La pregunta en la notificación, cuando esté la tarea 10.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
 - [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
-- [ ] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
+- [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
 - [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 
 ## Plan maestro (segunda versión, 16 nov 2026 por la noche)

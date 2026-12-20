@@ -4,6 +4,12 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Primer SMS real del banco
+
+- **Probado por Patrick en un HONOR con Android 17:** una transferencia real desde el Banco de la Nación,
+  con el permiso de SMS activo, quedó anotada una sola vez y con el monto correcto (UPCH-23).
+- No cambió código. **Falta:** un Yape real, el correo, y que SMS y correo del mismo pago queden en uno.
+
 ## 2026-12-20 · Anotar un mensaje pegado de otro banco, y pruebas en el celular
 
 - **Probar lector de mensajes:** si la app no reconoce lo que pegaste, ahora ofrece **Gasté** y
