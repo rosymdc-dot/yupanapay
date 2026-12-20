@@ -18,7 +18,11 @@ Lo esencial, por si no llegas a leer lo demás:
   celular antes de seguir.
 - No inventes formatos de mensajes bancarios: solo con mensajes reales que él pegue.
 - Solo Dart, Kotlin y archivos de configuración. Avisa antes de cualquier descarga.
-- Nunca: permiso de SMS, anuncios, estadísticas, servidor, llaves o datos personales en
+- Lo trabajan Ismael, Rosa y Patrick, cada quien con su IA. Las tareas están en
+  `docs/TAREAS_POR_CLAUDE.md` y el detalle de cada una en `docs/tareas/`. Una a la vez.
+- SMS: solo el mensaje que llega, nunca el historial, y solo en la variante que lleva el permiso
+  (ver `CLAUDE.md`).
+- Nunca: leer el historial de SMS, anuncios, estadísticas, servidor, llaves o datos personales en
   GitHub, `git push --force`, borrar la base de datos, ni cambiar una tabla sin migración
   (ya hay otras personas con datos en la app).
 - Cada cambio: `flutter analyze` sin errores ni advertencias, `flutter test` completo, una

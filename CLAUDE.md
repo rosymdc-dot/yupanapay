@@ -31,6 +31,39 @@ Lo más importante para él es la **Fase 2**: que la app registre sola ingresos 
 partir de las notificaciones y SMS (Yape, Banco de la Nación, Cuenta DNI), que después pueda
 editar ese registro para ponerle categoría, y que "Disponible por día" se actualice solo.
 
+## Equipo y tareas
+
+Trabajan tres personas, cada una con su Claude, todas directo en `main`. **Pregunta quién eres
+ayudando** si no te lo dijeron.
+
+| Persona | Parte |
+|---|---|
+| Rosa | Catálogo de bancos, app cerrada, correo, chat, voucher, limpieza y widget |
+| Patrick | Saldo por ciclo, no repetir pagos, SMS, preguntas en la notificación y base de datos |
+| Ismael | Dueño del proyecto y de la llave de firma. Decide sobre permisos, precios y tiendas |
+
+1. La lista, el orden y las reglas para no chocar: `docs/TAREAS_POR_CLAUDE.md`.
+2. El detalle de cada tarea de Rosa: `docs/tareas/UPCH-n.md` (archivos, pasos, errores comunes y cuándo
+   está lista). Son las mismas tarjetas del tablero de Jira; no hace falta abrir Jira.
+3. Haz una tarea a la vez y toca solo los archivos que nombra. Si necesitas otro, pregunta.
+4. Las tablas y columnas de la base de datos (hoy versión 6) las cambia solo Patrick.
+5. Donde más abajo dice que Ismael confirma una parte, en las tareas de Rosa confirma Rosa y en las de
+   Patrick, Patrick. Permisos nuevos, precios y la firma los decide siempre Ismael.
+
+## Herramientas de IA del proyecto (opcionales)
+
+Llegan con `git pull`, en `.claude/`. Sin ellas se trabaja igual. **Si alguna choca con este archivo,
+manda este archivo.**
+
+- **PonyTail** (skill `ponytail`): úsala al programar. Busca el cambio más pequeño que resuelva toda la
+  tarea y reutiliza lo que ya existe. No quita las pruebas, los comentarios `// Qué hace:`, los documentos
+  ni la seguridad. Los atajos se anotan en español: `// atajo: <límite>, <cuándo mejorarlo>`.
+- **Graphify** (skill `graphify`): un mapa para ubicarse sin leer todo el código. Instalarlo, una sola vez
+  y con permiso de la persona (unos 41 MB): `py -m pip install --user uv` y después
+  `py -m uv tool install graphifyy==0.9.131`. Siempre con `--code-only`.
+- **DeepSeek** (agente `deepseek-revisor`): segunda revisión antes de subir. Cada quien usa su propia
+  clave, se paga por uso y va en la variable de Windows `DEEPSEEK_API_KEY`, nunca en un archivo.
+
 ## Reglas de trabajo (no negociables)
 
 1. **Ismael no tiene experiencia programando y quiere aprender.** Explica todo en simple,
@@ -42,7 +75,7 @@ editar ese registro para ponerle categoría, y que "Disponible por día" se actu
    con mensajes reales que Ismael pegue, sin números de cuenta, DNI ni celular. Si falta un
    ejemplo, pídelo.
 4. **Lenguajes:** solo Dart, Kotlin y archivos de configuración. Cualquier otro, con su
-   aprobación.
+   aprobación. La única excepción es `.claude/scripts/`, que ayuda a programar y no va en la app.
 5. **Avisa antes de cualquier descarga** (paquetes nuevos, herramientas) y explica qué es.
 6. **Di siempre qué probaste y qué no.** Las pruebas automáticas no reemplazan la prueba en
    el celular; dilo así.
@@ -55,7 +88,7 @@ editar ese registro para ponerle categoría, y que "Disponible por día" se actu
 
 ## Comandos (Windows)
 
-Flutter está en `C:\dev\flutter\bin` (versión estable 3.50.0, Dart 3.14.0).
+Flutter está en `C:\dev\flutter\bin` (versión estable 3.50.0 o 3.50.3, Dart 3.14).
 
 - Revisar el código: `flutter analyze` (debe dar 0 errores y 0 advertencias).
 - Pruebas: `flutter test` (deben pasar todas antes de entregar).
@@ -93,6 +126,11 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   cambia el símbolo, no convierte montos. Ismael pidió dejarlo así por ahora.
 - "Disponible por día" = (ingresos anotados − gastos anotados − lo que quiere guardar ese
   mes − gastos fijos que faltan pagar ese mes) / días que faltan. Nunca negativo.
+- Saldo por ciclo: para quien cobra una vez al mes (becarios). Viene apagado; al encenderlo reemplaza a
+  "Disponible por día". La única fórmula es `resumirCiclo()` en `lib/dominio/ciclo.dart`; para leerla
+  desde una pantalla, `resumenCicloProvider`. No escribir otra.
+- Un pago que avisa por app, SMS y correo se cuenta una vez: `lib/dominio/misma_operacion.dart`. Todo
+  formato nuevo indica su `canal` y su `tipo` en `lectores_mensajes.dart`.
 - Cifrado con SQLite3MultipleCiphers (`hooks: user_defines: sqlite3: source: sqlite3mc` en
   `pubspec.yaml`). La clave se guarda con flutter_secure_storage. `allowBackup="false"`.
 - Ajustes en la tabla `preferencias` (clave = valor), leídos en `main.dart` antes de abrir.
@@ -106,7 +144,10 @@ El detalle archivo por archivo está en `docs/ARCHIVOS.md`.
   `FlutterFragmentActivity` porque la huella lo necesita.
 - Avisos (Fase 2): un `NotificationListenerService` en Kotlin filtra solo Yape y el 20705 y
   los deja en una cola; Dart los recoge por el canal `pe.yupanapay/avisos` y los registra con
-  `RegistradorAvisos`. Sin permiso de SMS. Los lectores son estrictos (no adivinan).
+  `RegistradorAvisos`. Los lectores son estrictos (no adivinan).
+- SMS (aceptado por Ismael el 20 dic 2026, tarea 13 de Patrick): solo el mensaje que llega
+  (`RECEIVE_SMS`), nunca el historial; solo de bancos que la persona encienda; apagado de fábrica; y en una
+  variante aparte, porque Google Play casi nunca lo acepta. La variante normal no lleva el permiso.
 - Correos (Fase 3): Gmail por IMAP con "contraseña de aplicación" (paquete `enough_mail`),
   solo lectura y solo de los remitentes de Yape y del Banco de la Nación. La contraseña va en
   flutter_secure_storage, nunca en `preferencias`. Decidido por Ismael; no usa Outlook.

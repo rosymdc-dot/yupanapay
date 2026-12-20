@@ -4,6 +4,17 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Reparto nuevo y herramientas para los tres Claude
+
+- **Reparto:** Rosa hace también las tareas que eran de Ismael, empezando por la 8 y la 10. Leer el SMS
+  del banco (tarea 13) pasa a Patrick; Ismael aceptó ese permiso, con límites que están en `CLAUDE.md`.
+- **Nueva carpeta `docs/tareas/`:** una guía por cada tarea de Rosa, con archivos, pasos, errores comunes
+  y el mensaje para pegar en su Claude.
+- **Herramientas opcionales en `.claude/`:** PonyTail (escribir menos código), Graphify (mapa del código) y
+  un revisor con DeepSeek. No van dentro de la app ni cambian lo que ve quien la usa.
+- **Probado:** el mapa de Graphify con todo el código, sin enviar nada afuera, y el revisor. **No se
+  cambió código de la app.**
+
 ## 2026-12-20 · Un pago que avisa por varios lados se cuenta una sola vez
 
 Un mismo pago puede llegar por la app, por SMS y por correo (UPCH-24 y UPCH-15).

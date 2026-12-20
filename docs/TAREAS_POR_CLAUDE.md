@@ -36,42 +36,24 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 - [x] **6.** UPCH-25 · Clasificador y reglas para no cansar con preguntas.
 - [x] **7.** UPCH-30 · Entender frases y montos de voucher.
 
-## Claude de Ismael: bancos, correo y segundo plano
+## Claude de Rosa
 
-- [ ] **8.** UPCH-19 · **Catálogo único de fuentes. Lista para empezar.**
-  Hoy Yape y el Banco de la Nación están escritos en varios sitios. Juntarlos en
-  `lib/dominio/fuentes.dart`: aplicación, remitentes de correo y método de pago de cada fuente.
-  *Archivos:* `fuentes.dart` (nuevo), `lectores_mensajes.dart`, `cliente_correo.dart`,
-  `ServicioNotificaciones.kt`. *Lista cuando:* agregar un banco es tocar un solo archivo de Dart, y
-  una prueba compara esa lista con la de Kotlin.
-- [ ] **9.** UPCH-22 · "Buscar mis bancos" en el correo. *Después de la 8.*
-  Un botón muestra los remitentes de bancos hallados y la persona elige cuáles leer.
-  *Archivos:* `cliente_correo.dart`, `correo_pantalla.dart`. *Ojo:* al agregar un remitente hay que
-  borrar la marca de avance (`correoMarca`), o sus correos anteriores no se leerán.
-- [ ] **10.** UPCH-26 · Registrar con la app cerrada. *Después de la 8.*
-  Hoy los avisos esperan en una cola hasta abrir la app. Sacar esa lógica de `proveedores.dart` a
-  `lib/datos/recolector.dart` y ejecutarla con un motor de Flutter sin pantalla. Un turno único en
-  Kotlin evita que dos procesos escriban a la vez.
-- [ ] **11.** UPCH-29 · Revisar el correo en segundo plano, cada 15 minutos como mínimo. *Después de la 10.*
-- [ ] **12.** UPCH-21 · Lectores de BCP, Plin y Lemon. *Después de la 8 y la 24. No inventar formatos.*
-- [ ] **13.** UPCH-23 · Leer SMS del banco. **Bloqueada: la regla del proyecto dice "nunca".**
-  Ismael decide si se permite en una variante aparte de la app (la de la tienda seguiría sin SMS).
+Desde el 20 dic 2026 Rosa hace también las tareas que eran de Ismael. **En este orden.** Cada una tiene su
+guía con archivos, pasos y errores comunes: ábrela antes de empezar.
 
-## Claude de Rosa: pantallas y extras
+- [ ] **8.** UPCH-19 · [Catálogo único de bancos](tareas/UPCH-19.md). **Empezar por esta.** (antes de Ismael)
+- [ ] **10.** UPCH-26 · [Registrar con la app cerrada](tareas/UPCH-26.md). *Después de la 8.* Patrick la
+  espera para terminar la 22. (antes de Ismael)
+- [ ] **9.** UPCH-22 · ["Buscar mis bancos" en el correo](tareas/UPCH-22.md). *Después de la 8.* (antes de Ismael)
+- [ ] **11.** UPCH-29 · [Correo en segundo plano](tareas/UPCH-29.md). *Después de la 10.* (antes de Ismael)
+- [ ] **14.** UPCH-32 · [Compartir un voucher](tareas/UPCH-32.md). *Se puede empezar cuando sea.*
+- [ ] **15.** UPCH-31 · [Pantalla del chat](tareas/UPCH-31.md). *Se puede empezar cuando sea.*
+- [ ] **16.** UPCH-35 · [Limpieza automática](tareas/UPCH-35.md). *Se puede empezar cuando sea; es la más corta.*
+- [ ] **17.** UPCH-33 · [Widget y botón "+ Gasto"](tareas/UPCH-33.md). *Después de la 14.*
+- [ ] **12.** UPCH-21 · [Lectores de BCP, BBVA/Plin y Lemon](tareas/UPCH-21.md). *Después de la 8 y la 24.*
+  (antes de Ismael)
 
-- [ ] **14.** UPCH-32 · **Compartir un voucher a la app. Lista para empezar.**
-  Desde Yape o la galería: Compartir > YupanaPay; se lee el monto en el celular y se abre "Agregar"
-  ya lleno. Usar `leerMontoDeVoucher()` de `extractor_monto.dart`: si `montoSeguro` es null, mostrar
-  los `candidatos`. *Archivos:* pantalla nueva, `AndroidManifest.xml`, `ActividadPrincipal.kt`.
-  *Ojo:* la imagen no se guarda ni sale del celular, y se quitan los permisos de internet y la
-  telemetría que trae ML Kit.
-- [ ] **15.** UPCH-31 · Pantalla del chat ("18.50 almuerzo", "¿cuánto gasté hoy?").
-  **Lista para empezar.** El saldo diario se lee con `resumenCicloProvider`.
-  Usar `entenderFrase()` de `intenciones.dart`. *Archivos:* pantalla y proveedores nuevos,
-  `rutas.dart`. *Ojo:* si la frase no está clara, la app pregunta; no anota adivinando.
-- [ ] **16.** UPCH-35 · Limpieza automática: textos no entendidos a los 30 días y Excel temporales.
-  **Se puede empezar.** *Archivos:* `lib/datos/limpieza.dart` (nuevo) y su llamada al abrir.
-- [ ] **17.** UPCH-33 · Widget del saldo y botón "+ Gasto". **Lista para empezar.**
+Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
 
 ## Claude de Patrick: saldo por ciclo y preguntas
 
@@ -81,8 +63,10 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 - [x] **20.** UPCH-15, 17 y 18 · Reservas, "¿Ya te depositaron?" y depósito adelantado.
 - [x] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Falta verla con avisos
   reales. Al agregar un banco, indicar el canal de su formato en `lectores_mensajes.dart`.*
-- [ ] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *Después de la 10 y la 21.*
-- [ ] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?". *Después de la 22.*
+- [ ] **13.** UPCH-23 · Leer el SMS del banco cuando llega. Ismael la aceptó el 20 dic 2026. En una variante
+  aparte y apagado de fábrica.
+- [ ] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?".
+- [ ] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *La notificación espera la 10.*
 
 ## De los tres (lo hacen las personas, no un Claude)
 
@@ -92,11 +76,6 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 - [ ] **26.** UPCH-34, 36 y 37 · Medir el peso (menos de 100 MB), revisión de seguridad y prueba de
   punta a punta. *Al final, con todo unido.*
 
-## Orden sugerido
+## Quién espera a quién
 
-| Vuelta | Ismael | Rosa | Patrick |
-|---|---|---|---|
-| 1 | 8 | 14 | 18 (hecha) |
-| 2 | 9 y 10 | 15 y 16 | 19 (hecha) y 20 |
-| 3 | 11 y 12 | 17 | 21, 22 y 23 |
-| 4 | 24 y 26, entre los tres | | |
+8 → 10 → 11 y 22 · 8 → 9 · 8 y 24 → 12 · Todo → 26

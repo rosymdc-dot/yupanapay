@@ -79,8 +79,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
       pregunta "¿Es el mismo pago?" (UPCH-24).
 - [x] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
-- [ ] **Decisión de Ismael:** permiso para leer SMS en una variante aparte (UPCH-23). Hoy la regla
-      del proyecto es "nunca", así que no se sube nada de eso sin su acuerdo.
+- [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
+- [ ] UPCH-23 · Programarlo (Patrick).
+- [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 
 ## Plan maestro (segunda versión, 16 nov 2026 por la noche)
 

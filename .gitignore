@@ -58,3 +58,9 @@ key.properties
 .env.*
 local.properties
 **/local.properties
+
+# Mapa del código que cada uno crea en su computadora (skill graphify).
+graphify-out/
+
+# Ajustes personales de Claude Code.
+.claude/settings.local.json
