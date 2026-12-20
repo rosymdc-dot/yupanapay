@@ -18,8 +18,10 @@ import '../componentes/botones.dart';
 import '../componentes/campo_texto.dart';
 import '../componentes/chips.dart';
 import '../componentes/didacticos.dart';
+import '../componentes/planes_widgets.dart';
 import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
+import '../estado/proveedores_ciclo.dart';
 
 const _bancosDisponibles = [
   'Banco de la Nación',
@@ -47,6 +49,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
   final _nombre = TextEditingController();
   final _ingreso = TextEditingController();
   final _diaPago = TextEditingController();
+  final _saldoHoy = TextEditingController();
   final _pin = TextEditingController();
   final _pinRepetido = TextEditingController();
   Moneda _moneda = Moneda.soles;
@@ -71,6 +74,7 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
     _nombre.dispose();
     _ingreso.dispose();
     _diaPago.dispose();
+    _saldoHoy.dispose();
     _pin.dispose();
     _pinRepetido.dispose();
     super.dispose();
@@ -126,6 +130,12 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
       diaPago: int.tryParse(_diaPago.text),
       bancos: {..._bancos},
     );
+    // Con el día de pago y lo que le queda hoy ya se puede calcular el saldo diario.
+    final dia = int.tryParse(_diaPago.text);
+    final saldo = textoACentimos(_saldoHoy.text);
+    if (dia != null && saldo != null) {
+      await ref.read(accionesCicloProvider).empezar(diaEsperado: dia, saldoCentimos: saldo);
+    }
     // El PIN se guarda protegido (solo su huella matemática, nunca en texto simple).
     if (_pin.text.isNotEmpty) {
       await ajustes.definirPin(_pin.text);
@@ -303,6 +313,14 @@ class _OnboardingState extends ConsumerState<OnboardingPantalla> {
             teclado: TextInputType.number,
             formatos: [FilteringTextInputFormatter.digitsOnly],
             maximoCaracteres: 2,
+          ),
+          const SizedBox(height: Espacio.m),
+          CampoMonto(controlador: _saldoHoy, etiqueta: 'Cuánto te queda hoy, opcional'),
+          const SizedBox(height: Espacio.s),
+          Text(
+            'Con tu día de pago y lo que te queda, Inicio te dirá cuánto puedes gastar cada día '
+            'hasta el próximo depósito.',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       );

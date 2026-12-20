@@ -16,7 +16,7 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 ## Reglas para no chocar
 
 1. **Una tarea a la vez por persona**, y solo se tocan los archivos de esa tarea.
-2. **La base de datos la cambia una sola persona a la vez.** Hoy es Patrick (versión 6, UPCH-14).
+2. **La base de datos la cambia una sola persona a la vez.** Hoy es Patrick (ya está en la versión 6).
    Si tu tarea necesita una tabla o columna nueva, pídela; no la agregues.
 3. `lib/ui/estado/proveedores.dart` lo usan todos: cambios pequeños, y `git pull` antes y después.
    Para estado nuevo, crea un archivo aparte, como `proveedores_planes.dart`.
@@ -66,18 +66,19 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
   *Ojo:* la imagen no se guarda ni sale del celular, y se quitan los permisos de internet y la
   telemetría que trae ML Kit.
 - [ ] **15.** UPCH-31 · Pantalla del chat ("18.50 almuerzo", "¿cuánto gasté hoy?").
-  **Se puede empezar**; la respuesta sobre el saldo diario espera a la 19.
+  **Lista para empezar.** El saldo diario se lee con `resumenCicloProvider`.
   Usar `entenderFrase()` de `intenciones.dart`. *Archivos:* pantalla y proveedores nuevos,
   `rutas.dart`. *Ojo:* si la frase no está clara, la app pregunta; no anota adivinando.
 - [ ] **16.** UPCH-35 · Limpieza automática: textos no entendidos a los 30 días y Excel temporales.
   **Se puede empezar.** *Archivos:* `lib/datos/limpieza.dart` (nuevo) y su llamada al abrir.
-- [ ] **17.** UPCH-33 · Widget del saldo y botón "+ Gasto". *Después de la 19.*
+- [ ] **17.** UPCH-33 · Widget del saldo y botón "+ Gasto". **Lista para empezar.**
 
 ## Claude de Patrick: saldo por ciclo y preguntas
 
-- [~] **18.** UPCH-13 y 14 · Cálculo del ciclo y base versión 6, con su migración.
-- [ ] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. *Después de la 18.*
-- [ ] **20.** UPCH-15, 17 y 18 · Depósito adelantado, "¿Ya te depositaron?" y reservas. *Después de la 18.*
+- [x] **18.** UPCH-13 y 14 · Cálculo del ciclo y base versión 6, con su migración.
+- [x] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. *Falta verlo en un celular.*
+  Para leer el saldo desde otra pantalla: `resumenCicloProvider` (`proveedores_ciclo.dart`).
+- [~] **20.** UPCH-15, 17 y 18 · Reservas y "¿Ya te depositaron?" hechas. Falta el depósito adelantado.
 - [ ] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Después de la 8 y la 18.*
 - [ ] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *Después de la 10 y la 21.*
 - [ ] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?". *Después de la 22.*

@@ -15,7 +15,9 @@ import '../componentes/didacticos.dart';
 import '../componentes/esqueleto.dart';
 import '../componentes/movimiento_widgets.dart';
 import '../componentes/tarjeta.dart';
+import '../componentes/tarjeta_ciclo.dart';
 import '../estado/proveedores.dart';
+import '../estado/proveedores_ciclo.dart';
 import '../estado/proveedores_planes.dart';
 import 'historial_pantalla.dart' show mostrarDetalleMovimiento;
 
@@ -84,6 +86,9 @@ class _Contenido extends ConsumerWidget {
     // Los gastos fijos que faltan pagar este mes ya están comprometidos: se descuentan.
     final porPagar = gastosFijosPorPagar(gastosFijos, movimientos, hoy);
     final porDia = disponiblePorDia(saldo, hoy, apartarCentimos: apartar, porPagarCentimos: porPagar);
+    // Con el saldo por ciclo encendido, el "Disponible por día" del mes daría otro número para
+    // la misma pregunta: se muestra solo el del ciclo.
+    final usaCiclo = ref.watch(resumenCicloProvider) != null;
     final porRevisar = movimientos.where((m) => m.porRevisar).length;
     final saludo = nombre.isEmpty ? '¡Hola! 👋' : '¡Hola, $nombre! 👋';
 
@@ -100,6 +105,7 @@ class _Contenido extends ConsumerWidget {
           texto: 'Aquí ves de un vistazo cuánto gastaste este mes y cuánto te queda. '
               'Para anotar un gasto o un ingreso, toca el botón morado "+" de abajo.',
         ),
+        const TarjetaCiclo(),
         _TarjetaMes(gastoMes: gastoMes, ingresoMes: ingresoMes, saldo: saldo),
         const _AvisoNoEntendidos(),
         if (movimientos.isEmpty)
@@ -128,11 +134,13 @@ class _Contenido extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: _MiniDato(icono: Icons.emoji_events_outlined, etiqueta: 'Donde más gastas', valor: categoriaTop)),
-              const SizedBox(width: Espacio.m),
-              Expanded(child: _MiniDato(icono: Icons.wb_sunny_outlined, etiqueta: 'Disponible por día', valor: formatoMonto(porDia))),
+              if (!usaCiclo) ...[
+                const SizedBox(width: Espacio.m),
+                Expanded(child: _MiniDato(icono: Icons.wb_sunny_outlined, etiqueta: 'Disponible por día', valor: formatoMonto(porDia))),
+              ],
             ],
           ),
-          if (apartar > 0) ...[
+          if (apartar > 0 && !usaCiclo) ...[
             const SizedBox(height: Espacio.m),
             DatoDidactico(
               saldo - porPagar >= apartar
@@ -142,7 +150,7 @@ class _Contenido extends ConsumerWidget {
                       'Lo ideal es no gastar más hasta tu próximo ingreso.',
             ),
           ],
-          if (porPagar > 0) ...[
+          if (porPagar > 0 && !usaCiclo) ...[
             const SizedBox(height: Espacio.m),
             DatoDidactico(
               saldo >= porPagar

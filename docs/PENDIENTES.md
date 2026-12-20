@@ -72,7 +72,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-8, 9, 10 y 11 · Proteger la clave, montos con coma, correo con marca y copia de prueba.
 - [x] UPCH-25 y 30 · Clasificador, antifatiga, frases y montos de voucher (todavía sin pantalla).
 - [ ] Ver en un celular lo anterior, y el correo con una cuenta real de Gmail.
-- [ ] UPCH-13 a 18 · Saldo por ciclo, reservas y "¿Ya te depositaron?" (en curso).
+- [x] UPCH-13, 14, 16, 17 y 18 · Saldo por ciclo, reservas y "¿Ya te depositaron?".
+- [ ] Recorrer en un celular el saldo por ciclo: empezar, apartar, pagar y confirmar un depósito.
+- [ ] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
 - [ ] **Decisión de Ismael:** permiso para leer SMS en una variante aparte (UPCH-23). Hoy la regla
       del proyecto es "nunca", así que no se sube nada de eso sin su acuerdo.

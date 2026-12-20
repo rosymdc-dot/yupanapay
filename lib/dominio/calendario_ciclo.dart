@@ -73,6 +73,8 @@ DateTime depositoAnterior(DateTime hoy, int diaEsperado) {
 DateTime proximoDepositoTrasCobrar(DateTime cobroEl, int diaEsperado) {
   exigirDia(cobroEl);
   final esteMes = _depositoDelMes(cobroEl.year, cobroEl.month, diaEsperado);
+  // TODO(human): UPCH-15. Si el depósito del mes SIGUIENTE cae a [diasDeAdelanto] días o menos,
+  // el que acaba de llegar es ese: hay que devolver el del mes que viene después.
   final faltan = esteMes.difference(cobroEl).inDays;
   return faltan > diasDeAdelanto ? esteMes : _depositoDelMes(cobroEl.year, cobroEl.month + 1, diaEsperado);
 }

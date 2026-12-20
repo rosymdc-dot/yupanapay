@@ -15,6 +15,7 @@ import '../componentes/didacticos.dart';
 import '../componentes/exportar_excel.dart';
 import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
+import '../estado/proveedores_ciclo.dart';
 
 class AjustesPantalla extends ConsumerWidget {
   const AjustesPantalla({super.key});
@@ -218,6 +219,16 @@ class AjustesPantalla extends ConsumerWidget {
                 titulo: 'Moneda',
                 detalle: _nombreMoneda(ajustes.moneda),
                 alTocar: () => _elegirMoneda(context, ref, ajustes.moneda),
+              ),
+              _Fila(
+                icono: Icons.calendar_month_outlined,
+                titulo: 'Hasta mi próximo depósito',
+                detalle: switch (ref.watch(resumenCicloProvider)) {
+                  null => 'Desactivado. Toca para saber cuánto puedes gastar por día',
+                  final r => 'Activado. Tu próximo depósito es el '
+                      '${r.ciclo.proximoDeposito.day} de ${nombreMes(r.ciclo.proximoDeposito.month)}',
+                },
+                alTocar: () => context.push('/ciclo'),
               ),
               _Fila(
                 icono: Icons.savings_outlined,

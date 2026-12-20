@@ -47,6 +47,7 @@ Carpeta: `lib/datos/`
 | `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, y recoger los avisos que llegaron. |
 | `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. También reconoce el correo de un pago con Yape que la persona ya había anotado a mano. |
 | `texto_de_correo.dart` | Convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas web) en texto simple, como el que se ve al leerlo. Los lectores de correos trabajan sobre ese texto simple. |
+| `repositorio_ciclo.dart` | Guarda y lee el CICLO de depósito y sus RESERVAS (plata apartada). |
 | `repositorio_drift.dart` | Versión REAL del repositorio. Lee y escribe los movimientos y las categorías en la base de datos cifrada del celular, así nada se pierde al cerrar la app. También guarda el archivo de Excel cuando se pide exportar. |
 | `repositorio_ejemplo.dart` | Versión de MUESTRA del repositorio. Guarda todo en la memoria del celular mientras la app está abierta (al cerrarla, vuelve a los datos de ejemplo). |
 | `repositorio_finanzas.dart` | Es el "contrato" de datos de la app. Las pantallas SOLO hablan con estas funciones; nunca saben si detrás hay datos de ejemplo o la base de datos real. |
@@ -71,6 +72,8 @@ Carpeta: `lib/dominio/`
 
 | Archivo | Qué hace |
 |---|---|
+| `calendario_ciclo.dart` | Las FECHAS del ciclo: qué día es en Lima, cuándo cae el próximo depósito y cuántos días faltan. |
+| `ciclo.dart` | Calcula el SALDO DIARIO de un depósito al siguiente, con reservas, gastos fijos y ahorro. |
 | `antifatiga.dart` | Decide si vale la pena PREGUNTAR por un pago o dejarlo por revisar: monto mínimo, máximo de preguntas por hora, silencio de noche y pagos seguidos agrupados. |
 | `extractor_monto.dart` | Busca el MONTO en el texto leído de un voucher. Si duda, devuelve varios candidatos en vez de elegir. |
 | `intenciones.dart` | Entiende FRASES como "18.50 almuerzo" o "¿cuánto gasté hoy?". Si no está claro, dice por qué y no anota nada. |
@@ -91,6 +94,7 @@ Carpeta: `lib/ui/estado/`
 
 | Archivo | Qué hace |
 |---|---|
+| `proveedores_ciclo.dart` | Guarda el ESTADO del ciclo (saldo diario y reservas) y lo que se puede hacer con él. |
 | `proveedores_planes.dart` | Guarda el ESTADO de la Fase 4 (gastos fijos, presupuestos y metas de ahorro) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 | `proveedores.dart` | Guarda el ESTADO de la app con Riverpod (movimientos, categorías y ajustes) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 
@@ -118,6 +122,7 @@ Carpeta: `lib/ui/componentes/`
 | `exportar_excel.dart` | Hoja para "Exportar a Excel": deja elegir el rango de fechas y qué hojas incluir, crea el archivo y abre "Compartir" para guardarlo o enviarlo. |
 | `planes_widgets.dart` | Piezas que comparten las pantallas de Gastos fijos, Presupuestos y Metas: el campo para escribir un monto, la barra que se va llenando, el círculo con ícono, la fila para elegir una opción y la pregunta antes de eliminar. |
 | `movimiento_widgets.dart` | Ícono de categoría (con fondo suave) y la fila de un movimiento en las listas, con sus marcas "Por revisar" y "Entre mis cuentas". |
+| `tarjeta_ciclo.dart` | La tarjeta "Hoy puedes gastar" de Inicio y la pregunta "¿Ya te depositaron?". |
 | `vigilante_avisos.dart` | Pieza invisible que envuelve la app y RECOGE los avisos del celular (los de Yape y del banco que guardó la parte nativa, y los correos) en tres momentos: al abrir la app, al volver a ella, y en el instante en que llega uno con la app abierta. |
 | `tarjeta.dart` | Tarjeta base (esquinas de 16 px, borde suave y sombra muy ligera) y el marco que centra el contenido en pantallas grandes. |
 
@@ -131,6 +136,8 @@ Carpeta: `lib/ui/pantallas/`
 | `ajustes_pantalla.dart` | Pantalla de AJUSTES: tu nombre, categorías, fuentes de datos y permisos, seguridad, exportar a Excel, respaldo, modo oscuro, tutorial e información. |
 | `bloqueo_pantalla.dart` | BLOQUEO con PIN. Si la persona creó un PIN, esta pantalla tapa toda la app al abrirla (y al volver después de un rato) hasta que escriba el PIN correcto o ponga su huella. Si olvidó el PIN, puede quitarlo demostrando que es el dueño del celular (con el bloqueo del propio teléfono). |
 | `categorias_pantalla.dart` | Pantalla de CATEGORÍAS (se abre desde Ajustes). Muestra las categorías de gastos y de ingresos, y permite crear una nueva, cambiarle el nombre, el ícono y el color, o eliminarla (sus movimientos pasan a "Otros", no se borran). |
+| `ciclo_pantalla.dart` | Pantalla "HASTA MI PRÓXIMO DEPÓSITO": de dónde sale el saldo diario y la plata apartada. |
+| `deposito_hoja.dart` | Hoja para confirmar un depósito y empezar el ciclo siguiente. |
 | `correo_pantalla.dart` | Pantalla "CORREO" (se abre desde Ajustes). Permite conectar una cuenta de Gmail con una "contraseña de aplicación" para que la app lea SOLO los correos de Yape y del Banco de la Nación. Explica qué hace y qué no, muestra si está conectado, y deja revisar ahora o desconectar. |
 | `estadisticas_pantalla.dart` | Pantalla de ESTADÍSTICAS: selector Semana/Mes/Año, dona por categoría, barras con tendencia, comparación de los dos últimos meses, calendario de calor, resumen por método de pago y banco, y tarjetas con datos clave. |
 | `graficos.dart` | Los GRÁFICOS interactivos de Estadísticas: dona por categoría, barras con línea de tendencia, comparación de los dos últimos meses y calendario de calor. |
@@ -155,6 +162,11 @@ Carpeta: `test/`
 | Archivo | Qué hace |
 |---|---|
 | `antifatiga_test.dart` | PRUEBAS de cuándo preguntar y cuándo no. |
+| `calendario_ciclo_test.dart` | PRUEBAS de las fechas del ciclo. |
+| `ciclo_test.dart` | PRUEBAS del cálculo del saldo diario. |
+| `ciclo_pantallas_test.dart` | PRUEBAS de las pantallas del ciclo, con la fecha congelada. |
+| `repositorio_ciclo_test.dart` | PRUEBAS de guardar el ciclo y las reservas. |
+| `migracion_v6_test.dart` | PRUEBAS de que actualizar la base no pierde nada, desde cualquier versión. |
 | `clasificador_test.dart` | PRUEBAS del clasificador: reglas, empates, lo que aprende y lo que olvida. |
 | `clave_de_la_base_test.dart` | PRUEBAS de la clave de la base: que nunca se reemplace si ya hay datos. |
 | `cliente_correo_test.dart` | PRUEBAS de la búsqueda, las tandas y la marca del correo, con un servidor de mentira. |

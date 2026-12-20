@@ -329,6 +329,15 @@ ResumenCiclo? resumirCiclo({
   );
 }
 
+/// Lo que quedaba del ciclo justo antes del día [dia] en que llegó el depósito nuevo. No usa lo
+/// disponible de la pantalla, que ya podría incluir ese depósito. Tampoco resta las reservas:
+/// las que sigan pendientes se descuentan en el ciclo nuevo. Nunca es negativo.
+int sobranteAntesDe(DateTime dia, {required Ciclo ciclo, required Iterable<Movimiento> movimientos}) {
+  final previos = movimientos.where((m) => ciclo.cuenta(m.fecha) && diaDeLima(m.fecha).isBefore(dia));
+  final queda = ciclo.saldoInicialCentimos + totalIngresos(previos) - totalGastos(previos);
+  return queda < 0 ? 0 : queda;
+}
+
 /// Los ingresos que podrían ser el depósito esperado, del más grande al más chico. Sirven para
 /// enlazar el que la app ya anotó sola (por un SMS del banco) en vez de anotarlo otra vez.
 List<Movimiento> posiblesDepositos(Ciclo ciclo, Iterable<Movimiento> movimientos) {

@@ -754,6 +754,9 @@ class AjustesNotifier extends Notifier<Ajustes> {
     });
   }
 
+  /// Cambia el día del mes en que se espera el depósito (1 a 31).
+  Future<void> cambiarDiaPago(int dia) => _aplicar(state.copyWith(diaPago: dia));
+
   /// Cambia cuánto se quiere guardar cada mes (0 = nada).
   Future<void> cambiarApartarAlMes(int centimos) =>
       _aplicar(state.copyWith(apartarAlMesCentimos: centimos < 0 ? 0 : centimos));

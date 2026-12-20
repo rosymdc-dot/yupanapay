@@ -4,6 +4,28 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-19 · Saldo diario hasta el próximo depósito y plata apartada
+
+Para quien recibe su dinero una vez al mes (becarios, por ejemplo): la app dice cuánto puede gastar
+**hoy** para llegar al siguiente depósito (UPCH-13, 14, 16, 17 y 18).
+
+- **Viene apagado.** Quien ya usa la app ve Inicio igual que antes, hasta que lo encienda en
+  Ajustes > "Hasta mi próximo depósito". En la bienvenida se puede encender con un dato opcional.
+- **Inicio** muestra "Hoy puedes gastar". Con esto encendido se oculta el "Disponible por día" del
+  mes, para no dar dos números a la misma pregunta.
+- **Plata apartada (reservas):** lo que ya se sabe que se va a pagar no cuenta como libre. También se
+  descuentan los gastos fijos que vencen antes del depósito, aunque caigan en el mes siguiente, y lo
+  que la persona quiere guardar.
+- **"¿Ya te depositaron?"** aparece el día esperado. Si la app ya había anotado ese ingreso sola, se
+  elige y no se cuenta dos veces. Sumar lo que sobró es opcional y viene apagado.
+- **Base de datos versión 6:** tablas `ciclos`, `reservas`, `reglas` y `correcciones`, y columnas
+  nuevas en `movimientos` y `avisos` para lo que sigue. Solo agrega, no borra nada.
+- **Probado:** `flutter test` completo (572) y `flutter analyze` sin errores ni advertencias. La
+  actualización se probó desde las versiones 1 a 5. La copia de prueba se instaló en un HONOR con
+  Android 17. **No probado:** recorrer estas pantallas en el celular.
+- **Falta (UPCH-15):** si el depósito se adelanta y cae en el mes anterior (cobrar el 29 lo del día
+  1), el ciclo nuevo sale de pocos días. Mientras tanto se corrige con "Cambiar la fecha".
+
 ## 2026-12-19 · Tareas repartidas entre los tres Claude
 
 - **Nuevo `docs/TAREAS_POR_CLAUDE.md`:** lo que falta de la unión con el gestor de gastos, numerado

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../estado/proveedores.dart';
+import '../estado/proveedores_ciclo.dart';
 
 class VigilanteDeAvisos extends ConsumerStatefulWidget {
   const VigilanteDeAvisos({super.key, required this.child});
@@ -44,6 +45,8 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // Puede haber pasado la medianoche: el saldo de hoy se calcula otra vez.
+      ref.invalidate(resumenCicloProvider);
       ref.invalidate(permisoDeAvisosProvider);
       ref.invalidate(sinRestriccionDeBateriaProvider);
       _recoger();
