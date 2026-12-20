@@ -1,6 +1,7 @@
 // Qué hace: pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que
-//           la app no supo leer, para que la persona los anote a mano, copie el texto (y
-//           así pedir que se agregue ese formato) o los descarte.
+//           la app no supo leer y pregunta "¿Gasté, recibí o no es?". Si encuentra un monto, lo
+//           deja listo para confirmarlo. También permite copiar el texto, para pedir que se
+//           agregue ese formato.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,12 +12,15 @@ import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
 import '../../datos/registrador_avisos.dart';
+import '../../dominio/extractor_monto.dart';
 import '../../dominio/lectores_mensajes.dart';
+import '../../dominio/modelos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/didacticos.dart';
 import '../componentes/esqueleto.dart';
 import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
+import 'agregar_movimiento_pantalla.dart' show AvisoPorAnotar;
 
 class MensajesNoEntendidosPantalla extends ConsumerWidget {
   const MensajesNoEntendidosPantalla({super.key});
@@ -61,8 +65,8 @@ class MensajesNoEntendidosPantalla extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(Espacio.pantalla, Espacio.s, Espacio.pantalla, Espacio.xxl),
                     children: [
                       Text(
-                        'La app no registró estos avisos porque no reconoce su formato. Si alguno '
-                        'es un gasto o un ingreso, anótalo tú. Si es publicidad, descártalo.',
+                        'La app no registró estos avisos porque no reconoce su formato. Dile qué fue '
+                        'cada uno. Nada se anota hasta que toques "Guardar".',
                         style: textos.bodyMedium,
                       ),
                       for (final aviso in lista) ...[
@@ -87,6 +91,8 @@ class _TarjetaAviso extends ConsumerWidget {
     final textos = Theme.of(context).textTheme;
     final cuando = '${etiquetaDia(aviso.recibidoEn, DateTime.now())}, ${horaCorta(aviso.recibidoEn)}';
     final de = aviso.fuente?.etiqueta;
+    final monto = leerMontoDeVoucher(aviso.texto).montoPropuesto;
+    void anotar(TipoMovimiento tipo) => context.push('/agregar', extra: AvisoPorAnotar(aviso, tipo));
     return Tarjeta(
       padding: const EdgeInsets.all(Espacio.m),
       child: Column(
@@ -96,13 +102,19 @@ class _TarjetaAviso extends ConsumerWidget {
           const SizedBox(height: Espacio.xs),
           SelectableText(aviso.texto, style: textos.bodyMedium),
           const SizedBox(height: Espacio.s),
+          Text(monto == null ? '¿Qué fue?' : '¿Qué fue? Encontré ${formatoMonto(monto)}', style: textos.titleSmall),
           Wrap(
             spacing: Espacio.s,
             children: [
               TextButton.icon(
-                onPressed: () => context.push('/agregar'),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Anotarlo yo'),
+                onPressed: () => anotar(TipoMovimiento.gasto),
+                icon: const Icon(Icons.arrow_downward_rounded),
+                label: const Text('Gasté'),
+              ),
+              TextButton.icon(
+                onPressed: () => anotar(TipoMovimiento.ingreso),
+                icon: const Icon(Icons.arrow_upward_rounded),
+                label: const Text('Recibí'),
               ),
               TextButton.icon(
                 onPressed: () async {
@@ -120,7 +132,7 @@ class _TarjetaAviso extends ConsumerWidget {
                   mostrarAviso(context, 'Mensaje descartado', tipo: TipoAviso.exito);
                 },
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Descartar'),
+                label: const Text('No es un pago'),
               ),
             ],
           ),

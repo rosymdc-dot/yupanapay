@@ -1,5 +1,7 @@
 // Qué hace: pantalla para AGREGAR (o editar) un gasto o un ingreso: monto grande,
-//           categoría en cuadrícula, fecha, método de pago y nota.
+//           categoría en cuadrícula, fecha, método de pago y nota. Propone la categoría por lo
+//           que se escribe o por a quién se pagó, y aprende de la que la persona toca. También
+//           anota un mensaje que la app no entendió, con su monto ya puesto.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,8 +11,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
 import '../../core/utilidades/formato.dart';
+import '../../core/utilidades/registro.dart';
 import '../../datos/categorias_iniciales.dart';
+import '../../datos/registrador_avisos.dart';
+import '../../dominio/clasificador/clasificador.dart';
+import '../../dominio/extractor_monto.dart';
+import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
+import '../../dominio/reglas_avisos.dart';
 import '../componentes/avisos.dart';
 import '../componentes/botones.dart';
 import '../componentes/campo_texto.dart';
@@ -20,8 +28,15 @@ import '../componentes/movimiento_widgets.dart';
 import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
 
+/// Un mensaje que la app no entendió y la persona ya dijo si fue gasto o ingreso.
+class AvisoPorAnotar {
+  const AvisoPorAnotar(this.aviso, this.tipo);
+  final AvisoNoEntendido aviso;
+  final TipoMovimiento tipo;
+}
+
 class AgregarMovimientoPantalla extends ConsumerStatefulWidget {
-  const AgregarMovimientoPantalla({super.key, this.existente, this.metodoInicial});
+  const AgregarMovimientoPantalla({super.key, this.existente, this.metodoInicial, this.desdeAviso});
 
   /// Si llega un movimiento, la pantalla funciona en modo "editar".
   final Movimiento? existente;
@@ -29,6 +44,9 @@ class AgregarMovimientoPantalla extends ConsumerStatefulWidget {
   /// Método de pago que viene ya elegido al abrir (por ejemplo Yape, desde el botón
   /// "Pagué con Yape" de Inicio). Si no se indica, empieza en efectivo.
   final MetodoPago? metodoInicial;
+
+  /// El mensaje que se está anotando, si se llegó desde "Mensajes que no entendí".
+  final AvisoPorAnotar? desdeAviso;
 
   @override
   ConsumerState<AgregarMovimientoPantalla> createState() => _AgregarState();
@@ -38,7 +56,13 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
   late TipoMovimiento _tipo;
   late final TextEditingController _monto;
   late final TextEditingController _nota;
+
+  /// La categoría que la persona tocó, o la que el movimiento ya tenía. Null si todavía no hay:
+  /// entonces vale la propuesta de la app, si hay una (ver [_categoriaElegida]).
   String? _categoriaId;
+
+  /// True si la persona tocó una categoría. Solo de eso aprende la app.
+  bool _tocoCategoria = false;
   late DateTime _fecha;
   late MetodoPago _metodo;
   bool _tocoMonto = false;
@@ -52,16 +76,53 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
   /// True si se está revisando un movimiento que la app registró sola.
   bool get _revisando => widget.existente?.porRevisar ?? false;
 
+  /// True si el mensaje traía varios números y el monto puesto puede no ser el correcto.
+  late final bool _montoDudoso;
+
+  /// True si es un movimiento que la app anotó sola y nadie eligió su categoría todavía.
+  bool get _sinClasificar {
+    final e = widget.existente;
+    return e != null && e.porRevisar && e.categoriaId == categoriaInicialDe(e.tipo);
+  }
+
+  /// Lo que la persona escribió en la nota. Las notas que arma la app ("Yape a Luz Díaz") no
+  /// cuentan: un nombre propio puede parecer una palabra conocida, como la luz de la casa.
+  String get _textoEscrito {
+    final e = widget.existente;
+    final nota = _nota.text.trim();
+    return e != null && e.origen != OrigenDato.manual && nota == e.nota.trim() ? '' : nota;
+  }
+
+  /// La categoría que propone la app mientras la persona no toque ninguna.
+  Propuesta? get _propuesta => _categoriaId != null || _entreMisCuentas
+      ? null
+      : ref
+          .read(clasificadorProvider(_tipo))
+          .valueOrNull
+          ?.clasificar(texto: _textoEscrito, nombre: widget.existente?.comercio)
+          .mejor;
+
+  /// La categoría con la que se guardaría ahora.
+  String? get _categoriaElegida =>
+      _categoriaId ??
+      _propuesta?.categoriaId ??
+      (_sinClasificar && widget.existente!.tipo == _tipo ? widget.existente!.categoriaId : null);
+
   @override
   void initState() {
     super.initState();
     final e = widget.existente;
-    _tipo = e?.tipo ?? TipoMovimiento.gasto;
-    _monto = TextEditingController(text: e == null ? '' : centimosATextoEditable(e.montoCentimos));
+    final aviso = widget.desdeAviso?.aviso;
+    _tipo = e?.tipo ?? widget.desdeAviso?.tipo ?? TipoMovimiento.gasto;
+    final lectura = aviso == null ? null : leerMontoDeVoucher(aviso.texto);
+    _montoDudoso = lectura?.hayDuda ?? false;
+    final centimos = e?.montoCentimos ?? lectura?.montoPropuesto;
+    _monto = TextEditingController(text: centimos == null ? '' : centimosATextoEditable(centimos));
     _nota = TextEditingController(text: e?.nota ?? '');
-    _categoriaId = e?.categoriaId;
-    _fecha = e?.fecha ?? DateTime.now();
-    _metodo = e?.metodo ?? widget.metodoInicial ?? MetodoPago.efectivo;
+    // Lo que la app registró sola llega con la categoría "Otros" hasta que alguien la elige.
+    _categoriaId = _sinClasificar ? null : e?.categoriaId;
+    _fecha = e?.fecha ?? aviso?.recibidoEn ?? DateTime.now();
+    _metodo = e?.metodo ?? aviso?.fuente?.metodo ?? widget.metodoInicial ?? MetodoPago.efectivo;
     _entreMisCuentas = e?.entreMisCuentas ?? false;
   }
 
@@ -85,7 +146,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
   }
 
   /// Si es "entre mis cuentas", la categoría no hace falta: se usa "Otros" si no se eligió.
-  bool get _valido => (_centimos ?? 0) > 0 && (_categoriaId != null || _entreMisCuentas);
+  bool get _valido => (_centimos ?? 0) > 0 && (_categoriaElegida != null || _entreMisCuentas);
 
   Future<void> _elegirOtraFecha() async {
     final hoy = DateTime.now();
@@ -105,18 +166,21 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
 
   Future<void> _guardar() async {
     final centimos = _centimos;
-    final categoriaId = _categoriaId ?? (_entreMisCuentas ? idRespaldoPara(_tipo) : null);
+    final categoriaId = _categoriaElegida ?? (_entreMisCuentas ? idRespaldoPara(_tipo) : null);
     if (centimos == null || centimos <= 0 || categoriaId == null) return;
     FocusScope.of(context).unfocus();
     setState(() => _guardando = true);
 
     final e = widget.existente;
+    final aviso = widget.desdeAviso?.aviso;
+    final textoEscrito = _textoEscrito;
     final notifier = ref.read(movimientosProvider.notifier);
-    try {
-      if (e == null) {
-        await notifier.guardar(
-          Movimiento(
-            id: 'm${DateTime.now().microsecondsSinceEpoch}',
+    // Se toma antes de esperar: si la persona cierra la pantalla, igual se aprende.
+    final aprendizaje = ref.read(repositorioAprendizajeProvider);
+    final movimiento = e == null
+        ? Movimiento(
+            // El de un mensaje sale del mensaje: si se guarda dos veces, se reemplaza.
+            id: aviso == null ? 'm${DateTime.now().microsecondsSinceEpoch}' : 'm_${aviso.id}',
             tipo: _tipo,
             montoCentimos: centimos,
             moneda: monedaDeLaApp,
@@ -127,11 +191,8 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
             banco: bancoDeMetodo(_metodo),
             origen: OrigenDato.manual,
             entreMisCuentas: _entreMisCuentas,
-          ),
-        );
-      } else {
-        await notifier.editar(
-          e.copyWith(
+          )
+        : e.copyWith(
             tipo: _tipo,
             montoCentimos: centimos,
             categoriaId: categoriaId,
@@ -141,9 +202,10 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
             entreMisCuentas: _entreMisCuentas,
             // Al guardar, la persona ya lo revisó: se quita la marca "por revisar".
             porRevisar: false,
-          ),
-        );
-      }
+          );
+    try {
+      e == null ? await notifier.guardar(movimiento) : await notifier.editar(movimiento);
+      if (aviso != null) await ref.read(accionesAvisosProvider).descartar(aviso.id);
     } catch (_) {
       if (!mounted) return;
       setState(() => _guardando = false);
@@ -153,6 +215,14 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
         tipo: TipoAviso.error,
       );
       return;
+    }
+    if (_tocoCategoria && !_entreMisCuentas) {
+      try {
+        await aprendizaje.anotarEleccion(movimiento, textoEscrito: textoEscrito);
+      } catch (error) {
+        // El movimiento ya está guardado: no aprender de él no es motivo para alarmar.
+        registrarFalla('No se pudo anotar la categoría elegida', error);
+      }
     }
     if (!mounted) return;
     await mostrarCheckGuardado(context);
@@ -175,6 +245,9 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
     final esHoy = mismoDia(_fecha, hoy);
     final esAyer = mismoDia(_fecha, ayer);
     final esGasto = _tipo == TipoMovimiento.gasto;
+    ref.watch(clasificadorProvider(_tipo)); // al cargar, aparece la propuesta
+    final propuesta = _propuesta;
+    final categoriaElegida = _categoriaElegida;
 
     return Scaffold(
       appBar: AppBar(
@@ -198,6 +271,22 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                       texto: 'Elige si fue un gasto o un ingreso, escribe el monto y toca una categoría. '
                           'Lo demás es opcional. Al final, toca "Guardar".',
                     ),
+                    if (widget.desdeAviso case final desde?) ...[
+                      Tarjeta(
+                        padding: const EdgeInsets.all(Espacio.m),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('El mensaje dice:', style: textos.titleSmall),
+                            const SizedBox(height: Espacio.xs),
+                            Text(desde.aviso.texto, style: textos.bodyMedium, maxLines: 6, overflow: TextOverflow.ellipsis),
+                          ],
+                        ),
+                      ),
+                      if (_montoDudoso)
+                        const DatoDidactico('El mensaje trae más de un número. Revisa que el monto sea el correcto.'),
+                      const SizedBox(height: Espacio.m),
+                    ],
                     if (_revisando) ...[
                       const DatoDidactico(
                         'Este movimiento se registró solo. Revisa que esté bien, ponle su '
@@ -249,7 +338,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                               label: 'Monto en ${simboloMoneda()}',
                               child: TextField(
                                 controller: _monto,
-                                autofocus: !_editando,
+                                autofocus: _monto.text.isEmpty,
                                 textAlign: TextAlign.center,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -297,6 +386,13 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                     ),
                     // --- Categoría en cuadrícula ---
                     TituloSeccion(_entreMisCuentas ? 'Categoría (opcional)' : 'Categoría'),
+                    if (propuesta != null) ...[
+                      Text(
+                        'Categoría propuesta ${propuesta.motivo}. Toca otra si no es.',
+                        style: textos.bodySmall,
+                      ),
+                      const SizedBox(height: Espacio.s),
+                    ],
                     GridView.count(
                       crossAxisCount: 4,
                       shrinkWrap: true,
@@ -308,8 +404,11 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                         for (final cat in categorias)
                           _BotonCategoria(
                             categoria: cat,
-                            seleccionada: cat.id == _categoriaId,
-                            alTocar: () => setState(() => _categoriaId = cat.id),
+                            seleccionada: cat.id == categoriaElegida,
+                            alTocar: () => setState(() {
+                              _categoriaId = cat.id;
+                              _tocoCategoria = true;
+                            }),
                           ),
                       ],
                     ),
@@ -357,6 +456,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
                       icono: Icons.edit_note_outlined,
                       maximoCaracteres: 80,
                       accionTeclado: TextInputAction.done,
+                      alCambiar: (_) => setState(() {}), // la propuesta depende de la nota
                     ),
                     const SizedBox(height: Espacio.m),
                     BotonSecundario(
@@ -407,6 +507,7 @@ class _AgregarState extends ConsumerState<AgregarMovimientoPantalla> {
     if (tipo == _tipo) return;
     setState(() {
       _tipo = tipo;
+      _tocoCategoria = false;
       _categoriaId = null; // las categorías de gasto e ingreso son distintas
     });
   }

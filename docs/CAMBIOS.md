@@ -4,6 +4,20 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · "¿Gasté, recibí o no es?" y categoría propuesta
+
+- **Mensajes que no entendí (UPCH-28):** cada mensaje pregunta "¿Qué fue?" con **Gasté**, **Recibí** y
+  **No es un pago**. Si trae un monto, "Agregar" se abre con el monto, la fecha y el banco ya puestos, y
+  con el mensaje a la vista. Nada se anota sin tocar Guardar. Sirve para cualquier banco sin lector.
+- **Categoría propuesta (UPCH-27, primera parte):** "Agregar" propone una categoría por lo que escribes o
+  por a quién se pagó, y dice por qué. Se cambia con un toque.
+- **Aprende solo de lo que tocas:** después de elegir tres veces seguidas lo mismo para un nombre o una
+  palabra, lo propone. Aceptar una propuesta sin tocarla no cuenta. Todo queda cifrado en el celular, sin
+  internet ni inteligencia artificial, y se borra con su movimiento.
+- **Probado:** `flutter test` completo y `flutter analyze` sin errores ni advertencias. **No probado en el
+  celular.** La pregunta en la notificación espera la tarea 10.
+- **Límite:** de un mensaje sin lector no se sabe a quién se pagó; solo se aprende si escribes una nota.
+
 ## 2026-12-20 · Recibir el SMS del banco cuando llega (variante aparte)
 
 Desde Android 15 el celular oculta el texto de algunos avisos del banco, y la app no podía leer las

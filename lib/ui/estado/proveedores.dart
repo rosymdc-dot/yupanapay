@@ -13,10 +13,12 @@ import '../../datos/base_de_datos/conexion_cifrada.dart';
 import '../../datos/cliente_correo.dart';
 import '../../datos/puente_avisos.dart';
 import '../../datos/registrador_avisos.dart';
+import '../../datos/repositorio_aprendizaje.dart';
 import '../../datos/repositorio_drift.dart';
 import '../../datos/repositorio_finanzas.dart';
 import '../../datos/repositorio_preferencias.dart';
 import '../../datos/servicio_biometria.dart';
+import '../../dominio/clasificador/clasificador.dart';
 import '../../dominio/lectores_mensajes.dart';
 import '../../dominio/modelos.dart';
 import '../../dominio/reglas_avisos.dart';
@@ -380,6 +382,21 @@ class AccionesAvisos {
     _ref.invalidate(avisosNoEntendidosProvider);
   }
 }
+
+/// Guarda y lee las categorías que la persona eligió, para proponerlas después.
+final repositorioAprendizajeProvider = Provider<RepositorioAprendizaje>(
+  (ref) => RepositorioAprendizaje(ref.watch(baseDeDatosProvider)),
+);
+
+/// El que propone categorías de gasto o de ingreso, con lo que la persona ya le enseñó. Se arma
+/// de nuevo cada vez que se abre "Agregar", para que no use lo aprendido antes.
+final clasificadorProvider = FutureProvider.autoDispose.family<Clasificador, TipoMovimiento>((ref, tipo) async {
+  final categorias = await ref.watch(categoriasProvider.future);
+  return Clasificador(
+    categoriasDisponibles: categorias.where((c) => c.tipo == tipo).map((c) => c.id),
+    correcciones: await ref.watch(repositorioAprendizajeProvider).correcciones(),
+  );
+});
 
 final accionesAvisosProvider = Provider<AccionesAvisos>(AccionesAvisos.new);
 

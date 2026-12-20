@@ -173,7 +173,7 @@ void main() {
       );
       expect(find.text(raro), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Descartar'));
+      await tester.tap(find.text('No es un pago'));
       await _esperar(tester);
       expect(find.text(raro), findsNothing);
       expect(find.text('Nada pendiente'), findsOneWidget);
