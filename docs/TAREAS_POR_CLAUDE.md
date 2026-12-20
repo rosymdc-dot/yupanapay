@@ -87,7 +87,7 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 
 - [ ] **24.** UPCH-20 · Juntar mensajes reales de BCP, Plin y Lemon, con los datos cambiados por
   `XXXX` y el número o remitente desde el que llegan. **Se puede empezar ya.**
-- [ ] **25.** UPCH-12 · Vincular el celular de pruebas. *Patrick.*
+- [x] **25.** UPCH-12 · Vincular el celular de pruebas. *Patrick.*
 - [ ] **26.** UPCH-34, 36 y 37 · Medir el peso (menos de 100 MB), revisión de seguridad y prueba de
   punta a punta. *Al final, con todo unido.*
 
@@ -95,7 +95,7 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 
 | Vuelta | Ismael | Rosa | Patrick |
 |---|---|---|---|
-| 1 | 8 | 14 | 18 |
-| 2 | 9 y 10 | 15 y 16 | 19 y 20 |
+| 1 | 8 | 14 | 18 (hecha) |
+| 2 | 9 y 10 | 15 y 16 | 19 (hecha) y 20 |
 | 3 | 11 y 12 | 17 | 21, 22 y 23 |
-| 4 | 24, 25 y 26, entre los tres | | |
+| 4 | 24 y 26, entre los tres | | |
