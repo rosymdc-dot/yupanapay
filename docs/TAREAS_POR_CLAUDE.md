@@ -64,7 +64,7 @@ Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
 ## Claude de Patrick: saldo por ciclo, correo y preguntas
 
 - [x] **18.** UPCH-13 y 14 · Cálculo del ciclo y base versión 6, con su migración.
-- [x] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. *Falta verlo en un celular.*
+- [x] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. Visto en el celular el 20 dic.
   Para leer el saldo desde otra pantalla: `resumenCicloProvider` (`proveedores_ciclo.dart`).
 - [x] **20.** UPCH-15, 17 y 18 · Reservas, "¿Ya te depositaron?" y depósito adelantado.
 - [x] **21.** UPCH-24 · No repetir un pago que llega por app, SMS y correo. *Falta verla con avisos
