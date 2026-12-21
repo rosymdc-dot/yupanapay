@@ -33,8 +33,23 @@ editar ese registro para ponerle categoría, y que "Disponible por día" se actu
 
 ## Equipo y tareas
 
-Trabajan tres personas, cada una con su Claude, todas directo en `main`. **Pregunta quién eres
-ayudando** si no te lo dijeron.
+Trabajan tres personas, cada una con su Claude y **su propia rama** (desde el 20 dic 2026). **Pregunta
+quién eres ayudando** si no te lo dijeron, y trabaja solo en su rama. Nadie programa directo en `main`.
+
+| Persona | Su rama |
+|---|---|
+| Ismael | `Ismael-bancos-y-lectores` |
+| Rosa | `Rosa-app-cerrada-y-pantallas` |
+| Patrick | `Patrick-pagos-reales-y-notificacion` |
+
+Cómo se trabaja en la rama (el detalle está en `docs/TAREAS_POR_CLAUDE.md`):
+
+- Antes de empezar cada día: `git checkout <su rama>` y `git pull`, y después `git merge origin/main`
+  para traer lo que otros ya unieron. Si hay un choque, detente y pregunta.
+- Cada tarea se termina en la rama y se prueba **en el celular de quien la hizo** (pruebas QA).
+- Con la QA aprobada, se abre un pull request de la rama hacia `main` con el resultado de la QA. Si cambia
+  permisos, la base de datos o la firma, lo aprueba Ismael antes de unirlo.
+- La rama no se borra al unirla: se sigue usando para la siguiente tarea.
 
 | Persona | Parte |
 |---|---|
@@ -80,7 +95,8 @@ manda este archivo.**
    el celular; dilo así.
 7. **Cada cambio se registra:** agrega una entrada en `docs/CAMBIOS.md`, actualiza
    `docs/PENDIENTES.md`, mantén `docs/ARCHIVOS.md` al día, haz commit con un mensaje en
-   español que explique el cambio, y súbelo a GitHub (`main`).
+   español que explique el cambio, y súbelo a GitHub **a la rama de la persona**, nunca directo a
+   `main`. A `main` llega solo por pull request, con la QA en el celular aprobada.
 8. **Cada archivo de código empieza con un comentario** `// Qué hace:` (en simple) y
    `// Lenguaje:`. `docs/ARCHIVOS.md` se arma con esos comentarios.
 9. Nombres de archivos, clases, variables, comentarios y textos de la app: **en español**.

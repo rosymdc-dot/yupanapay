@@ -4,6 +4,14 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Una rama por persona y pruebas QA en el celular
+
+- Desde hoy cada quien trabaja en su rama, creada desde `main`: `Ismael-bancos-y-lectores`,
+  `Rosa-app-cerrada-y-pantallas` y `Patrick-pagos-reales-y-notificacion`.
+- Cada tarea se prueba en el celular de quien la hizo (QA) y entra a `main` por pull request con ese
+  resultado. Los pasos de la QA están en `docs/TAREAS_POR_CLAUDE.md`.
+- Solo documentos: `CLAUDE.md`, `docs/TAREAS_POR_CLAUDE.md`.
+
 ## 2026-12-20 · Reparto de tareas entre Ismael, Rosa y Patrick
 
 - **Ismael:** catálogo de bancos (8), "Buscar mis bancos" (9), lectores de BCP/BBVA/Lemon (12) y revisión

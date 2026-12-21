@@ -26,6 +26,7 @@ Lo esencial, por si no llegas a leer lo demás:
   GitHub, `git push --force`, borrar la base de datos, ni cambiar una tabla sin migración
   (ya hay otras personas con datos en la app).
 - Cada cambio: `flutter analyze` sin errores ni advertencias, `flutter test` completo, una
-  entrada en `docs/CAMBIOS.md`, `docs/PENDIENTES.md` al día, commit en español y `git push`.
+  entrada en `docs/CAMBIOS.md`, `docs/PENDIENTES.md` al día, commit en español y `git push` **a la rama
+  de la persona** (ver `CLAUDE.md`). A `main` solo por pull request, con la prueba QA en su celular.
 - Di siempre qué probaste y qué no.
 - Si algo falla: detente, no adivines, no borres nada, y pregunta.

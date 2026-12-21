@@ -8,10 +8,36 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 
 ## Cómo empezar (pegar esto en tu Claude)
 
-> Lee `CLAUDE.md` y `docs/TAREAS_POR_CLAUDE.md`. Soy **(Ismael / Rosa / Patrick)**. Haz `git pull`,
-> toma la primera tarea de mi lista que esté "lista para empezar", márcala `[~]` y sube solo esa
-> marca. Muéstrame tu plan antes de programar. Al terminar: pruebas completas, documentos al día,
-> marca `[x]` y sube el cambio con el número de la tarjeta en el mensaje (`UPCH-19: ...`).
+> Lee `CLAUDE.md` y `docs/TAREAS_POR_CLAUDE.md`. Soy **(Ismael / Rosa / Patrick)**. Cámbiate a mi rama,
+> haz `git pull` y trae lo nuevo de `main` (`git merge origin/main`). Toma la primera tarea de mi lista
+> que esté "lista para empezar", márcala `[~]` y sube esa marca a mi rama. Muéstrame tu plan antes de
+> programar. Al terminar: pruebas completas, documentos al día, instálala en mi celular y guíame en la
+> prueba QA. Si pasa, marca `[x]`, súbelo a mi rama con el número de la tarjeta (`UPCH-19: ...`) y abre
+> el pull request hacia `main` con el resultado de la QA.
+
+## Una rama por persona
+
+| Persona | Rama |
+|---|---|
+| Ismael | `Ismael-bancos-y-lectores` |
+| Rosa | `Rosa-app-cerrada-y-pantallas` |
+| Patrick | `Patrick-pagos-reales-y-notificacion` |
+
+Todas salen de `main` del 20 dic 2026. Cada quien sube **solo a su rama**; `main` recibe los cambios por
+pull request. La rama se sigue usando después de cada pull request.
+
+## Pruebas QA en tu celular (antes de cada pull request)
+
+1. `flutter analyze` sin errores ni advertencias y `flutter test` completo.
+2. Instalar en **tu** celular la copia de prueba (se instala al lado de la app normal):
+   `flutter build apk --debug` y `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+3. Hacer cada punto de "Está lista cuando" de la guía de la tarea, en el celular, y anotar si funcionó.
+4. Revisar que lo de antes siga bien: abrir Inicio, anotar un gasto a mano y ver el saldo del día.
+5. Copiar al pull request: modelo del celular y versión de Android, qué se probó y el resultado de
+   cada punto (Funcionó / Falló / No se pudo probar). Si algo falló, no se une: se corrige en la rama.
+
+Con datos inventados siempre que se pueda. Si la prueba necesita un pago real, lo hace el dueño del
+celular con un monto pequeño, y en el pull request no van montos, nombres ni capturas con datos.
 
 ## Reglas para no chocar
 
@@ -20,7 +46,8 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
    Si tu tarea necesita una tabla o columna nueva, pídela; no la agregues.
 3. `lib/ui/estado/proveedores.dart` lo usan todos: cambios pequeños, y `git pull` antes y después.
    Para estado nuevo, crea un archivo aparte, como `proveedores_planes.dart`.
-4. Nunca `git push --force`. Si hay un choque, detente y pregunta.
+4. Nunca `git push --force`, y nunca subas a la rama de otra persona ni directo a `main`. Si hay un
+   choque al traer `main`, detente y pregunta.
 5. Mensajes de banco solo reales, con nombres, cuentas, DNI y celulares cambiados. Nada personal
    en GitHub: el repositorio es público.
 6. Una tarea está hecha con `flutter analyze` sin errores, `flutter test` completo **y** vista en
