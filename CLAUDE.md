@@ -24,8 +24,8 @@ se negocian.
 App Android de finanzas personales para Perú. Flutter/Dart para toda la app; Kotlin solo
 para la capa nativa (notificaciones, SMS, WorkManager). Sin servidor propio: los datos se
 guardan solo en el celular. Usa internet únicamente para leer el correo, si se conecta.
-Base de datos SQLite con Drift, cifrada. El dueño es Ismael (GitHub `ismaelherrera2026`) y
-quiere que más adelante otras personas también puedan instalarla.
+Base de datos SQLite con Drift, cifrada. El dueño de la app es Ismael (GitHub `ismaelherrera2026`); el repositorio
+de GitHub (`rosymdc-dot/yupanapay`) es de Rosa. Ismael quiere que más adelante otras personas también puedan instalarla.
 
 Lo más importante para él es la **Fase 2**: que la app registre sola ingresos y gastos a
 partir de las notificaciones y SMS (Yape, Banco de la Nación, Cuenta DNI), que después pueda

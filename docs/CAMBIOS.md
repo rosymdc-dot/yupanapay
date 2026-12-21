@@ -4,6 +4,12 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · El repositorio de GitHub es de Rosa
+
+- `CLAUDE.md` decía solo que el dueño es Ismael. Ismael es el dueño de la app; el repositorio
+  `rosymdc-dot/yupanapay` es de Rosa. `main` no tiene candado de pull request: el equipo confía en
+  que cada quien sube solo a su rama. Solo documentos, en la rama de Patrick.
+
 ## 2026-12-20 · Una rama por persona y pruebas QA en el celular
 
 - Desde hoy cada quien trabaja en su rama, creada desde `main`: `Ismael-bancos-y-lectores`,
