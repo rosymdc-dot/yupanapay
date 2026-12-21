@@ -82,7 +82,8 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
-- [ ] UPCH-27 · La pregunta en la notificación, cuando esté la tarea 10.
+- [~] UPCH-27 · La pregunta en la notificación: hecha en la rama de Patrick (20 dic). Falta
+      probarla en el celular con un pago real: botón, "Escribir…", pantalla bloqueada y app cerrada.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
 - [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
@@ -221,6 +222,8 @@ llaves.
 - [x] Ismael probó el "Disponible por día" nuevo: "todo excelente" (16 nov).
 - [x] Decidido por Ismael (16 nov): **sin recordatorios con la app cerrada.** No se agrega el
       paquete de notificaciones ni el permiso. Los avisos de gastos fijos se ven al abrir la app.
+      *Cambiado el 20 dic: el equipo aceptó `POST_NOTIFICATIONS` para la pregunta "¿En qué fue?"
+      (tarea 22). Sin paquete nuevo: se usa lo que trae Android.*
 - [ ] Mejora posible: que "Ya lo pagué" reconozca un pago que la app ya anotó sola, para no
       contarlo dos veces.
 - [ ] Mejora posible: que la app proponga gastos fijos mirando los pagos que se repiten.

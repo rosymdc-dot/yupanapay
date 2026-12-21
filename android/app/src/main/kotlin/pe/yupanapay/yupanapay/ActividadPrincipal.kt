@@ -47,6 +47,13 @@ class ActividadPrincipal : FlutterFragmentActivity() {
         alResponderSms = null
     }
 
+    /** Quién espera la respuesta al permiso de mostrar notificaciones (Android 13 o más). */
+    private var alResponderNotificar: MethodChannel.Result? = null
+    private val pedirNotificar = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        alResponderNotificar?.success(PreguntaEnNotificacion.puedeNotificar(this))
+        alResponderNotificar = null
+    }
+
     private fun componenteDelServicio() = ComponentName(this, ServicioNotificaciones::class.java)
 
     /** True si la persona le dio a YupanaPay el "acceso a notificaciones". */
@@ -74,6 +81,16 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                         else -> "apagada"
                     },
                 )
+                "pedirPermisoDeNotificar" -> when {
+                    PreguntaEnNotificacion.puedeNotificar(this) -> resultado.success(true)
+                    // Antes de Android 13 no hay pregunta: se activan en los ajustes de la app.
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || alResponderNotificar != null ->
+                        resultado.success(false)
+                    else -> {
+                        alResponderNotificar = resultado
+                        pedirNotificar.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
                 "pedirPermisoDeSms" -> {
                     // Si ya hay una pregunta abierta, la segunda se responde con "no".
                     if (alResponderSms != null || !ReceptorDeSms.disponible(this)) {

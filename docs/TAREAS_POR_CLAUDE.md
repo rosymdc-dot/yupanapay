@@ -101,7 +101,7 @@ Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
 - [x] **11.** UPCH-29 · Correo con la app cerrada: al llegar un correo, un pago o al desbloquear. *Falta medir
   la batería en un día.*
 - [~] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?".
-- [~] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *La notificación espera la 8 (Ismael) y la 10 (Rosa).*
+- [~] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *Hecha en la rama de Patrick (20 dic); falta la QA en el celular.*
 
 ## Lo que hace Patrick con el celular (no un Claude)
 

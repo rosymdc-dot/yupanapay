@@ -36,6 +36,10 @@ class _Puente extends Fake implements PuenteAvisos {
   Future<List<AvisoEnEspera>> leerAvisos() async => [...espera];
   @override
   Future<void> quitarAvisos(List<String> ids) async => espera.removeWhere((a) => ids.contains(a.id));
+  @override
+  Future<List<RespuestaEnNotificacion>> leerRespuestas() async => const [];
+  @override
+  Future<bool> puedeNotificar() async => false;
 }
 
 class _Gmail implements ClienteCorreo {

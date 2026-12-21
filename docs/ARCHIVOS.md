@@ -45,7 +45,7 @@ Carpeta: `lib/datos/`
 | `datos_ejemplo.dart` | Crea las categorías y unos 34 movimientos FICTICIOS para ver la app funcionando. Las fechas se calculan hacia atrás desde hoy, así siempre hay datos de dos meses. |
 | `exportador_excel.dart` | Arma el archivo de EXCEL (.xlsx) con tus movimientos. Recibe los movimientos y las categorías y devuelve el archivo listo, con una hoja por cada tema: Movimientos, Resumen mensual, Comparación mensual y Por categoría. No dibuja nada ni toca la base de datos. |
 | `cliente_correo.dart` | Se conecta al correo de Gmail (con la "contraseña de aplicación") y trae SOLO los correos de Yape y del Banco de la Nación. Abre el buzón en modo "solo lectura": no borra, no mueve ni marca nada como leído. Los trae por tandas y recuerda hasta cuál leyó. También guarda esa contraseña en el almacén cifrado del celular. |
-| `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, y recoger los avisos que llegaron. |
+| `puente_avisos.dart` | Es el PUENTE entre la app (Dart) y la parte nativa de Android (Kotlin) que escucha las notificaciones. Sirve para preguntar si el permiso está dado, abrir los ajustes del celular para darlo, recoger los avisos que llegaron, y mostrar la pregunta "¿En qué fue?" y leer lo que se respondió. |
 | `registrador_avisos.dart` | REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los lectores y aplica las reglas: si está repetido no hace nada; si no se entiende lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si es la otra mitad de una operación ya registrada, los une en uno solo. También reconoce el correo de un pago con Yape que la persona ya había anotado a mano. |
 | `repositorio_aprendizaje.dart` | Guarda y lee las categorías que la PERSONA eligió con su dedo, para que la app las proponga la próxima vez. |
 | `texto_de_correo.dart` | Convierte un correo que viene "con diseño" (en HTML, el lenguaje de las páginas web) en texto simple, como el que se ve al leerlo. Los lectores de correos trabajan sobre ese texto simple. |
@@ -79,6 +79,7 @@ Carpeta: `lib/dominio/`
 | `ciclo.dart` | Calcula el SALDO DIARIO de un depósito al siguiente, con reservas, gastos fijos y ahorro. |
 | `antifatiga.dart` | Decide si vale la pena PREGUNTAR por un pago o dejarlo por revisar: monto mínimo, máximo de preguntas por hora, silencio de noche y pagos seguidos agrupados. |
 | `extractor_monto.dart` | Busca el MONTO en el texto leído de un voucher. Si duda, devuelve varios candidatos en vez de elegir. |
+| `respuesta_escrita.dart` | Entiende lo que la persona ESCRIBIÓ en la notificación ("cine") y dice a qué categoría va: primero por el nombre de la categoría, luego por palabras. |
 | `intenciones.dart` | Entiende FRASES como "18.50 almuerzo" o "¿cuánto gasté hoy?". Si no está claro, dice por qué y no anota nada. |
 | `clasificador/normalizador.dart` | Limpia los textos (tildes, mayúsculas, plurales) para poder compararlos. |
 | `clasificador/reglas_iniciales.dart` | Las palabras que ya vienen con categoría ("menú" es Comida). |
@@ -99,6 +100,7 @@ Carpeta: `lib/ui/estado/`
 | Archivo | Qué hace |
 |---|---|
 | `proveedores_ciclo.dart` | Guarda el ESTADO del ciclo (saldo diario y reservas) y lo que se puede hacer con él. |
+| `proveedores_preguntas.dart` | Tras anotar pagos detectados, pregunta "¿En qué fue?" en una notificación (con las reglas antifatiga) y anota lo que la persona respondió ahí, sin abrir la app. |
 | `proveedores_planes.dart` | Guarda el ESTADO de la Fase 4 (gastos fijos, presupuestos y metas de ahorro) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 | `proveedores.dart` | Guarda el ESTADO de la app con Riverpod (movimientos, categorías y ajustes) y avisa a las pantallas cuando algo cambia para que se redibujen. |
 
@@ -152,7 +154,7 @@ Carpeta: `lib/ui/pantallas/`
 | `mensajes_no_entendidos_pantalla.dart` | Pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que la app no supo leer, para que la persona los anote a mano, copie el texto (y así pedir que se agregue ese formato) o los descarte. |
 | `onboarding_pantalla.dart` | BIENVENIDA de primer ingreso, en 5 pasos: nombre, moneda e ingreso, bancos, PIN y huella, y explicación de permisos. Al terminar abre el tutorial. |
 | `metas_pantalla.dart` | Pantalla de METAS DE AHORRO. Cada meta dice para qué se quiere ahorrar, cuánto y (si se quiere) para cuándo. Muestra una barra con lo que se lleva juntado y calcula cuánto apartar cada mes para llegar a tiempo. |
-| `permisos_pantalla.dart` | Pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si está activado y lleva a los ajustes del celular para activarlo o quitarlo. |
+| `permisos_pantalla.dart` | Pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si está activado y lleva a los ajustes del celular para activarlo o quitarlo. También tiene el interruptor de la pregunta "¿En qué fue?". |
 | `probar_lector_pantalla.dart` | Pantalla para PROBAR LOS LECTORES de mensajes. Pegas el texto de un aviso de Yape o del Banco de la Nación y muestra qué datos entendió la app. No guarda nada: ni el mensaje ni un movimiento. |
 | `presupuestos_pantalla.dart` | Pantalla de PRESUPUESTOS. Un presupuesto es un límite de gasto al mes para una categoría (por ejemplo, "Comida: S/ 300"). Muestra una barra que se va llenando con lo gastado este mes y avisa al llegar al 80% y al pasar el 100%. |
 | `proximamente_pantalla.dart` | Pantalla "Próximamente" para las secciones que se construyen en fases siguientes. Explica qué hará cada una y en qué fase llega. |
@@ -168,6 +170,7 @@ Carpeta: `test/`
 |---|---|
 | `antifatiga_test.dart` | PRUEBAS de cuándo preguntar y cuándo no. |
 | `calendario_ciclo_test.dart` | PRUEBAS de las fechas del ciclo. |
+| `pregunta_en_notificacion_test.dart` | PRUEBAS de la pregunta en la notificación: cuándo se pregunta y cómo se anota la respuesta. |
 | `ciclo_test.dart` | PRUEBAS del cálculo del saldo diario. |
 | `ciclo_pantallas_test.dart` | PRUEBAS de las pantallas del ciclo, con la fecha congelada. |
 | `repositorio_ciclo_test.dart` | PRUEBAS de guardar el ciclo y las reservas. |
@@ -233,6 +236,7 @@ Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
 |---|---|
 | `ActividadPrincipal.kt` | Es la "ventana" de la app en Android. Además de mostrar la app, abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera. |
 | `MotorSinPantalla.kt` | Enciende la parte en Dart sin abrir la pantalla, máximo 60 segundos, y la apaga. Uno solo a la vez; si la persona abre la app, le cede la base de datos. |
+| `PreguntaEnNotificacion.kt` | Muestra "¿En qué fue?" con botones y "Escribir…". Guarda cifrada la respuesta y despierta a la parte en Dart para anotarla. Incluye `RespuestaDeNotificacion`. Con el celular bloqueado no muestra montos ni nombres. |
 | `RevisionPorAviso.kt` | Revisa el correo con la app cerrada en el momento justo: al llegar un aviso de Gmail (solo mira que avisó), un Yape o un SMS del banco, o al desbloquear. Junta pedidos cercanos y deja el celular despierto como mucho unos 80 segundos. Incluye `AlarmaDeRevision`. |
 | `TareaDeCorreo.kt` | Revisa el correo cada 30 minutos o más con la app cerrada, si la persona lo activó. Usa el programador de Android y solo corre con internet y batería. |
 | `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |

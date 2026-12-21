@@ -1,7 +1,8 @@
 // Qué hace: pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de
 //           "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si
 //           está activado y lleva a los ajustes del celular para activarlo o quitarlo. En la
-//           versión que lo permite, también ofrece recibir el SMS del banco.
+//           versión que lo permite, también ofrece recibir el SMS del banco, y la pregunta
+//           "¿En qué fue?" en una notificación con botones.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,6 +142,7 @@ class PermisosPantalla extends ConsumerWidget {
                   'Si apagas uno, sus avisos se descartan: no se anotan ni se guardan.',
                   style: textos.bodySmall,
                 ),
+                const _PreguntaEnNotificacion(),
                 const TituloSeccion('Para que no deje de escuchar'),
                 Text(
                   sinAhorro
@@ -169,6 +171,56 @@ class PermisosPantalla extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Interruptor de la pregunta "¿En qué fue?" en una notificación. Al encenderlo, Android 13 o
+/// más nuevo le pregunta a la persona si deja que la app muestre notificaciones.
+class _PreguntaEnNotificacion extends ConsumerWidget {
+  const _PreguntaEnNotificacion();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textos = Theme.of(context).textTheme;
+    final activa = ref.watch(ajustesProvider.select((a) => a.preguntarEnNotificacion));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const TituloSeccion('Preguntar en qué fue'),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: activa,
+          onChanged: (valor) async {
+            if (valor && !await ref.read(puenteAvisosProvider).pedirPermisoDeNotificar()) {
+              if (!context.mounted) return;
+              mostrarAviso(
+                context,
+                'Android no deja que YupanaPay muestre notificaciones. Actívalas en '
+                '"Abrir los ajustes de la app" > Notificaciones.',
+              );
+              return;
+            }
+            await ref.read(ajustesProvider.notifier).cambiarPreguntarEnNotificacion(valor);
+          },
+          title: Text('Preguntar "¿En qué fue?" tras un pago', style: textos.titleSmall),
+          subtitle: Text(
+            'Una notificación con botones como Comida o Pasaje. Respondes con un toque, sin abrir la app.',
+            style: textos.bodySmall,
+          ),
+        ),
+        const _Punto(
+          icono: Icons.lock_outline,
+          texto: 'Con el celular bloqueado con PIN, patrón o huella solo dice "Tienes un pago por '
+              'revisar". Si en los ajustes de Android elegiste mostrar todo el contenido en la '
+              'pantalla de bloqueo, ahí también se verán el monto y a quién pagaste.',
+        ),
+        const _Punto(
+          icono: Icons.bedtime_outlined,
+          texto: 'No pregunta por pagos de menos de S/ 5, ni de 11 de la noche a 7 de la mañana, '
+              'ni más de 4 veces por hora. Esos quedan "por revisar".',
+        ),
+      ],
     );
   }
 }

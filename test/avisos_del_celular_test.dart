@@ -51,6 +51,25 @@ class _CelularDePrueba implements PuenteAvisos {
   @override
   set alPedirRevision(Future<void> Function()? revisar) {}
 
+  // ── La pregunta "¿En qué fue?" en una notificación ──
+
+  bool notificaciones = true;
+  final preguntas = <String, PreguntaDeGasto>{};
+  final respuestas = <RespuestaEnNotificacion>[];
+
+  @override
+  Future<bool> puedeNotificar() async => notificaciones;
+  @override
+  Future<bool> pedirPermisoDeNotificar() async => notificaciones;
+  @override
+  Future<void> mostrarPregunta(PreguntaDeGasto pregunta) async => preguntas[pregunta.id] = pregunta;
+  @override
+  Future<void> quitarPregunta(String id) async => preguntas.remove(id);
+  @override
+  Future<List<RespuestaEnNotificacion>> leerRespuestas() async => [...respuestas];
+  @override
+  Future<void> quitarRespuestas(List<String> ids) async => respuestas.removeWhere((r) => ids.contains(r.id));
+
   /// Lo último que la app pidió sobre ocultar su contenido en capturas (null = nunca pidió).
   bool? contenidoOculto;
 

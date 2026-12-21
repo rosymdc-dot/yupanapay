@@ -116,6 +116,20 @@ fun atenderSinPantalla(contexto: Context, llamada: MethodCall, resultado: Method
             ColaDeAvisos.quitar(contexto, llamada.argument<List<String>>("ids") ?: emptyList())
             resultado.success(null)
         }
+        "puedeNotificar" -> resultado.success(PreguntaEnNotificacion.puedeNotificar(contexto))
+        "mostrarPregunta" -> {
+            PreguntaEnNotificacion.mostrar(contexto, llamada.arguments as? Map<*, *> ?: emptyMap<Any, Any>())
+            resultado.success(null)
+        }
+        "quitarPregunta" -> {
+            llamada.argument<String>("id")?.let { PreguntaEnNotificacion.quitar(contexto, it) }
+            resultado.success(null)
+        }
+        "leerRespuestas" -> resultado.success(PreguntaEnNotificacion.leerRespuestas(contexto))
+        "quitarRespuestas" -> {
+            PreguntaEnNotificacion.quitarRespuestas(contexto, llamada.argument<List<String>>("ids") ?: emptyList())
+            resultado.success(null)
+        }
         "programarCorreo" -> {
             TareaDeCorreo.programar(contexto, llamada.argument<Boolean>("activo") == true)
             resultado.success(null)

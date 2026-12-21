@@ -4,6 +4,26 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Tarea 22: "¿En qué fue?" en una notificación con botones
+
+- Tras un pago detectado, la app pregunta en una notificación con las 2 categorías más probables y
+  "Escribir…". Se responde con un toque, sin abrir la app, aunque esté cerrada.
+- Usa las reglas antifatiga que ya existían: no pregunta por menos de S/ 5, de 11 de la noche a 7 de
+  la mañana ni más de 4 veces por hora; varios pagos seguidos van en un solo aviso; si el
+  clasificador está seguro, anota solo y avisa sin sonido.
+- Regla de Patrick para lo escrito: se clasifica siempre ("cine" → Ocio), pero el gasto queda
+  "por revisar" y lo escrito va a la nota, para confirmarlo al abrir la app. La app aprende de eso.
+  Si no hay ninguna pista, no adivina: solo guarda la nota.
+- Con bloqueo seguro, en la pantalla bloqueada solo se ve "Tienes un pago por revisar".
+  "Escribir…" pide desbloquear.
+- Permiso nuevo `POST_NOTIFICATIONS`, aceptado por el equipo el 20 dic (cambia la decisión del
+  16 nov de no tener avisos con la app cerrada). Interruptor en Registro automático, apagado de
+  entrada.
+- Archivos nuevos: `PreguntaEnNotificacion.kt`, `proveedores_preguntas.dart`,
+  `respuesta_escrita.dart`, `ic_notificacion.xml` y `pregunta_en_notificacion_test.dart`.
+- Probado: 13 pruebas nuevas y la suite completa; `flutter analyze` sin errores ni avisos; el APK
+  compila. Revisado con DeepSeek (se corrigieron 6 de 7 hallazgos). **No probado en el celular.**
+
 ## 2026-12-20 · El repositorio de GitHub es de Rosa
 
 - `CLAUDE.md` decía solo que el dueño es Ismael. Ismael es el dueño de la app; el repositorio
