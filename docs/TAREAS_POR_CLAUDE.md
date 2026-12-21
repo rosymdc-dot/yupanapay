@@ -36,27 +36,32 @@ Marca: `[ ]` por hacer · `[~]` en curso · `[x]` hecha.
 - [x] **6.** UPCH-25 · Clasificador y reglas para no cansar con preguntas.
 - [x] **7.** UPCH-30 · Entender frases y montos de voucher.
 
-## Claude de Rosa
+## Claude de Ismael: bancos y seguridad
 
-Desde el 20 dic 2026 Rosa hace también las tareas que eran de Ismael. **En este orden.** Cada una tiene su
+Desde el 20 dic 2026 (noche) las tareas se reparten entre los tres. **En este orden.** Cada una tiene su
 guía con archivos, pasos y errores comunes: ábrela antes de empezar.
 
-- [ ] **8.** UPCH-19 · [Catálogo único de bancos](tareas/UPCH-19.md). **Empezar por esta.** (antes de Ismael)
-- [ ] **10.** UPCH-26 · [Registrar con la app cerrada](tareas/UPCH-26.md). *Después de la 8.* Patrick la
-  espera para terminar la 22. **Ya existe el motor sin pantalla** (lo hizo Patrick con la 11): falta
-  encenderlo al llegar una notificación. Lee la guía. (antes de Ismael)
-- [ ] **9.** UPCH-22 · ["Buscar mis bancos" en el correo](tareas/UPCH-22.md). *Después de la 8.* (antes de Ismael)
-- [x] **11.** UPCH-29 · Correo en segundo plano. **La hizo Patrick** el 20 dic 2026.
-- [ ] **14.** UPCH-32 · [Compartir un voucher](tareas/UPCH-32.md). *Se puede empezar cuando sea.*
-- [ ] **15.** UPCH-31 · [Pantalla del chat](tareas/UPCH-31.md). *Se puede empezar cuando sea.*
-- [ ] **16.** UPCH-35 · [Limpieza automática](tareas/UPCH-35.md). *Se puede empezar cuando sea; es la más corta.*
+- [ ] **8.** UPCH-19 · [Catálogo único de bancos](tareas/UPCH-19.md). **Empezar por esta.** La 9 y la 12 la
+  necesitan, y Patrick la espera para la notificación de la 22.
+- [ ] **9.** UPCH-22 · ["Buscar mis bancos" en el correo](tareas/UPCH-22.md). *Después de la 8.*
+- [ ] **12.** UPCH-21 · [Lectores de BCP, BBVA/Plin y Lemon](tareas/UPCH-21.md). *Después de la 8 y de los
+  mensajes reales de la 24 (Patrick).*
+- [ ] **26b.** UPCH-36 · Revisión de seguridad del cambio completo. *Al final.*
+
+## Claude de Rosa: app cerrada y pantallas nuevas
+
+- [ ] **10.** UPCH-26 · [Registrar con la app cerrada](tareas/UPCH-26.md). **Empezar por esta.** Ya no espera
+  a la 8: el motor y los disparadores existen (`RevisionPorAviso.kt`). Falta que registren los avisos
+  **también sin el correo conectado**. Patrick la espera para la 22.
+- [ ] **14.** UPCH-32 · [Compartir un voucher](tareas/UPCH-32.md).
+- [ ] **15.** UPCH-31 · [Pantalla del chat](tareas/UPCH-31.md).
+- [ ] **16.** UPCH-35 · [Limpieza automática](tareas/UPCH-35.md). Es la más corta.
 - [ ] **17.** UPCH-33 · [Widget y botón "+ Gasto"](tareas/UPCH-33.md). *Después de la 14.*
-- [ ] **12.** UPCH-21 · [Lectores de BCP, BBVA/Plin y Lemon](tareas/UPCH-21.md). *Después de la 8 y la 24.*
-  (antes de Ismael)
+- [ ] **26a.** UPCH-34 · Medir y bajar el peso (menos de 100 MB). *Al final.*
 
 Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
 
-## Claude de Patrick: saldo por ciclo y preguntas
+## Claude de Patrick: saldo por ciclo, correo y preguntas
 
 - [x] **18.** UPCH-13 y 14 · Cálculo del ciclo y base versión 6, con su migración.
 - [x] **19.** UPCH-16 · Saldo diario en Inicio, bienvenida y Ajustes. *Falta verlo en un celular.*
@@ -66,17 +71,18 @@ Si una tarea te bloquea, pasa a la 14, la 15 o la 16: no dependen de nada.
   reales. Al agregar un banco, indicar el canal de su formato en `lectores_mensajes.dart`.*
 - [x] **13.** UPCH-23 · Leer el SMS del banco cuando llega. Ismael la aceptó el 20 dic 2026. En una variante
   aparte y apagado de fábrica.
+- [x] **11.** UPCH-29 · Correo con la app cerrada: al llegar un correo, un pago o al desbloquear. *Falta medir
+  la batería en un día.*
 - [~] **23.** UPCH-28 · Avisos con monto pero sin lector: "¿Gasté / Recibí / No es?".
-- [~] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *La notificación espera la 10.*
+- [~] **22.** UPCH-27 · Preguntar, responder y corregir en la notificación. *La notificación espera la 8 (Ismael) y la 10 (Rosa).*
 
-## De los tres (lo hacen las personas, no un Claude)
+## Lo que hace Patrick con el celular (no un Claude)
 
 - [ ] **24.** UPCH-20 · Juntar mensajes reales de BCP, Plin y Lemon, con los datos cambiados por
-  `XXXX` y el número o remitente desde el que llegan. **Se puede empezar ya.**
-- [x] **25.** UPCH-12 · Vincular el celular de pruebas. *Patrick.*
-- [ ] **26.** UPCH-34, 36 y 37 · Medir el peso (menos de 100 MB), revisión de seguridad y prueba de
-  punta a punta. *Al final, con todo unido.*
+  `XXXX` y el número o remitente desde el que llegan. **Ismael los espera para la 12.**
+- [x] **25.** UPCH-12 · Vincular el celular de pruebas.
+- [ ] **26c.** UPCH-37 · Prueba de punta a punta con pagos reales. *Al final, con todo unido.*
 
 ## Quién espera a quién
 
-8 → 10 → 11 y 22 · 8 → 9 · 8 y 24 → 12 · Todo → 26
+8 (Ismael) y 10 (Rosa) → 22 (Patrick) · 8 → 9 · 8 y 24 (Patrick) → 12 · 14 → 17 · Todo → 26

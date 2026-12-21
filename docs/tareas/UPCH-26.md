@@ -16,18 +16,22 @@ Hoy los avisos esperan en una cola hasta que abres la app. Para preguntar en el 
   "ceder la base" cuando se abre la app.
 - `lib/segundo_plano.dart`: la función que corre sin pantalla (`revisarSinPantalla`).
 - `ActividadPrincipal.canalAbierto`: no es null mientras la app está viva.
+- `android/.../RevisionPorAviso.kt` (20 dic, noche): `ServicioNotificaciones.kt` y `ReceptorDeSms.kt` ya
+  llaman a `RevisionPorAviso.pedir()` al llegar un Yape o un SMS con la app cerrada, y eso enciende el
+  motor. **Pero solo si "Revisar con la app cerrada" del correo está encendido** (`encendida()`).
 
 ## Archivos
-- **Cambia:** `ServicioNotificaciones.kt`.
-- **No tocar:** `registrador_avisos.dart` (reglas de Patrick), las tablas ni `MotorSinPantalla.kt` sin hablarlo.
+- **Cambia:** `RevisionPorAviso.kt` y quizá `segundo_plano.dart`.
+- **No tocar:** `registrador_avisos.dart` (reglas de Patrick), las tablas, `ServicioNotificaciones.kt` (Ismael lo
+  cambia en la 8) ni `MotorSinPantalla.kt` sin hablarlo.
 
 ## Pasos
-1. En `ServicioNotificaciones.kt`, después de guardar el aviso en `ColaDeAvisos`: si la app está abierta
-   todo sigue igual (`alLlegarAviso`). Si `ActividadPrincipal.canalAbierto` es null, llama a
-   `MotorSinPantalla.trabajar(applicationContext) {}` en el hilo principal.
-2. Ojo: así también se revisa el correo. Si eso gasta internet en cada notificación, agrega un parámetro
-   para que el motor solo recoja avisos. Muéstraselo a Patrick antes.
-3. Prueba en el celular con la app cerrada: debe anotarse una sola vez.
+1. Lee `RevisionPorAviso.kt` completo: ya junta pedidos y mantiene despierto el celular lo justo.
+2. Haz que un aviso nuevo encienda el motor **aunque el correo no esté conectado**. Con el correo apagado,
+   el motor solo debe anotar los avisos, sin conectarse a internet (en Dart, `revisarTodo` ya salta el
+   correo si no hay cuenta: compruébalo).
+3. El desbloqueo y la alarma de 3 minutos siguen solo con el correo encendido: son para el correo.
+4. Prueba en el celular con la app cerrada y el correo desconectado: el Yape se anota una sola vez.
 
 ## Errores fáciles de cometer
 - El segundo plano **nunca** crea la clave de la base. Si no la encuentra, se detiene y no toca nada (ver `conexion_cifrada.dart`).
@@ -45,4 +49,4 @@ Hoy los avisos esperan en una cola hasta que abres la app. Para preguntar en el 
 Necesita un celular y un aviso real. Si no puedes probarla, súbela con la nota "No probado en el celular" y Patrick la prueba.
 
 ## Depende de
-La 8.
+Nada. **Se puede empezar ya.** (Antes dependía de la 8; ya no.)

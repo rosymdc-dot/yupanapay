@@ -1,6 +1,6 @@
 # Tarea 12 · Lectores de BCP, BBVA/Plin y Lemon (UPCH-21)
 
-> **Mensaje para pegar en tu Claude:** Lee `CLAUDE.md` y `docs/tareas/UPCH-21.md`. Soy Rosa y voy a hacer la
+> **Mensaje para pegar en tu Claude:** Lee `CLAUDE.md` y `docs/tareas/UPCH-21.md`. Soy Ismael y voy a hacer la
 > tarea 12. Haz `git pull`, márcala `[~]` en `docs/TAREAS_POR_CLAUDE.md` y sube esa marca. Muéstrame tu
 > plan en simple antes de programar.
 

@@ -38,17 +38,16 @@ ayudando** si no te lo dijeron.
 
 | Persona | Parte |
 |---|---|
-| Rosa | Catálogo de bancos, app cerrada, correo, chat, voucher, limpieza y widget |
-| Patrick | Saldo por ciclo, no repetir pagos, SMS, preguntas en la notificación y base de datos |
-| Ismael | Dueño del proyecto y de la llave de firma. Decide sobre permisos, precios y tiendas |
+| Ismael | Dueño del proyecto y de la llave de firma. Decide sobre permisos, precios y tiendas. Tareas: catálogo de bancos, "Buscar mis bancos", lectores de BCP/BBVA/Lemon y revisión de seguridad |
+| Rosa | Registrar con la app cerrada sin correo, voucher, chat, limpieza, widget y peso |
+| Patrick | Saldo por ciclo, no repetir pagos, SMS, correo con la app cerrada, preguntas en la notificación, base de datos, mensajes reales y prueba final |
 
 1. La lista, el orden y las reglas para no chocar: `docs/TAREAS_POR_CLAUDE.md`.
-2. El detalle de cada tarea de Rosa: `docs/tareas/UPCH-n.md` (archivos, pasos, errores comunes y cuándo
+2. El detalle de cada tarea de Rosa e Ismael: `docs/tareas/UPCH-n.md` (archivos, pasos, errores comunes y cuándo
    está lista). Son las mismas tarjetas del tablero de Jira; no hace falta abrir Jira.
 3. Haz una tarea a la vez y toca solo los archivos que nombra. Si necesitas otro, pregunta.
 4. Las tablas y columnas de la base de datos (hoy versión 6) las cambia solo Patrick.
-5. Donde más abajo dice que Ismael confirma una parte, en las tareas de Rosa confirma Rosa y en las de
-   Patrick, Patrick. Permisos nuevos, precios y la firma los decide siempre Ismael.
+5. Donde más abajo dice que Ismael confirma una parte, en cada tarea confirma quien la hace. Permisos nuevos, precios y la firma los decide siempre Ismael.
 
 ## Herramientas de IA del proyecto (opcionales)
 

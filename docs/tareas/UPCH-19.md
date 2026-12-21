@@ -1,6 +1,6 @@
 # Tarea 8 · Catálogo único de bancos y billeteras (UPCH-19)
 
-> **Mensaje para pegar en tu Claude:** Lee `CLAUDE.md` y `docs/tareas/UPCH-19.md`. Soy Rosa y voy a hacer la
+> **Mensaje para pegar en tu Claude:** Lee `CLAUDE.md` y `docs/tareas/UPCH-19.md`. Soy Ismael y voy a hacer la
 > tarea 8. Haz `git pull`, márcala `[~]` en `docs/TAREAS_POR_CLAUDE.md` y sube esa marca. Muéstrame tu
 > plan en simple antes de programar.
 

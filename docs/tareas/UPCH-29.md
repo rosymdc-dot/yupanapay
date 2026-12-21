@@ -1,8 +1,8 @@
 # Tarea 11 · Revisar el correo en segundo plano (UPCH-29)
 
-> **Mensaje para pegar en tu Claude:** Lee `CLAUDE.md` y `docs/tareas/UPCH-29.md`. Soy Rosa y voy a hacer la
-> tarea 11. Haz `git pull`, márcala `[~]` en `docs/TAREAS_POR_CLAUDE.md` y sube esa marca. Muéstrame tu
-> plan en simple antes de programar.
+> **Hecha por Patrick el 20 dic 2026** (ver `docs/CAMBIOS.md`). Se hizo sin WorkManager, con el programador
+> propio de Android y avisos al llegar un correo, un pago o al desbloquear. Esta guía queda como registro
+> del plan original.
 
 ## Para qué
 Cuando pagas con Yape no llega notificación, solo un correo. Si se revisa únicamente al abrir la app, la pregunta nunca llega a tiempo.

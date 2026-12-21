@@ -4,6 +4,17 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-20 · Reparto de tareas entre Ismael, Rosa y Patrick
+
+- **Ismael:** catálogo de bancos (8), "Buscar mis bancos" (9), lectores de BCP/BBVA/Lemon (12) y revisión
+  de seguridad. **Rosa:** registrar con la app cerrada sin correo (10), voucher (14), chat (15), limpieza
+  (16), widget (17) y peso. **Patrick:** lo suyo más el correo con la app cerrada (11, hecha), los
+  mensajes reales (24) y la prueba final.
+- La 10 ya no depende de la 8 y su guía dice lo que de verdad falta. Las guías 8, 9 y 12 ahora le
+  hablan al Claude de Ismael. Los mismos cambios están en las tarjetas de Jira (título con el turno y
+  etiquetas `ismael-turno-N` y `rosa-turno-N`).
+- Solo documentos: no cambió código.
+
 ## 2026-12-20 · El correo se revisa solo, en el momento en que pasa algo
 
 - **Por qué:** en HONOR la revisión cada 30 minutos no corrió en más de una hora: una regla propia del
