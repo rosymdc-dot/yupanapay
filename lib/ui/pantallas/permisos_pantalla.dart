@@ -217,8 +217,8 @@ class _PreguntaEnNotificacion extends ConsumerWidget {
         ),
         const _Punto(
           icono: Icons.filter_alt_outlined,
-          texto: 'No pregunta por pagos de menos de S/ 5 ni más de 4 veces por hora. Esos quedan '
-              '"por revisar".',
+          texto: 'No pregunta por pagos de menos de S/ 5: esos quedan "por revisar". Varios pagos '
+              'en 2 minutos se juntan en un solo aviso.',
         ),
         if (activa) ...[
           const SizedBox(height: Espacio.s),

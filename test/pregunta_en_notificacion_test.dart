@@ -93,6 +93,14 @@ void main() {
       expect(celular.preguntas, contains('m1'));
     });
 
+    test('no hay tope por hora: el sexto pago también se pregunta', () async {
+      for (var i = 0; i < 6; i++) {
+        await pago('m$i', 1250, en: mediodia.subtract(Duration(minutes: 5 * i)));
+        await preguntar();
+      }
+      expect(celular.preguntas, hasLength(6));
+    });
+
     test('no se pregunta dos veces por el mismo pago', () async {
       await pago('m1', 1250);
       await preguntar();

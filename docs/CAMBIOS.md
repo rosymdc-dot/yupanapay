@@ -4,6 +4,15 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-22 · Sin tope de preguntas por hora
+
+- En la prueba, un pago de S/ 50 se anotó y no preguntó: ya iban 4 preguntas en la última hora, que
+  era el tope. Decidido por Patrick: se quita. La regla sigue en `antifatiga.dart`, apagada.
+- Siguen igual: nada por menos de S/ 5 y varios pagos en 2 minutos en un solo aviso.
+- Probado: prueba nueva con 6 pagos en una hora (fallaba antes); la suite completa;
+  `flutter analyze` sin errores ni avisos; instalada en el HONOR.
+  **No probado:** un pago real después de este cambio.
+
 ## 2026-12-22 · Con la app atrás, el correo del pago ya no espera 5 minutos
 
 - En la prueba, el correo de un pago con Yape llegó a las 23:25 y la app no lo leyó hasta que se
