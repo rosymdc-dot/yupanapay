@@ -22,7 +22,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object PreguntaEnNotificacion {
-    private const val CANAL_PREGUNTAS = "preguntas"
+    private const val CANAL_PREGUNTAS = "preguntas_emergentes"
+    /** El primer canal no saltaba en pantalla. Android no deja subirle la importancia: se borra. */
+    private const val CANAL_PREGUNTAS_ANTERIOR = "preguntas"
     private const val CANAL_ANOTADOS = "anotados"
 
     /** Las notificaciones de esta app se distinguen por su etiqueta (el id del movimiento). */
@@ -53,13 +55,15 @@ object PreguntaEnNotificacion {
     private fun crearCanales(contexto: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val canales = listOf(
-            NotificationChannel(CANAL_PREGUNTAS, "Preguntas de tus pagos", NotificationManager.IMPORTANCE_DEFAULT)
+            // Importancia alta: la pregunta salta en pantalla (banner), no solo queda en la barra.
+            NotificationChannel(CANAL_PREGUNTAS, "Preguntas de tus pagos", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "\"¿En qué fue?\" después de un pago. Se responde con un toque." },
             NotificationChannel(CANAL_ANOTADOS, "Pagos que la app anotó sola", NotificationManager.IMPORTANCE_LOW)
                 .apply { description = "Avisos sin sonido de lo que ya se sabía en qué fue." },
         )
         canales.forEach { it.lockscreenVisibility = Notification.VISIBILITY_PRIVATE }
         administrador(contexto).createNotificationChannels(canales)
+        administrador(contexto).deleteNotificationChannel(CANAL_PREGUNTAS_ANTERIOR)
     }
 
     /**
@@ -95,6 +99,9 @@ object PreguntaEnNotificacion {
             // Antes de Android 8 no hay canales: el aviso sin sonido se pide aquí.
             @Suppress("DEPRECATION")
             notificacion.setPriority(Notification.PRIORITY_LOW).setSound(null).setVibrate(null)
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            @Suppress("DEPRECATION")
+            notificacion.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
         }
         for (boton in datos["botones"] as? List<*> ?: emptyList<Any>()) {
             val mapa = boton as? Map<*, *> ?: continue

@@ -216,9 +216,9 @@ class _PreguntaEnNotificacion extends ConsumerWidget {
               'pantalla de bloqueo, ahí también se verán el monto y a quién pagaste.',
         ),
         const _Punto(
-          icono: Icons.bedtime_outlined,
-          texto: 'No pregunta por pagos de menos de S/ 5, ni de 11 de la noche a 7 de la mañana, '
-              'ni más de 4 veces por hora. Esos quedan "por revisar".',
+          icono: Icons.filter_alt_outlined,
+          texto: 'No pregunta por pagos de menos de S/ 5 ni más de 4 veces por hora. Esos quedan '
+              '"por revisar".',
         ),
       ],
     );

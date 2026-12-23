@@ -30,6 +30,9 @@ DecisionDeAviso _decidir({
       ajustes: ajustes,
     );
 
+/// De fábrica no hay silencio; estas pruebas comprueban que, si se pone, se respeta.
+const _conSilencio = AjustesAntifatiga(silencioDesdeHora: 23, silencioHastaHora: 7);
+
 final _preguntar = isA<Preguntar>();
 final _porRevisar = isA<DejarPorRevisar>();
 Matcher _anotaSola(String id) => isA<AnotarSola>().having((d) => d.categoriaId, 'categoriaId', id);
@@ -61,16 +64,22 @@ void main() {
       expect(_decidir(montoCentimos: 499), _porRevisar);
     });
 
-    test('de noche no se molesta', () {
+    test('de fábrica también pregunta de noche', () {
       for (final hora in [23, 0, 3, 6]) {
-        expect(_decidir(ahora: _enLima(hora)), _porRevisar, reason: 'a las $hora');
+        expect(_decidir(ahora: _enLima(hora)), _preguntar, reason: 'a las $hora');
       }
-      expect(_decidir(ahora: _enLima(6, 59)), _porRevisar);
+    });
+
+    test('con horas de silencio, de noche no se molesta', () {
+      for (final hora in [23, 0, 3, 6]) {
+        expect(_decidir(ahora: _enLima(hora), ajustes: _conSilencio), _porRevisar, reason: 'a las $hora');
+      }
+      expect(_decidir(ahora: _enLima(6, 59), ajustes: _conSilencio), _porRevisar);
     });
 
     test('a las siete ya se puede preguntar, y a las 22:59 todavía', () {
-      expect(_decidir(ahora: _enLima(7)), _preguntar);
-      expect(_decidir(ahora: _enLima(22, 59)), _preguntar);
+      expect(_decidir(ahora: _enLima(7), ajustes: _conSilencio), _preguntar);
+      expect(_decidir(ahora: _enLima(22, 59), ajustes: _conSilencio), _preguntar);
       expect(_decidir(ahora: _enLima(22), ajustes: const AjustesAntifatiga(silencioDesdeHora: 22)), _porRevisar);
     });
 
@@ -125,7 +134,7 @@ void main() {
 
     test('el monto chico, la noche y el tope ganan a los pagos seguidos', () {
       expect(_decidir(montoCentimos: 150, pagosEnRafaga: 5), _porRevisar);
-      expect(_decidir(ahora: _enLima(2), pagosEnRafaga: 5), _porRevisar);
+      expect(_decidir(ahora: _enLima(2), pagosEnRafaga: 5, ajustes: _conSilencio), _porRevisar);
       expect(_decidir(preguntasUltimaHora: 4, pagosEnRafaga: 5), _porRevisar);
     });
   });

@@ -84,6 +84,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
 - [~] UPCH-27 · La pregunta en la notificación: hecha en la rama de Patrick (20 dic). Falta
       probarla en el celular con un pago real: botón, "Escribir…", pantalla bloqueada y app cerrada.
+      22 dic: las preguntas se crearon pero no saltaban en pantalla (ya corregido, falta verlo).
+- [ ] La pregunta de un Yape que yo pago salió entre 3 y 5 minutos después: el pago se sabe por
+      el correo. Medir cuánto tarda con la app cerrada.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
 - [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.

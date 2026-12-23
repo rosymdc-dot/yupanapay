@@ -77,7 +77,7 @@ Carpeta: `lib/dominio/`
 |---|---|
 | `calendario_ciclo.dart` | Las FECHAS del ciclo: qué día es en Lima, cuándo cae el próximo depósito y cuántos días faltan. |
 | `ciclo.dart` | Calcula el SALDO DIARIO de un depósito al siguiente, con reservas, gastos fijos y ahorro. |
-| `antifatiga.dart` | Decide si vale la pena PREGUNTAR por un pago o dejarlo por revisar: monto mínimo, máximo de preguntas por hora, silencio de noche y pagos seguidos agrupados. |
+| `antifatiga.dart` | Decide si vale la pena PREGUNTAR por un pago o dejarlo por revisar: monto mínimo, máximo de preguntas por hora, silencio de noche (apagado de fábrica) y pagos seguidos agrupados. |
 | `extractor_monto.dart` | Busca el MONTO en el texto leído de un voucher. Si duda, devuelve varios candidatos en vez de elegir. |
 | `respuesta_escrita.dart` | Entiende lo que la persona ESCRIBIÓ en la notificación ("cine") y dice a qué categoría va: primero por el nombre de la categoría, luego por palabras. |
 | `intenciones.dart` | Entiende FRASES como "18.50 almuerzo" o "¿cuánto gasté hoy?". Si no está claro, dice por qué y no anota nada. |

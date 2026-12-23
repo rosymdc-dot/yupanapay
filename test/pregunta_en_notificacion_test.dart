@@ -55,14 +55,14 @@ void main() {
     await bd.close();
   });
 
-  Future<void> pago(String id, int centimos, {bool porRevisar = true, bool entreMisCuentas = false}) =>
+  Future<void> pago(String id, int centimos, {bool porRevisar = true, bool entreMisCuentas = false, DateTime? en}) =>
       RepositorioDrift(bd).guardarMovimiento(
         Movimiento(
           id: id,
           tipo: TipoMovimiento.gasto,
           montoCentimos: centimos,
           categoriaId: 'otros',
-          fecha: mediodia.subtract(const Duration(minutes: 10)),
+          fecha: (en ?? mediodia).subtract(const Duration(minutes: 10)),
           metodo: MetodoPago.yapePlin,
           comercio: 'Bodega Inventada',
           origen: OrigenDato.notificacion,
@@ -84,6 +84,13 @@ void main() {
       expect(p.botones, hasLength(2));
       expect(p.escribir, isTrue);
       expect(p.silenciosa, isFalse);
+    });
+
+    test('un pago de madrugada también se pregunta', () async {
+      final dosDeLaManana = DateTime.utc(2026, 12, 20, 7); // las 2:00 en Lima
+      await pago('m1', 1250, en: dosDeLaManana);
+      await app.read(preguntasProvider).preguntarPorNuevos(ahora: dosDeLaManana);
+      expect(celular.preguntas, contains('m1'));
     });
 
     test('no se pregunta dos veces por el mismo pago', () async {

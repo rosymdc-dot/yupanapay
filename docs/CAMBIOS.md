@@ -4,6 +4,18 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-22 · La pregunta salta en pantalla y también pregunta de noche
+
+- En la prueba con Yape en el HONOR, las preguntas se crearon pero no se vieron: el canal tenía
+  importancia normal (suena y queda en la barra, sin saltar). Ahora es un canal nuevo de
+  importancia alta, que sale como aviso emergente.
+- Decidido por Patrick: se quita el silencio de 11 p. m. a 7 a. m., porque los pagos de noche son
+  comunes. La regla sigue en `antifatiga.dart`, apagada de fábrica.
+- Siguen igual: nada por menos de S/ 5, máximo 4 por hora y varios seguidos en un solo aviso.
+- Probado: 624 pruebas; `flutter analyze` sin errores ni avisos; instalada en el HONOR con la escucha
+  conectada. En la versión anterior las preguntas sí se crearon tras los pagos con Yape.
+  **No probado:** que ahora salte en pantalla, los botones, "Escribir…" y la pantalla bloqueada.
+
 ## 2026-12-20 · Tarea 22: "¿En qué fue?" en una notificación con botones
 
 - Tras un pago detectado, la app pregunta en una notificación con las 2 categorías más probables y
