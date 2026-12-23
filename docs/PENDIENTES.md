@@ -89,6 +89,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
       el correo. Medir cuánto tarda con la app cerrada.
       Corregida una causa (con la app atrás se saltaba la lectura). Falta comprobar que Gmail avisa
       al llegar el correo: sin ese aviso, un pago propio solo se ve al desbloquear o cada 30 min o más.
+      23 dic: en el HONOR de Patrick, Gmail no avisaba los correos de Yape. Activarlo y medir de nuevo.
+- [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
+      Pide una notificación fija, más batería y un permiso nuevo.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
 - [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.

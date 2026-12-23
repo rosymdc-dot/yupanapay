@@ -47,8 +47,10 @@ class ServicioNotificaciones : NotificationListenerService() {
         /** Tras un pago, cuánto se espera a que el banco mande también el correo. */
         const val CORREO_DESPUES_MS = 3 * 60 * 1000L
 
-        /** Tras un aviso de Gmail, unos segundos para que el correo ya esté en el servidor. */
-        private const val TRAS_GMAIL_MS = 5_000L
+        /** Tras un aviso de Gmail el correo ya está en el servidor: se revisa casi al instante,
+         *  y se repasa una vez más por si todavía no aparecía. */
+        private const val TRAS_GMAIL_MS = 1_000L
+        private const val REPASO_TRAS_GMAIL_MS = 20_000L
 
         /** Número desde el que el Banco de la Nación manda sus SMS. */
         const val REMITENTE_BANCO_NACION = "20705"
@@ -116,6 +118,7 @@ class ServicioNotificaciones : NotificationListenerService() {
         // De Gmail solo importa que avisó: no se abre la notificación.
         if (notificacion.packageName == PAQUETE_GMAIL) {
             RevisionPorAviso.pedir(this, TRAS_GMAIL_MS)
+            RevisionPorAviso.pedir(this, REPASO_TRAS_GMAIL_MS)
             return
         }
         revisar(notificacion)

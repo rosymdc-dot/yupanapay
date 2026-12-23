@@ -23,7 +23,7 @@ import java.util.TreeSet
 /** Todo aquí corre en el hilo principal de Android: por eso no hacen falta candados. */
 object RevisionPorAviso {
     /** Entre una revisión y la siguiente, como mínimo. Diez correos seguidos = una revisión. */
-    private const val ENTRE_REVISIONES_MS = 60_000L
+    private const val ENTRE_REVISIONES_MS = 15_000L
 
     /** Al desbloquear el celular solo se revisa si la última fue hace más que esto. */
     private const val AL_DESBLOQUEAR_MS = 15 * 60 * 1000L

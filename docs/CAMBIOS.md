@@ -4,6 +4,16 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Menos espera al llegar el correo
+
+- Medido en el HONOR: tras un aviso de Yape, la pregunta salió en 3 segundos. La demora de los pagos
+  propios era otra: **Gmail no avisó ningún correo de Yape** en toda la noche, así que la app no
+  tenía cómo enterarse. Se pide cambiarlo en Gmail (avisar de todos los correos).
+- Tras un aviso de Gmail se revisa en 1 segundo (antes 5) y se repasa a los 20. Entre una revisión y
+  otra pueden pasar 15 segundos (antes 60).
+- Probado: la suite completa, `flutter analyze` sin errores ni avisos, instalada en el HONOR.
+  **No probado:** la demora con los avisos de Gmail activados.
+
 ## 2026-12-22 · Sin tope de preguntas por hora
 
 - En la prueba, un pago de S/ 50 se anotó y no preguntó: ya iban 4 preguntas en la última hora, que

@@ -167,7 +167,8 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
             Text(
               'En celulares HONOR o Huawei: Ajustes > Batería > Inicio de aplicaciones > YupanaPay, y activa '
               'los tres interruptores. Si deja de anotar después de actualizar la app, reinicia el celular. '
-              'Deja activados los avisos de correo nuevo en Gmail: así la app revisa al instante.',
+              'Para que la app se entere al instante, en Gmail entra a Ajustes > tu cuenta > Notificaciones '
+              'y elige avisar de todos los correos: con "solo prioridad alta", los de Yape no avisan.',
               style: textos.bodySmall,
             ),
           ],
