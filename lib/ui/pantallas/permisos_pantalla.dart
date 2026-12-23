@@ -220,6 +220,20 @@ class _PreguntaEnNotificacion extends ConsumerWidget {
           texto: 'No pregunta por pagos de menos de S/ 5 ni más de 4 veces por hora. Esos quedan '
               '"por revisar".',
         ),
+        if (activa) ...[
+          const SizedBox(height: Espacio.s),
+          Text(
+            'En celulares HONOR y Huawei: toca el botón, entra a "Preguntas de tus pagos" y marca '
+            '"Banners" y "Pantalla de bloqueo". Sin eso la pregunta llega, pero no salta.',
+            style: textos.bodySmall,
+          ),
+          const SizedBox(height: Espacio.m),
+          BotonSecundario(
+            texto: 'Revisar cómo salen los avisos',
+            icono: Icons.notifications_active_outlined,
+            alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDeNotificaciones(),
+          ),
+        ],
       ],
     );
   }

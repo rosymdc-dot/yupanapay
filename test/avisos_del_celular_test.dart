@@ -60,6 +60,8 @@ class _CelularDePrueba implements PuenteAvisos {
   @override
   Future<bool> puedeNotificar() async => notificaciones;
   @override
+  Future<void> abrirAjustesDeNotificaciones() async {}
+  @override
   Future<bool> pedirPermisoDeNotificar() async => notificaciones;
   @override
   Future<void> mostrarPregunta(PreguntaDeGasto pregunta) async => preguntas[pregunta.id] = pregunta;

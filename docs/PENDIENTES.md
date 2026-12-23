@@ -87,6 +87,8 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
       22 dic: las preguntas se crearon pero no saltaban en pantalla (ya corregido, falta verlo).
 - [ ] La pregunta de un Yape que yo pago salió entre 3 y 5 minutos después: el pago se sabe por
       el correo. Medir cuánto tarda con la app cerrada.
+      Corregida una causa (con la app atrás se saltaba la lectura). Falta comprobar que Gmail avisa
+      al llegar el correo: sin ese aviso, un pago propio solo se ve al desbloquear o cada 30 min o más.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
 - [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.

@@ -198,10 +198,12 @@ class AccionesAvisos {
     return nuevos;
   }
 
-  /// Una revisión completa: primero los avisos en espera y después el correo.
+  /// Una revisión completa: primero los avisos en espera y después el correo. La piden los
+  /// avisos que llegan con la app atrás o cerrada, así que no espera los 5 minutos: el correo
+  /// del pago puede acabar de llegar (quien la pide ya deja 1 minuto entre una y otra).
   Future<void> revisarTodo() async {
     await recogerAvisosDelCelular();
-    await recogerCorreos();
+    await recogerCorreos(sinEspera: true);
   }
 
   bool _leyendoCorreo = false;
@@ -246,14 +248,14 @@ class AccionesAvisos {
   /// Los correos llegan por tandas. La marca de avance se guarda DESPUÉS de registrar cada
   /// tanda: si algo se corta a la mitad, la próxima vez se repite solo esa tanda, y el
   /// registrador ignora los que ya tenía. Si falla la base de datos, también se detiene ahí.
-  Future<int?> recogerCorreos({bool aunqueSeaPronto = false}) async {
+  Future<int?> recogerCorreos({bool aunqueSeaPronto = false, bool sinEspera = false}) async {
     final ajustes = _ref.read(ajustesProvider);
     if (!ajustes.tieneCorreo || _leyendoCorreo) return null;
     // Insistir solo con una contraseña que Gmail ya rechazó puede hacer que bloquee la
     // cuenta. Se vuelve a intentar únicamente si la persona lo pide.
     if (ajustes.correoClaveRechazada && !aunqueSeaPronto) return null;
     final ultima = _ultimaLecturaDeCorreo;
-    if (!aunqueSeaPronto && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
+    if (!aunqueSeaPronto && !sinEspera && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
       return null;
     }
     _leyendoCorreo = true;

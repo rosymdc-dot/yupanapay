@@ -119,6 +119,25 @@ void main() {
     expect((await guardados()).nombre, 'Prueba'); // lo demás no se toca
   });
 
+  test('lo pedido en segundo plano no espera 5 minutos: el correo del pago acaba de llegar', () async {
+    await conCorreoActivo();
+    final estado = ProviderContainer(
+      overrides: [
+        baseDeDatosProvider.overrideWithValue(bd),
+        puenteAvisosProvider.overrideWithValue(puente),
+        ajustesInicialesProvider.overrideWithValue(await guardados()),
+        ...correo(),
+      ],
+    );
+    addTearDown(estado.dispose);
+    final acciones = estado.read(accionesAvisosProvider);
+    await acciones.recogerCorreos(); // como al abrir la app
+    await acciones.recogerCorreos(); // volver a ella enseguida no insiste
+    expect(gmail.veces, 1);
+    await acciones.revisarTodo(); // con la app atrás, llega un aviso: se lee ya
+    expect(gmail.veces, 2);
+  });
+
   test('si Gmail rechaza la contraseña, la tarea se apaga y no se insiste', () async {
     await conCorreoActivo();
     gmail.rechaza = true;

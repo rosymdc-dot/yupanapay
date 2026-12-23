@@ -166,7 +166,8 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
             const SizedBox(height: Espacio.s),
             Text(
               'En celulares HONOR o Huawei: Ajustes > Batería > Inicio de aplicaciones > YupanaPay, y activa '
-              'los tres interruptores. Si deja de anotar después de actualizar la app, reinicia el celular.',
+              'los tres interruptores. Si deja de anotar después de actualizar la app, reinicia el celular. '
+              'Deja activados los avisos de correo nuevo en Gmail: así la app revisa al instante.',
               style: textos.bodySmall,
             ),
           ],

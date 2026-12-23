@@ -4,6 +4,19 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-22 · Con la app atrás, el correo del pago ya no espera 5 minutos
+
+- En la prueba, el correo de un pago con Yape llegó a las 23:25 y la app no lo leyó hasta que se
+  abrió. Con la app viva en segundo plano, lo que pedía un aviso respetaba la espera de 5 minutos
+  pensada para la pantalla y se descartaba: también el reintento de los 3 minutos. Ahora no espera.
+- Registro automático: botón "Revisar cómo salen los avisos" y la indicación para HONOR (marcar
+  "Banners" y "Pantalla de bloqueo").
+- Correo: se pide dejar activados los avisos de Gmail.
+- Probado: 625 pruebas (una nueva que fallaba antes de la corrección), `flutter analyze` sin
+  errores ni avisos, instalada en el HONOR. En el celular: la pregunta saltó con sus botones y
+  "Escribir…" clasificó y dejó "por revisar". **No probado:** la demora con la app atrás después de
+  esta corrección, el botón nuevo y la pantalla bloqueada.
+
 ## 2026-12-22 · La pregunta salta en pantalla y también pregunta de noche
 
 - En la prueba con Yape en el HONOR, las preguntas se crearon pero no se vieron: el canal tenía

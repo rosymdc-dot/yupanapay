@@ -149,6 +149,9 @@ abstract class PuenteAvisos {
   /// Pide el permiso de mostrar notificaciones (Android 13 o más). Devuelve true si quedó dado.
   Future<bool> pedirPermisoDeNotificar();
 
+  /// Abre los ajustes de Android con los tipos de aviso de la app (banners, pantalla de bloqueo).
+  Future<void> abrirAjustesDeNotificaciones();
+
   /// Muestra (o reemplaza) la notificación de un movimiento.
   Future<void> mostrarPregunta(PreguntaDeGasto pregunta);
 
@@ -323,6 +326,15 @@ class PuenteAvisosReal implements PuenteAvisos {
     } catch (error) {
       registrarFalla('No se pudo pedir el permiso de mostrar notificaciones', error);
       return false;
+    }
+  }
+
+  @override
+  Future<void> abrirAjustesDeNotificaciones() async {
+    try {
+      await _canal.invokeMethod<void>('abrirAjustesDeNotificaciones');
+    } catch (error) {
+      registrarFalla('No se pudieron abrir los tipos de aviso', error);
     }
   }
 

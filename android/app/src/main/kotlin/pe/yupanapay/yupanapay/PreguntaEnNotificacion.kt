@@ -52,7 +52,7 @@ object PreguntaEnNotificacion {
     private fun administrador(contexto: Context) =
         contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    private fun crearCanales(contexto: Context) {
+    fun crearCanales(contexto: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val canales = listOf(
             // Importancia alta: la pregunta salta en pantalla (banner), no solo queda en la barra.
