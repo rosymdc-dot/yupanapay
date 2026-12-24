@@ -13,6 +13,8 @@ import android.app.job.JobScheduler
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -75,8 +77,9 @@ object RevisionPorAviso {
         if (ultima == 0L || SystemClock.elapsedRealtime() - ultima > AL_DESBLOQUEAR_MS) pedir(contexto)
     }
 
-    /** Se llama al encender y apagar la pantalla: empieza o deja de mirar cada minuto. Con el
-     *  ahorro de batería puesto no mira: la persona pidió gastar menos. */
+    /** Se llama al encender y apagar la pantalla: empieza o deja de mirar cada minuto. No mira
+     *  con el ahorro de batería puesto (la persona pidió gastar menos) ni sin internet (la
+     *  revisión solo gastaría batería para fallar). */
     fun conPantalla(contexto: Context, encendida: Boolean) {
         latido.removeCallbacksAndMessages(null)
         if (!encendida) return
@@ -85,11 +88,22 @@ object RevisionPorAviso {
             override fun run() {
                 val energia = app.getSystemService(Context.POWER_SERVICE) as PowerManager
                 if (!energia.isInteractive) return
-                if (!energia.isPowerSaveMode) pedir(app)
+                if (!energia.isPowerSaveMode && hayInternet(app)) pedir(app)
                 latido.postDelayed(this, CADA_CON_PANTALLA_MS)
             }
         }
         latido.postDelayed(cadaTanto, CADA_CON_PANTALLA_MS)
+    }
+
+    private fun hayInternet(app: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        return try {
+            val redes = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val red = redes.activeNetwork ?: return false
+            redes.getNetworkCapabilities(red)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        } catch (error: Exception) {
+            true // ante la duda, se revisa
+        }
     }
 
     private fun programarSiguiente(app: Context) {

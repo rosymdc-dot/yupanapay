@@ -4,16 +4,52 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Pruebas en el HONOR con pagos reales
+
+Celular: HONOR ELP-NX9, Android 17. Copia de prueba. Sin montos ni nombres.
+
+| Punto | Resultado |
+|---|---|
+| La pregunta salta en pantalla con sus botones | Funcionó |
+| Tocar una categoría deja el movimiento confirmado | Funcionó |
+| "Escribir…" clasifica y deja "por revisar" | Funcionó |
+| Pregunta también de noche | Funcionó |
+| Un Yape recibido se anota como ingreso | Funcionó |
+| Un pago con Yape aparece sin abrir la app, cuando Gmail avisa | Funcionó |
+| Al abrir la app lee el correo aunque lo haya leído hace poco | Funcionó |
+| Con la pantalla encendida revisa cada minuto sin abrir la app | Funcionó (falta ver un pago que llegue solo por esta vía) |
+| Con la pantalla bloqueada no se ven montos ni nombres | No se pudo probar |
+| Responder con la app cerrada | No se pudo probar |
+| Botón "Revisar cómo salen los avisos" | No se pudo probar |
+| Sin internet no gasta batería reintentando | No se pudo probar |
+| Inicio abre y muestra el saldo del día | Funcionó |
+| Anotar un gasto a mano | No se pudo probar |
+| Batería en un día completo | No se pudo probar |
+
+Medido:
+
+- Pago con Yape y aviso de Gmail: 31 segundos desde salir de Yape hasta la pregunta (25 hasta que
+  llegó el correo y Gmail avisó; 6 de la app).
+- Yape recibido (avisa la propia app de Yape): 3 segundos.
+- Una revisión con la app cerrada: unos 3 segundos.
+- Datos: 76 KB en 6 minutos con la pantalla encendida y la app sin abrir (unos 10 KB por conexión):
+  cerca de 0.75 MB por hora de pantalla encendida. Con 4 horas de pantalla al día serían unos 90 MB
+  al mes (cálculo a partir de la medida). La prueba del pago, con un correo nuevo, usó 61 KB.
+- La revisión de cada minuto se cumplió seis veces seguidas, con 60 segundos entre una y otra.
+
+Para que sea rápido hace falta que Gmail avise de todos los correos (Gmail > la cuenta >
+Notificaciones > Todos). Así avisó en la última prueba; en las dos anteriores no avisó.
+
 ## 2026-12-23 · Con la pantalla encendida revisa cada minuto
 
 - En una prueba seguida desde la PC, pasaron 5 minutos de un pago con Yape sin que Gmail avisara,
   con el correo ya recibido y Gmail en "Todos". La app no tenía cómo enterarse.
 - Decidido por Patrick: mientras la pantalla esté encendida, la app mira el correo cada minuto. Sin
-  permisos nuevos ni aviso fijo. Con el ahorro de batería puesto, o con "Revisar con la app cerrada"
-  apagado, no lo hace. Lo pone en marcha `ServicioNotificaciones`.
+  permisos nuevos ni aviso fijo. No lo hace con el ahorro de batería puesto, sin internet, ni con
+  "Revisar con la app cerrada" apagado. Lo pone en marcha `ServicioNotificaciones`.
 - La pantalla de correo lo explica en el texto de batería y datos.
-- **Gasto sin medir:** cada revisión con la app cerrada dura unos 3 segundos en la versión de prueba;
-  los datos se estiman en 0.5 MB por hora de pantalla encendida. Falta medirlo un día entero.
+- Gasto: cada revisión con la app cerrada dura unos 3 segundos en la versión de prueba. Los datos se
+  midieron después (entrada de arriba). Falta la batería en un día entero.
 - Probado: 628 pruebas, `flutter analyze` sin errores ni avisos. En el HONOR, sin abrir la app, se
   conectó al correo dos veces con un minuto exacto de diferencia. **No probado:** un pago real que
   termine en la pregunta, ni el comportamiento con el ahorro de batería.
@@ -40,7 +76,7 @@ de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
 ## 2026-12-22 · Sin tope de preguntas por hora
 
-- En la prueba, un pago de S/ 50 se anotó y no preguntó: ya iban 4 preguntas en la última hora, que
+- En la prueba, un pago se anotó y no preguntó: ya iban 4 preguntas en la última hora, que
   era el tope. Decidido por Patrick: se quita. La regla sigue en `antifatiga.dart`, apagada.
 - Siguen igual: nada por menos de S/ 5 y varios pagos en 2 minutos en un solo aviso.
 - Probado: prueba nueva con 6 pagos en una hora (fallaba antes); la suite completa;

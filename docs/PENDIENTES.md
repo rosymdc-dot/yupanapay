@@ -82,14 +82,14 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
-- [~] UPCH-27 · La pregunta en la notificación: hecha en la rama de Patrick (20 dic). Falta
-      probarla en el celular con un pago real: botón, "Escribir…", pantalla bloqueada y app cerrada.
-      22 dic: las preguntas se crearon pero no saltaban en pantalla (ya corregido, falta verlo).
-- [ ] La pregunta de un Yape que yo pago salió entre 3 y 5 minutos después: el pago se sabe por
-      el correo. Medir cuánto tarda con la app cerrada.
-      Corregida una causa (con la app atrás se saltaba la lectura). Falta comprobar que Gmail avisa
-      al llegar el correo: sin ese aviso, un pago propio solo se ve al desbloquear o cada 30 min o más.
-      23 dic: en el HONOR de Patrick, Gmail no avisaba los correos de Yape. Activarlo y medir de nuevo.
+- [~] UPCH-27 · La pregunta en la notificación. 23 dic, probada en el HONOR con pagos reales: botones,
+      "Escribir…" y de noche. Falta: pantalla bloqueada, responder con la app cerrada y el botón
+      "Revisar cómo salen los avisos".
+- [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
+      todos los correos.
+- [ ] UPCH-29 · Ver en el celular que sin internet no reintente, y un pago que llegue solo por la
+      revisión de cada minuto (sin que Gmail avise).
+- [ ] Antes de unir a `main`: anotar un gasto a mano en el HONOR.
 - [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
       Pide una notificación fija, más batería y un permiso nuevo.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
@@ -252,8 +252,9 @@ llaves.
       Outlook).
 - [x] Revisar el correo también con la app cerrada (UPCH-29, 20 dic): al llegar un correo, un Yape o
       un SMS del banco, al desbloquear y cada 30 minutos. Visto en un HONOR después de reiniciar.
-- [ ] Medir batería e internet durante un día con la revisión encendida (UPCH-29). Desde el 23 dic
-      mira cada minuto con la pantalla encendida: es lo que más puede gastar.
+- [ ] Medir batería durante un día con la revisión encendida (UPCH-29). Los datos por revisión ya
+      se midieron (ver `CAMBIOS.md`, 23 dic). Desde el 23 dic mira cada minuto con la pantalla
+      encendida: es lo que más puede gastar.
 - [ ] En HONOR, al reinstalar la app Android no volvió a conectar el servicio de avisos (ni quitando
       y dando el permiso); volvió al reiniciar. Ver si pasa también al actualizar desde la tienda.
 
