@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -24,13 +25,18 @@ import android.util.Log
 
 class ServicioNotificaciones : NotificationListenerService() {
 
-    /** Al desbloquear el celular, se revisa si hace rato que no se hace. */
-    private val alDesbloquear = object : BroadcastReceiver() {
+    /** Con la pantalla encendida se mira el correo cada minuto; al desbloquear, además, se
+     *  revisa enseguida si hace rato que no se hace. */
+    private val alCambiarPantalla = object : BroadcastReceiver() {
         override fun onReceive(contexto: Context, intent: Intent) {
-            RevisionPorAviso.alDesbloquear(contexto)
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> RevisionPorAviso.conPantalla(contexto, true)
+                Intent.ACTION_SCREEN_OFF -> RevisionPorAviso.conPantalla(contexto, false)
+                Intent.ACTION_USER_PRESENT -> RevisionPorAviso.alDesbloquear(contexto)
+            }
         }
     }
-    private var escuchandoDesbloqueo = false
+    private var escuchandoPantalla = false
 
     companion object {
         // Datos comprobados en el celular de Ismael el 15 nov 2026 (no inventados):
@@ -63,7 +69,7 @@ class ServicioNotificaciones : NotificationListenerService() {
      *  celular). Se revisan los avisos que ya están en la barra, por si llegaron antes. */
     override fun onListenerConnected() {
         Log.i(ETIQUETA, "Servicio conectado: escuchando avisos de Yape y del 20705")
-        escucharDesbloqueo(true)
+        escucharPantalla(true)
         try {
             val enLaBarra = activeNotifications ?: emptyArray()
             enLaBarra.forEach { revisar(it) }
@@ -78,7 +84,7 @@ class ServicioNotificaciones : NotificationListenerService() {
      *  Se le pide que lo vuelva a conectar, para no dejar de escuchar. */
     override fun onListenerDisconnected() {
         Log.i(ETIQUETA, "Servicio desconectado: se pide volver a conectarlo")
-        escucharDesbloqueo(false)
+        escucharPantalla(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 requestRebind(ComponentName(this, ServicioNotificaciones::class.java))
@@ -89,24 +95,31 @@ class ServicioNotificaciones : NotificationListenerService() {
     }
 
     override fun onDestroy() {
-        escucharDesbloqueo(false)
+        escucharPantalla(false)
         super.onDestroy()
     }
 
-    private fun escucharDesbloqueo(si: Boolean) {
-        if (si == escuchandoDesbloqueo) return
+    private fun escucharPantalla(si: Boolean) {
+        if (si == escuchandoPantalla) return
         try {
             if (si) {
-                val filtro = IntentFilter(Intent.ACTION_USER_PRESENT)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    registerReceiver(alDesbloquear, filtro, Context.RECEIVER_NOT_EXPORTED)
-                } else {
-                    registerReceiver(alDesbloquear, filtro)
+                val filtro = IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_SCREEN_OFF)
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(alCambiarPantalla, filtro, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    registerReceiver(alCambiarPantalla, filtro)
+                }
+                // Al conectarse, la pantalla puede estar ya encendida.
+                val energia = getSystemService(Context.POWER_SERVICE) as PowerManager
+                RevisionPorAviso.conPantalla(this, energia.isInteractive)
             } else {
-                unregisterReceiver(alDesbloquear)
+                unregisterReceiver(alCambiarPantalla)
+                RevisionPorAviso.conPantalla(this, false)
             }
-            escuchandoDesbloqueo = si
+            escuchandoPantalla = si
         } catch (error: Exception) {
             // Sin esto queda la revisión por aviso y la de cada 30 minutos.
         }

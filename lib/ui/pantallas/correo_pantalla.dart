@@ -155,8 +155,9 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
           ),
           const _Punto(
             icono: Icons.battery_saver_outlined,
-            texto: 'Batería: revisa cuando llega un correo, un Yape o un SMS del banco, o al desbloquear el '
-                'celular. Si no pasa nada, cada 30 minutos o más. Trabaja unos segundos y se apaga.',
+            texto: 'Batería y datos: con la pantalla encendida revisa cada minuto (no con el ahorro de '
+                'batería), y también cuando llega un correo, un Yape o un SMS del banco. Con la pantalla '
+                'apagada, cada 30 minutos o más. Cada revisión dura unos segundos.',
           ),
           const _Punto(
             icono: Icons.data_usage_outlined,

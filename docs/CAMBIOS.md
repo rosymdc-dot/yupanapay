@@ -4,6 +4,20 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Con la pantalla encendida revisa cada minuto
+
+- En una prueba seguida desde la PC, pasaron 5 minutos de un pago con Yape sin que Gmail avisara,
+  con el correo ya recibido y Gmail en "Todos". La app no tenía cómo enterarse.
+- Decidido por Patrick: mientras la pantalla esté encendida, la app mira el correo cada minuto. Sin
+  permisos nuevos ni aviso fijo. Con el ahorro de batería puesto, o con "Revisar con la app cerrada"
+  apagado, no lo hace. Lo pone en marcha `ServicioNotificaciones`.
+- La pantalla de correo lo explica en el texto de batería y datos.
+- **Gasto sin medir:** cada revisión con la app cerrada dura unos 3 segundos en la versión de prueba;
+  los datos se estiman en 0.5 MB por hora de pantalla encendida. Falta medirlo un día entero.
+- Probado: 628 pruebas, `flutter analyze` sin errores ni avisos. En el HONOR, sin abrir la app, se
+  conectó al correo dos veces con un minuto exacto de diferencia. **No probado:** un pago real que
+  termine en la pregunta, ni el comportamiento con el ahorro de batería.
+
 ## 2026-12-23 · Al abrir la app se lee el correo
 
 - En una prueba seguida desde la PC, el correo de Yape llegó, Gmail no avisó, y al abrir la app tres

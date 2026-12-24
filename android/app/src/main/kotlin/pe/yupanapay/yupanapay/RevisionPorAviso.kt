@@ -1,7 +1,8 @@
 // Qué hace: revisa el correo (y los avisos en espera) EN EL MOMENTO en que pasa algo que lo
 //           justifica, aunque la app esté cerrada: llega un correo a Gmail, llega un aviso de
-//           Yape o un SMS del banco, o la persona desbloquea el celular. Así no depende solo de
-//           la revisión cada 30 minutos, que algunos celulares (HONOR, Huawei) atrasan.
+//           Yape o un SMS del banco, o la persona desbloquea el celular. Además, con la pantalla
+//           encendida mira cada minuto. Así no depende solo de la revisión cada 30 minutos, que
+//           algunos celulares (HONOR, Huawei) atrasan, ni de que Gmail avise.
 //           Solo trabaja si "Revisar con la app cerrada" está encendido.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
@@ -28,6 +29,10 @@ object RevisionPorAviso {
     /** Al desbloquear el celular solo se revisa si la última fue hace más que esto. */
     private const val AL_DESBLOQUEAR_MS = 15 * 60 * 1000L
 
+    /** Con la pantalla encendida se mira el correo cada tanto: un Yape que uno paga no avisa, y
+     *  no siempre avisa Gmail. Decidido por Patrick el 23 dic 2026. */
+    private const val CADA_CON_PANTALLA_MS = 60_000L
+
     /** Lo máximo que el celular se mantiene despierto por una revisión. */
     private const val DESPIERTO_MAX_MS = 75_000L
 
@@ -36,6 +41,9 @@ object RevisionPorAviso {
     private const val CON_ALARMA_DESDE_MS = 30_000L
 
     private val reloj = Handler(Looper.getMainLooper())
+
+    /** Aparte de [reloj], que se vacía cada vez que se reprograma un pedido. */
+    private val latido = Handler(Looper.getMainLooper())
 
     /** Momentos pedidos (en el reloj de Android que no cuenta el sueño), sin repetir. */
     private val pedidos = TreeSet<Long>()
@@ -65,6 +73,23 @@ object RevisionPorAviso {
     /** Al desbloquear: solo si hace rato que no se revisa. */
     fun alDesbloquear(contexto: Context) {
         if (ultima == 0L || SystemClock.elapsedRealtime() - ultima > AL_DESBLOQUEAR_MS) pedir(contexto)
+    }
+
+    /** Se llama al encender y apagar la pantalla: empieza o deja de mirar cada minuto. Con el
+     *  ahorro de batería puesto no mira: la persona pidió gastar menos. */
+    fun conPantalla(contexto: Context, encendida: Boolean) {
+        latido.removeCallbacksAndMessages(null)
+        if (!encendida) return
+        val app = contexto.applicationContext
+        val cadaTanto = object : Runnable {
+            override fun run() {
+                val energia = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+                if (!energia.isInteractive) return
+                if (!energia.isPowerSaveMode) pedir(app)
+                latido.postDelayed(this, CADA_CON_PANTALLA_MS)
+            }
+        }
+        latido.postDelayed(cadaTanto, CADA_CON_PANTALLA_MS)
     }
 
     private fun programarSiguiente(app: Context) {

@@ -252,7 +252,8 @@ llaves.
       Outlook).
 - [x] Revisar el correo también con la app cerrada (UPCH-29, 20 dic): al llegar un correo, un Yape o
       un SMS del banco, al desbloquear y cada 30 minutos. Visto en un HONOR después de reiniciar.
-- [ ] Medir batería e internet durante un día con la revisión encendida (UPCH-29).
+- [ ] Medir batería e internet durante un día con la revisión encendida (UPCH-29). Desde el 23 dic
+      mira cada minuto con la pantalla encendida: es lo que más puede gastar.
 - [ ] En HONOR, al reinstalar la app Android no volvió a conectar el servicio de avisos (ni quitando
       y dando el permiso); volvió al reiniciar. Ver si pasa también al actualizar desde la tienda.
 
