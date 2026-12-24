@@ -4,6 +4,22 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Con el celular bloqueado el aviso no deja leer el detalle
+
+- **En el HONOR la pregunta no salía en la pantalla bloqueada:** HONOR da ese permiso app por app.
+  Con "Pantalla de bloqueo" activado para YupanaPay, sale (probado). La indicación de Registro
+  automático ahora lo menciona.
+- **Antes se habría leído todo:** Android usa la versión sin datos solo si el celular está puesto
+  para ocultar contenido. Ahora, al apagar la pantalla, el aviso cambia a "Tienes un pago por
+  revisar", sin botones; al desbloquear vuelven el monto, el nombre y los botones. Lo que llega
+  estando bloqueado entra ya así.
+- Sin "acceso a notificaciones", lo que entra estando bloqueado se queda genérico; al tocarlo abre
+  la app. Sin permisos nuevos.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan, compila y se
+instala en el HONOR. **No probado:** en el celular, el texto genérico al bloquear y la vuelta de los
+botones (al instalar se borran los avisos: hace falta un pago nuevo).
+
 ## 2026-12-23 · Pruebas en el HONOR con pagos reales
 
 Celular: HONOR ELP-NX9, Android 17. Copia de prueba. Sin montos ni nombres.

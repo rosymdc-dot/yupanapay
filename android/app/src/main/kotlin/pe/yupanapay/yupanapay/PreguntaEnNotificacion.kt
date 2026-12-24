@@ -1,11 +1,13 @@
 // Qué hace: muestra la pregunta "¿En qué fue?" en una NOTIFICACIÓN con botones de categoría y
 //           un "Escribir…", y recibe la respuesta sin abrir la app. Con el celular bloqueado no
-//           muestra montos ni nombres. Las respuestas esperan cifradas hasta que la parte en
+//           muestra montos ni nombres, aunque Android esté en "mostrar todo el contenido": ahí
+//           solo dice que hay un pago. Las respuestas esperan cifradas hasta que la parte en
 //           Dart las anota con sus reglas (Kotlin no toca la base de datos).
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,6 +20,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -29,6 +32,10 @@ object PreguntaEnNotificacion {
 
     /** Las notificaciones de esta app se distinguen por su etiqueta (el id del movimiento). */
     private const val NUMERO = 22
+
+    /** Avisos completos (con monto y nombre) que esperan el desbloqueo, por id de movimiento.
+     *  Solo en memoria: no se escriben en el disco. */
+    private val completas = mutableMapOf<String, Notification>()
 
     const val EXTRA_MOVIMIENTO = "movimiento"
     const val EXTRA_CATEGORIA = "categoria"
@@ -81,11 +88,16 @@ object PreguntaEnNotificacion {
             PendingIntent.getActivity(app, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         // Lo que se ve con el celular bloqueado: sin monto, sin nombres, sin botones.
-        val publica = constructor(app, canal)
+        val generica = constructor(app, canal)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle("YupanaPay")
             .setContentText(if (silenciosa) "Se anotó un pago" else "Tienes un pago por revisar")
-            .build()
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(abrirApp)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+        sonidoSinCanales(generica, silenciosa)
+        val publica = generica.build()
         val notificacion = constructor(app, canal)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(datos["titulo"] as? String ?: "")
@@ -95,14 +107,7 @@ object PreguntaEnNotificacion {
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
-        if (silenciosa && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            // Antes de Android 8 no hay canales: el aviso sin sonido se pide aquí.
-            @Suppress("DEPRECATION")
-            notificacion.setPriority(Notification.PRIORITY_LOW).setSound(null).setVibrate(null)
-        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            @Suppress("DEPRECATION")
-            notificacion.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
-        }
+        sonidoSinCanales(notificacion, silenciosa)
         for (boton in datos["botones"] as? List<*> ?: emptyList<Any>()) {
             val mapa = boton as? Map<*, *> ?: continue
             val categoria = mapa["id"] as? String ?: continue
@@ -118,7 +123,27 @@ object PreguntaEnNotificacion {
             notificacion.addAction(Notification.Action.Builder(null as Icon?, mapa["nombre"] as? String ?: "", alTocar).build())
         }
         if (datos["escribir"] == true) notificacion.addAction(accionEscribir(app, id))
-        administrador(app).notify(id, NUMERO, notificacion.build())
+        val completa = notificacion.build()
+        if (aLaVista(app)) {
+            completas.remove(id)
+            administrador(app).notify(id, NUMERO, completa)
+        } else {
+            // Bloqueado o apagado: entra el texto genérico y el detalle espera el desbloqueo.
+            completas[id] = completa
+            administrador(app).notify(id, NUMERO, publica)
+        }
+    }
+
+    /** Antes de Android 8 no hay canales: con o sin sonido se pide en cada aviso. */
+    private fun sonidoSinCanales(aviso: Notification.Builder, silenciosa: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return
+        if (silenciosa) {
+            @Suppress("DEPRECATION")
+            aviso.setPriority(Notification.PRIORITY_LOW).setSound(null).setVibrate(null)
+        } else {
+            @Suppress("DEPRECATION")
+            aviso.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
+        }
     }
 
     /** "Escribir…": responde con texto. Pide desbloquear antes, para no escribir en la pantalla bloqueada. */
@@ -138,7 +163,41 @@ object PreguntaEnNotificacion {
     private fun constructor(app: Context, canal: String): Notification.Builder =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(app, canal) else Notification.Builder(app)
 
-    fun quitar(contexto: Context, id: String) = administrador(contexto).cancel(id, NUMERO)
+    fun quitar(contexto: Context, id: String) {
+        completas.remove(id)
+        administrador(contexto).cancel(id, NUMERO)
+    }
+
+    // ── Con el celular bloqueado ──
+
+    /** True con la pantalla encendida y sin bloqueo: solo entonces se muestra el detalle. */
+    fun aLaVista(contexto: Context): Boolean {
+        val energia = contexto.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val candado = contexto.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        return energia.isInteractive && !candado.isKeyguardLocked
+    }
+
+    /** Al apagar la pantalla: lo que siga en la barra pasa a decir solo que hay un pago. */
+    fun ocultarDetalles(contexto: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val barra = administrador(contexto)
+        for (aviso in barra.activeNotifications) {
+            if (aviso.id != NUMERO) continue
+            val id = aviso.tag ?: continue
+            val generica = aviso.notification.publicVersion ?: continue // ya es la genérica
+            completas[id] = aviso.notification
+            barra.notify(id, NUMERO, generica)
+        }
+    }
+
+    /** Al desbloquear: vuelven el detalle y los botones a lo que no se haya descartado. */
+    fun mostrarDetalles(contexto: Context) {
+        if (completas.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val barra = administrador(contexto)
+        val siguen = barra.activeNotifications.filter { it.id == NUMERO }.map { it.tag }
+        for ((id, completa) in completas) if (id in siguen) barra.notify(id, NUMERO, completa)
+        completas.clear()
+    }
 
     // ── Respuestas en espera ──
 

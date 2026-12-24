@@ -83,8 +83,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
 - [~] UPCH-27 · La pregunta en la notificación. 23 dic, probada en el HONOR con pagos reales: botones,
-      "Escribir…" y de noche. Falta: pantalla bloqueada y responder con la app cerrada. El HONOR de
-      Patrick muestra todo el contenido estando bloqueado: es probable que ahí se vea el monto.
+      "Escribir…" y de noche. En la pantalla bloqueada sale con el permiso "Pantalla de bloqueo" de
+      HONOR activado. Falta ver ahí que solo diga "Tienes un pago por revisar", que al desbloquear
+      vuelvan los botones, y responder con la app cerrada.
 - [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
       todos los correos.
 - [ ] UPCH-29 · Ver en el celular que sin internet no reintente, y un pago que llegue solo por la

@@ -30,9 +30,19 @@ class ServicioNotificaciones : NotificationListenerService() {
     private val alCambiarPantalla = object : BroadcastReceiver() {
         override fun onReceive(contexto: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> RevisionPorAviso.conPantalla(contexto, true)
-                Intent.ACTION_SCREEN_OFF -> RevisionPorAviso.conPantalla(contexto, false)
-                Intent.ACTION_USER_PRESENT -> RevisionPorAviso.alDesbloquear(contexto)
+                Intent.ACTION_SCREEN_ON -> {
+                    RevisionPorAviso.conPantalla(contexto, true)
+                    // Sin bloqueo (o si aún no se bloqueó) no habrá USER_PRESENT.
+                    if (PreguntaEnNotificacion.aLaVista(contexto)) PreguntaEnNotificacion.mostrarDetalles(contexto)
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    RevisionPorAviso.conPantalla(contexto, false)
+                    PreguntaEnNotificacion.ocultarDetalles(contexto)
+                }
+                Intent.ACTION_USER_PRESENT -> {
+                    RevisionPorAviso.alDesbloquear(contexto)
+                    PreguntaEnNotificacion.mostrarDetalles(contexto)
+                }
             }
         }
     }

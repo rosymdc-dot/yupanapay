@@ -224,7 +224,8 @@ class _PreguntaEnNotificacion extends ConsumerWidget {
           const SizedBox(height: Espacio.s),
           Text(
             'En celulares HONOR y Huawei: toca el botón, entra a "Preguntas de tus pagos" y marca '
-            '"Banners" y "Pantalla de bloqueo". Sin eso la pregunta llega, pero no salta.',
+            '"Banners" y "Pantalla de bloqueo". Sin eso la pregunta llega, pero no salta ni se ve '
+            'con el celular bloqueado.',
             style: textos.bodySmall,
           ),
           const SizedBox(height: Espacio.m),
