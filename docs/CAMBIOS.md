@@ -4,6 +4,16 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Al abrir la app se lee el correo
+
+- En una prueba seguida desde la PC, el correo de Yape llegó, Gmail no avisó, y al abrir la app tres
+  minutos después no salió nada: al abrirse solo leía si habían pasado 5 minutos. Ahora son 20
+  segundos.
+- Probado: prueba nueva (volver a la app a los 4 minutos lee otra vez; fallaba antes), la suite
+  completa y `flutter analyze` sin errores ni avisos. En el HONOR: abrir la app, salir y volver a
+  abrirla 25 segundos después se conecta al correo las dos veces.
+  **No probado:** un pago real después de este cambio.
+
 ## 2026-12-23 · Menos espera al llegar el correo
 
 - Medido en el HONOR: tras un aviso de Yape, la pregunta salió en 3 segundos. La demora de los pagos

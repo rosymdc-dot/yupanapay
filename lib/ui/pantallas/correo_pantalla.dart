@@ -382,8 +382,7 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                   rechazada
                       ? 'Mientras Gmail no acepte la contraseña, la app no revisa tu correo sola. '
                           'Puedes reconectar o tocar "Revisar el correo ahora" para probar otra vez.'
-                      : 'La app también revisa tu correo cada vez que la abres o vuelves a ella (como '
-                          'mucho cada 5 minutos).',
+                      : 'La app también revisa tu correo cada vez que la abres o vuelves a ella.',
                 ),
               ],
             ],

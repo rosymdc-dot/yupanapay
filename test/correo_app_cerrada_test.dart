@@ -15,6 +15,7 @@ import 'package:yupanapay/datos/repositorio_preferencias.dart';
 import 'package:yupanapay/dominio/lectores_mensajes.dart';
 import 'package:yupanapay/segundo_plano.dart';
 import 'package:yupanapay/ui/estado/proveedores.dart';
+import 'package:yupanapay/ui/estado/proveedores_ciclo.dart';
 import 'package:yupanapay/ui/pantallas/correo_pantalla.dart';
 
 class _Puente extends Fake implements PuenteAvisos {
@@ -119,7 +120,7 @@ void main() {
     expect((await guardados()).nombre, 'Prueba'); // lo demás no se toca
   });
 
-  test('lo pedido en segundo plano no espera 5 minutos: el correo del pago acaba de llegar', () async {
+  test('lo pedido en segundo plano no espera: el correo del pago acaba de llegar', () async {
     await conCorreoActivo();
     final estado = ProviderContainer(
       overrides: [
@@ -135,6 +136,29 @@ void main() {
     await acciones.recogerCorreos(); // volver a ella enseguida no insiste
     expect(gmail.veces, 1);
     await acciones.revisarTodo(); // con la app atrás, llega un aviso: se lee ya
+    expect(gmail.veces, 2);
+  });
+
+  test('volver a la app unos minutos después de pagar lee el correo otra vez', () async {
+    await conCorreoActivo();
+    var ahora = DateTime(2026, 12, 23, 21, 32, 30);
+    final estado = ProviderContainer(
+      overrides: [
+        baseDeDatosProvider.overrideWithValue(bd),
+        puenteAvisosProvider.overrideWithValue(puente),
+        ajustesInicialesProvider.overrideWithValue(await guardados()),
+        relojProvider.overrideWithValue(() => ahora),
+        ...correo(),
+      ],
+    );
+    addTearDown(estado.dispose);
+    final acciones = estado.read(accionesAvisosProvider);
+    await acciones.recogerCorreos(); // antes de pagar
+    ahora = ahora.add(const Duration(seconds: 10));
+    await acciones.recogerCorreos(); // ir y volver enseguida no insiste
+    expect(gmail.veces, 1);
+    ahora = ahora.add(const Duration(minutes: 4));
+    await acciones.recogerCorreos(); // ya pagó y abre la app para verlo
     expect(gmail.veces, 2);
   });
 

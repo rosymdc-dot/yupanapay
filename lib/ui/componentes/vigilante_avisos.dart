@@ -63,7 +63,7 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
     if (!mounted) return;
     final acciones = ref.read(accionesAvisosProvider);
     unawaited(acciones.recogerAvisosDelCelular());
-    // Los correos se miran como mucho cada 5 minutos, y solo si hay un correo conectado.
+    // Los correos se miran solo si hay un correo conectado, y no dos veces en pocos segundos.
     unawaited(acciones.recogerCorreos());
   }
 

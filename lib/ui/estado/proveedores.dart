@@ -25,6 +25,7 @@ import '../../dominio/reglas_avisos.dart';
 import '../../dominio/seguridad.dart';
 import '../../core/utilidades/registro.dart';
 import 'proveedores_preguntas.dart';
+import 'proveedores_ciclo.dart';
 
 /// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
 final baseDeDatosProvider = Provider<BaseDeDatos>((ref) {
@@ -199,8 +200,8 @@ class AccionesAvisos {
   }
 
   /// Una revisión completa: primero los avisos en espera y después el correo. La piden los
-  /// avisos que llegan con la app atrás o cerrada, así que no espera los 5 minutos: el correo
-  /// del pago puede acabar de llegar (quien la pide ya deja 1 minuto entre una y otra).
+  /// avisos que llegan con la app atrás o cerrada, así que no espera: el correo del pago puede
+  /// acabar de llegar (quien la pide ya deja unos segundos entre una y otra).
   Future<void> revisarTodo() async {
     await recogerAvisosDelCelular();
     await recogerCorreos(sinEspera: true);
@@ -255,7 +256,9 @@ class AccionesAvisos {
     // cuenta. Se vuelve a intentar únicamente si la persona lo pide.
     if (ajustes.correoClaveRechazada && !aunqueSeaPronto) return null;
     final ultima = _ultimaLecturaDeCorreo;
-    if (!aunqueSeaPronto && !sinEspera && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
+    // Solo frena el ir y volver seguido: quien paga y abre la app tiene que ver su pago.
+    final ahora = _ref.read(relojProvider)();
+    if (!aunqueSeaPronto && !sinEspera && ultima != null && ahora.difference(ultima) < const Duration(seconds: 20)) {
       return null;
     }
     _leyendoCorreo = true;
@@ -316,7 +319,7 @@ class AccionesAvisos {
             },
           );
       if (sigueIgual()) {
-        _ultimaLecturaDeCorreo = DateTime.now();
+        _ultimaLecturaDeCorreo = _ref.read(relojProvider)();
         await _ref.read(ajustesProvider.notifier).anotarRevisionDeCorreo();
       }
       debugPrint('Correo revisado. $resumen');
