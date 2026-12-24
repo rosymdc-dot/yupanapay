@@ -20,10 +20,10 @@ Celular: HONOR ELP-NX9, Android 17. Copia de prueba. Sin montos ni nombres.
 | Con la pantalla encendida revisa cada minuto sin abrir la app | Funcionó (falta ver un pago que llegue solo por esta vía) |
 | Con la pantalla bloqueada no se ven montos ni nombres | No se pudo probar |
 | Responder con la app cerrada | No se pudo probar |
-| Botón "Revisar cómo salen los avisos" | No se pudo probar |
+| Botón "Revisar cómo salen los avisos" abre los ajustes de Android | Funcionó |
 | Sin internet no gasta batería reintentando | No se pudo probar |
 | Inicio abre y muestra el saldo del día | Funcionó |
-| Anotar un gasto a mano | No se pudo probar |
+| Anotar un gasto a mano, verlo en "Hoy gastaste" y borrarlo | Funcionó |
 | Batería en un día completo | No se pudo probar |
 
 Medido:

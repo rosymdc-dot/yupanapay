@@ -83,13 +83,13 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
 - [~] UPCH-27 · La pregunta en la notificación. 23 dic, probada en el HONOR con pagos reales: botones,
-      "Escribir…" y de noche. Falta: pantalla bloqueada, responder con la app cerrada y el botón
-      "Revisar cómo salen los avisos".
+      "Escribir…" y de noche. Falta: pantalla bloqueada y responder con la app cerrada. El HONOR de
+      Patrick muestra todo el contenido estando bloqueado: es probable que ahí se vea el monto.
 - [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
       todos los correos.
 - [ ] UPCH-29 · Ver en el celular que sin internet no reintente, y un pago que llegue solo por la
       revisión de cada minuto (sin que Gmail avise).
-- [ ] Antes de unir a `main`: anotar un gasto a mano en el HONOR.
+- [x] Anotar un gasto a mano, borrarlo y abrir los ajustes de avisos desde la app (HONOR, 23 dic).
 - [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
       Pide una notificación fija, más batería y un permiso nuevo.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
