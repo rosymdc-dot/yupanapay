@@ -4,6 +4,12 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-23 · Corrección de una medida
+
+Decía "Yape recibido: 3 segundos". Lo medido fue la pregunta por un pago pendiente que la app
+encontró al avisar Yape. Por un dinero recibido no sale ninguna pregunta, así que no sirve para
+probar el aviso: hace falta un pago. Solo documentos.
+
 ## 2026-12-23 · Con el celular bloqueado el aviso no deja leer el detalle
 
 - **En el HONOR la pregunta no salía en la pantalla bloqueada:** HONOR da ese permiso app por app.
@@ -46,7 +52,8 @@ Medido:
 
 - Pago con Yape y aviso de Gmail: 31 segundos desde salir de Yape hasta la pregunta (25 hasta que
   llegó el correo y Gmail avisó; 6 de la app).
-- Yape recibido (avisa la propia app de Yape): 3 segundos.
+- Aviso de Yape → pregunta por un pago que faltaba (se lee el correo): 3 segundos. Por un dinero
+  recibido no se pregunta: se anota como ingreso.
 - Una revisión con la app cerrada: unos 3 segundos.
 - Datos: 76 KB en 6 minutos con la pantalla encendida y la app sin abrir (unos 10 KB por conexión):
   cerca de 0.75 MB por hora de pantalla encendida. Con 4 horas de pantalla al día serían unos 90 MB
