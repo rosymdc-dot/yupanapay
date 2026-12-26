@@ -88,13 +88,14 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
       (25 dic). Falta responder con la app cerrada.
 - [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
       todos los correos.
-- [ ] UPCH-29 · Ver en el celular que sin internet no reintente, y un pago que llegue solo por la
-      revisión de cada minuto (sin que Gmail avise).
+- [~] UPCH-29 · En el HONOR la tarea del correo solo corre con internet (25 dic). Falta un pago
+      que llegue solo por la revisión de cada minuto (sin que Gmail avise) y la batería de un día.
 - [x] Anotar un gasto a mano, borrarlo y abrir los ajustes de avisos desde la app (HONOR, 23 dic).
 - [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
       Pide una notificación fija, más batería y un permiso nuevo.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
-- [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
+- [~] UPCH-28 · Patrick revisó la lista en el HONOR (25 dic). Falta copiar un mensaje y ver que
+      salga con los números largos tapados.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
 - [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 

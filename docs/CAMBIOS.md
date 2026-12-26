@@ -4,6 +4,18 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · "Mensajes que no entendí": números tapados y sin montos dudosos
+
+Dos cosas que pedía UPCH-28 y faltaban:
+
+- "Copiar" tapa con X los números largos (cuentas, tarjetas, DNI, celulares). Montos, fechas y
+  horas quedan igual.
+- La lista ya no dice "Encontré S/ …" si el mensaje trae más de un monto posible. Al anotarlo, la
+  pantalla de agregar sigue avisando que se revise el monto.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 630 pasan.
+**No probado:** copiar un mensaje en el celular.
+
 ## 2026-12-25 · Al desbloquear vuelven los botones del aviso
 
 - **Probado en el HONOR:** con el celular bloqueado el aviso dice solo "Tienes un pago por

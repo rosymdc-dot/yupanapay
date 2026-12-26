@@ -91,7 +91,8 @@ class _TarjetaAviso extends ConsumerWidget {
     final textos = Theme.of(context).textTheme;
     final cuando = '${etiquetaDia(aviso.recibidoEn, DateTime.now())}, ${horaCorta(aviso.recibidoEn)}';
     final de = aviso.fuente?.etiqueta;
-    final monto = leerMontoDeVoucher(aviso.texto).montoPropuesto;
+    // Solo si hay un único monto claro: de un texto con dos montos no se propone ninguno.
+    final monto = leerMontoDeVoucher(aviso.texto).montoSeguro;
     void anotar(TipoMovimiento tipo) => context.push('/agregar', extra: AvisoPorAnotar(aviso, tipo));
     return Tarjeta(
       padding: const EdgeInsets.all(Espacio.m),
@@ -118,9 +119,9 @@ class _TarjetaAviso extends ConsumerWidget {
               ),
               TextButton.icon(
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: aviso.texto));
+                  await Clipboard.setData(ClipboardData(text: taparNumerosLargos(aviso.texto)));
                   if (!context.mounted) return;
-                  mostrarAviso(context, 'Texto copiado');
+                  mostrarAviso(context, 'Texto copiado, con los números largos tapados');
                 },
                 icon: const Icon(Icons.copy_outlined),
                 label: const Text('Copiar'),

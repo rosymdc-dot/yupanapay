@@ -135,6 +135,13 @@ void main() {
       expect(await pendientes(tester), 0);
     });
 
+    testWidgets('con dos montos la lista no propone ninguno', (tester) async {
+      await llega(tester, 'Promo inventada: gana S/ 50.00 o S/ 20.00 este mes');
+      await abrir(tester, const MensajesNoEntendidosPantalla());
+      expect(find.text('¿Qué fue?'), findsOneWidget);
+      expect(find.textContaining('Encontré'), findsNothing);
+    });
+
     testWidgets('con varios montos avisa, y sin monto deja el campo vacío', (tester) async {
       await llega(tester, 'Compra inventada S/ 12.00 y cargo S/ 30.00');
       await abrir(tester, const MensajesNoEntendidosPantalla());
