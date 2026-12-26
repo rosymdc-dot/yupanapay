@@ -11,7 +11,7 @@ Carpeta: `lib/`
 | Archivo | Qué hace |
 |---|---|
 | `app.dart` | Configura la app (tema claro/oscuro, idioma español, navegación y bloqueo con PIN). |
-| `segundo_plano.dart` | Lo que la app hace SIN abrirse: anota los avisos en espera y los correos nuevos, cierra la base de datos y avisa que terminó. |
+| `segundo_plano.dart` | Lo que la app hace SIN abrirse: anota los avisos en espera y lo respondido en las notificaciones; si está encendido, también los correos nuevos, cierra la base de datos y avisa que terminó. |
 | `main.dart` | Punto de arranque de la app. Abre la base de datos cifrada, lee los ajustes guardados (nombre, modo oscuro, PIN, si ya viste la bienvenida) y recién entonces abre YupanaPay. |
 
 ## Tema y medidas (colores, tipografía, espacios)
@@ -235,9 +235,9 @@ Carpeta: `android/app/src/main/kotlin/pe/yupanapay/yupanapay/`
 | Archivo | Qué hace |
 |---|---|
 | `ActividadPrincipal.kt` | Es la "ventana" de la app en Android. Además de mostrar la app, abre un canal para que la parte en Dart pueda preguntar si tiene el permiso de notificaciones, abrir los ajustes para darlo, y recoger los avisos en espera. |
-| `MotorSinPantalla.kt` | Enciende la parte en Dart sin abrir la pantalla, máximo 60 segundos, y la apaga. Uno solo a la vez; si la persona abre la app, le cede la base de datos. |
+| `MotorSinPantalla.kt` | Enciende la parte en Dart sin abrir la pantalla, máximo 60 segundos, y la apaga. Uno solo a la vez (lo pedido mientras tanto va en otra vuelta); si la persona abre la app, le cede la base de datos. |
 | `PreguntaEnNotificacion.kt` | Muestra "¿En qué fue?" con botones y "Escribir…". Guarda cifrada la respuesta y despierta a la parte en Dart para anotarla. Incluye `RespuestaDeNotificacion`. Con el celular bloqueado solo dice que hay un pago, aunque Android muestre todo el contenido; el detalle y los botones vuelven al desbloquear. |
-| `RevisionPorAviso.kt` | Revisa el correo con la app cerrada en el momento justo: al llegar un aviso de Gmail (solo mira que avisó), un Yape o un SMS del banco, al desbloquear, y cada minuto con la pantalla encendida. Junta pedidos cercanos y deja el celular despierto como mucho unos 80 segundos. Incluye `AlarmaDeRevision`. |
+| `RevisionPorAviso.kt` | Anota sin abrir la app los pagos que llegan y revisa el correo (si está encendido) en el momento justo: al llegar un aviso de Gmail (solo mira que avisó), un Yape o un SMS del banco, al desbloquear, y cada minuto con la pantalla encendida. Junta pedidos cercanos y deja el celular despierto como mucho unos 80 segundos. Incluye `AlarmaDeRevision`. |
 | `TareaDeCorreo.kt` | Revisa el correo cada 30 minutos o más con la app cerrada, si la persona lo activó. Usa el programador de Android y solo corre con internet y batería. |
 | `ColaDeAvisos.kt` | Guarda en el celular, en una lista de espera, los avisos de Yape y del Banco de la Nación que van llegando, hasta que la app (la parte en Dart) los recoge y los registra. Así no se pierde ninguno aunque la app esté cerrada. |
 | `CifradoLocal.kt` | CIFRA y descifra lo que la parte nativa guarda en el celular (la lista de espera de avisos), con una llave del almacén de llaves de Android. |

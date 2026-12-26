@@ -88,6 +88,12 @@ class ServicioNotificaciones : NotificationListenerService() {
         } catch (error: Exception) {
             // Si Android no deja leerlas en este momento, se sigue con las que lleguen después.
         }
+        // Si la pantalla se bloqueó con el servicio apagado, nadie tapó los montos: se hace ahora.
+        try {
+            if (!PreguntaEnNotificacion.aLaVista(this)) PreguntaEnNotificacion.ocultarDetalles(this)
+        } catch (error: Exception) {
+            Log.w(ETIQUETA, "No se pudieron tapar los avisos: ${error.javaClass.simpleName}")
+        }
     }
 
     /** Android llama aquí si desconecta el servicio (por ejemplo, para ahorrar batería).
@@ -164,8 +170,9 @@ class ServicioNotificaciones : NotificationListenerService() {
         // Si la app está abierta, se le avisa para que los registre de inmediato.
         if (hayNuevos) {
             Handler(Looper.getMainLooper()).post { ActividadPrincipal.alLlegarAviso?.invoke() }
-            // Con la app cerrada, se registra ya; y el correo del mismo pago se busca después.
-            if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedir(this)
+            // Con la app cerrada, se registra ya; y el correo del mismo pago (si la persona lo
+            // encendió) se busca después.
+            if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedirPorPago(this)
             RevisionPorAviso.pedir(this, CORREO_DESPUES_MS)
         }
     }

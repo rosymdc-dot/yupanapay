@@ -142,7 +142,10 @@ class PermisosPantalla extends ConsumerWidget {
                   'Si apagas uno, sus avisos se descartan: no se anotan ni se guardan.',
                   style: textos.bodySmall,
                 ),
-                const _PreguntaEnNotificacion(),
+              ],
+              // Encendida, se ve aunque falte el permiso: así siempre se puede apagar.
+              if (activo || ajustes.preguntarEnNotificacion) _PreguntaEnNotificacion(conAcceso: activo),
+              if (activo) ...[
                 const TituloSeccion('Para que no deje de escuchar'),
                 Text(
                   sinAhorro
@@ -163,8 +166,8 @@ class PermisosPantalla extends ConsumerWidget {
                   ),
                 ],
                 const DatoDidactico(
-                  'Los avisos que lleguen con la app cerrada se guardan y se anotan la próxima '
-                  'vez que la abras. No se pierden.',
+                  'Los avisos que llegan con la app cerrada se anotan en el momento. Si tu celular no '
+                  'la deja trabajar, quedan guardados y se anotan cuando la abras. No se pierden.',
                 ),
               ],
             ],
@@ -178,7 +181,10 @@ class PermisosPantalla extends ConsumerWidget {
 /// Interruptor de la pregunta "¿En qué fue?" en una notificación. Al encenderlo, Android 13 o
 /// más nuevo le pregunta a la persona si deja que la app muestre notificaciones.
 class _PreguntaEnNotificacion extends ConsumerWidget {
-  const _PreguntaEnNotificacion();
+  const _PreguntaEnNotificacion({required this.conAcceso});
+
+  /// Si la app tiene el "acceso a notificaciones": con él sabe cuándo se bloquea el celular.
+  final bool conAcceso;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,11 +215,15 @@ class _PreguntaEnNotificacion extends ConsumerWidget {
             style: textos.bodySmall,
           ),
         ),
-        const _Punto(
+        _Punto(
           icono: Icons.lock_outline,
-          texto: 'Con el celular bloqueado con PIN, patrón o huella solo dice "Tienes un pago por '
-              'revisar". Si en los ajustes de Android elegiste mostrar todo el contenido en la '
-              'pantalla de bloqueo, ahí también se verán el monto y a quién pagaste.',
+          texto: conAcceso
+              ? 'Con el celular bloqueado solo dice "Tienes un pago por revisar", aunque en Android '
+                  'hayas elegido mostrar todo el contenido. El monto, a quién pagaste y los botones '
+                  'aparecen al desbloquear.'
+              : 'Sin el acceso a notificaciones, la app no se entera de cuándo bloqueas el celular. Si '
+                  'en Android elegiste mostrar todo el contenido, una pregunta que ya estaba en '
+                  'pantalla puede seguir mostrando el monto. Activa el permiso para que lo tape.',
         ),
         const _Punto(
           icono: Icons.filter_alt_outlined,

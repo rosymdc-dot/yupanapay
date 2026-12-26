@@ -30,9 +30,10 @@ class ReceptorDeSms : BroadcastReceiver() {
             contexto.checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** Con la app cerrada, la registra ya; y revisa el correo cuando ya debió llegar. */
+    /** Con la app cerrada, lo registra ya; y revisa el correo (si está encendido) cuando ya
+     *  debió llegar. */
     private fun avisarRevision(contexto: Context) {
-        if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedir(contexto)
+        if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedirPorPago(contexto)
         RevisionPorAviso.pedir(contexto, ServicioNotificaciones.CORREO_DESPUES_MS)
     }
 

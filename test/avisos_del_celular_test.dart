@@ -326,6 +326,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    for (final (permiso, activa) in [(false, true), (false, false), (true, true)]) {
+      testWidgets('la pregunta ${activa ? 'encendida' : 'apagada'}, ${permiso ? 'con' : 'sin'} el permiso',
+          (tester) async {
+        tester.view.physicalSize = const Size(320, 5000) * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        final bd = BaseDeDatos(NativeDatabase.memory());
+        addTearDown(bd.close);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              baseDeDatosProvider.overrideWithValue(bd),
+              puenteAvisosProvider.overrideWithValue(_CelularDePrueba(permiso: permiso)),
+              ajustesInicialesProvider.overrideWithValue(Ajustes(preguntarEnNotificacion: activa)),
+            ],
+            child: MaterialApp(
+              theme: construirTema(Brightness.light, usarNunito: false),
+              home: const PermisosPantalla(),
+            ),
+          ),
+        );
+        await esperar(tester);
+        final interruptor = find.widgetWithText(SwitchListTile, 'Preguntar "¿En qué fue?" tras un pago');
+        expect(interruptor, activa ? findsOneWidget : findsNothing);
+        // Con el celular bloqueado la app tapa el monto, y solo puede hacerlo con ese permiso.
+        expect(find.textContaining('ahí también se verán el monto'), findsNothing);
+        expect(find.textContaining('aparecen al desbloquear'), permiso ? findsOneWidget : findsNothing);
+        if (activa) {
+          await tester.tap(interruptor); // sin el permiso también se puede apagar
+          await esperar(tester);
+          expect(interruptor, permiso ? findsOneWidget : findsNothing);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('la versión normal no habla del permiso de SMS', (tester) async {
       await montar(tester, _CelularDePrueba(permiso: true, sinAhorro: true), const PermisosPantalla());
       await tester.dragUntilVisible(

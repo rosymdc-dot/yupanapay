@@ -1,10 +1,12 @@
 // Qué hace: PRUEBAS de revisar el correo con la app cerrada y de la pantalla guiada. Comprueban
-//           que lo anotado sin pantalla queda guardado una sola vez, que la tarea se enciende y
-//           se apaga cuando toca, y que los botones abren la página correcta de Google.
+//           que lo anotado sin pantalla queda guardado una sola vez, que un pago se anota sin
+//           tocar Gmail si esa revisión está apagada, que la tarea se enciende y se apaga cuando
+//           toca, y que los botones abren la página correcta de Google.
 //           (Que Android despierte la app solo se puede probar en un celular.)
 // Lenguaje: Dart (flutter_test + Drift).
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yupanapay/core/tema/app_tema.dart';
@@ -22,7 +24,11 @@ class _Puente extends Fake implements PuenteAvisos {
   final programado = <bool>[];
   final paginas = <PaginaDeGoogle>[];
   final espera = <AvisoEnEspera>[];
+  final respuestas = <RespuestaEnNotificacion>[];
+  bool permiso = false;
 
+  @override
+  Future<bool> tienePermiso() async => permiso;
   @override
   Future<void> programarCorreo(bool activo) async => programado.add(activo);
   @override
@@ -38,7 +44,9 @@ class _Puente extends Fake implements PuenteAvisos {
   @override
   Future<void> quitarAvisos(List<String> ids) async => espera.removeWhere((a) => ids.contains(a.id));
   @override
-  Future<List<RespuestaEnNotificacion>> leerRespuestas() async => const [];
+  Future<List<RespuestaEnNotificacion>> leerRespuestas() async => [...respuestas];
+  @override
+  Future<void> quitarRespuestas(List<String> ids) async => respuestas.removeWhere((r) => ids.contains(r.id));
   @override
   Future<bool> puedeNotificar() async => false;
 }
@@ -119,6 +127,94 @@ void main() {
     expect((await guardados()).correoRevisadoMs, greaterThan(0));
     expect((await guardados()).nombre, 'Prueba'); // lo demás no se toca
   });
+
+  AvisoEnEspera unYape() => AvisoEnEspera(
+        id: 'y1',
+        fuente: FuenteAviso.yape,
+        titulo: '',
+        texto: 'Luis Per* te envió un pago por S/ 22.1. El cód. de seguridad es: 556',
+        recibidoEn: DateTime(2026, 12, 20, 10),
+      );
+
+  for (final (caso, ajustes) in [
+    ('sin correo', const Ajustes()),
+    ('con el interruptor apagado', const Ajustes(correoUsuario: 'ejemplo@gmail.com')),
+    (
+      'con la contraseña rechazada',
+      const Ajustes(correoUsuario: 'ejemplo@gmail.com', correoConAppCerrada: true, correoClaveRechazada: true)
+    ),
+  ]) {
+    test('$caso, un Yape con la app cerrada se anota igual y no se entra a Gmail', () async {
+      await RepositorioPreferencias(bd).guardar(ajustes.paraGuardar());
+      puente.espera.add(unYape());
+      await revisarCon(bd, puente, mas: correo());
+      expect(await bd.select(bd.movimientos).get(), hasLength(1));
+      expect(puente.espera, isEmpty);
+      expect(gmail.veces, 0);
+    });
+  }
+
+  test('responder un botón con la app cerrada se anota y no entra a Gmail si está apagado', () async {
+    await RepositorioPreferencias(bd).guardar(const Ajustes(correoUsuario: 'ejemplo@gmail.com').paraGuardar());
+    puente.espera.add(unYape());
+    await revisarCon(bd, puente, mas: correo());
+    final pago = (await bd.select(bd.movimientos).get()).single;
+    expect(pago.porRevisar, isTrue);
+    puente.respuestas.add(
+      RespuestaEnNotificacion(id: 'r1', movimientoId: pago.id, categoriaId: 'otros_ingresos'),
+    );
+    await revisarCon(bd, puente, mas: correo());
+    expect((await bd.select(bd.movimientos).get()).single.porRevisar, isFalse);
+    expect(puente.respuestas, isEmpty);
+    expect(gmail.veces, 0);
+  });
+
+  test('avisa que no hay nada que anotar solo si Yape y el banco están apagados', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const canal = MethodChannel('pe.yupanapay/avisos');
+    final pedidos = <String>[];
+    final mensajero = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    mensajero.setMockMethodCallHandler(canal, (llamada) async {
+      pedidos.add(llamada.method);
+      return null;
+    });
+    addTearDown(() => mensajero.setMockMethodCallHandler(canal, null));
+    await RepositorioPreferencias(bd).guardar(const Ajustes(leerYape: false).paraGuardar());
+    await revisarCon(bd, puente, mas: correo());
+    expect(pedidos, isEmpty);
+    await RepositorioPreferencias(bd).guardar(const Ajustes(leerYape: false, leerBancoNacion: false).paraGuardar());
+    await revisarCon(bd, puente, mas: correo());
+    expect(pedidos, ['nadaQueAnotar']);
+  });
+
+  for (final permiso in [true, false]) {
+    testWidgets('${permiso ? 'con' : 'sin'} el acceso a notificaciones, la pantalla dice cada cuánto revisa',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 4000) * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      puente.permiso = permiso;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            baseDeDatosProvider.overrideWithValue(bd),
+            puenteAvisosProvider.overrideWithValue(puente),
+            ajustesInicialesProvider.overrideWithValue(
+              const Ajustes(correoUsuario: 'ejemplo@gmail.com', correoConAppCerrada: true),
+            ),
+            ...correo(),
+          ],
+          child: MaterialApp(theme: construirTema(Brightness.light, usarNunito: false), home: const CorreoPantalla()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final cadaMinuto = find.textContaining('con la pantalla encendida revisa cada minuto');
+      expect(cadaMinuto, permiso ? findsOneWidget : findsNothing);
+      expect(find.textContaining('el permiso "acceso a notificaciones"'), permiso ? findsNothing : findsOneWidget);
+      expect(find.text('Ver el permiso'), permiso ? findsNothing : findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('lo pedido en segundo plano no espera: el correo del pago acaba de llegar', () async {
     await conCorreoActivo();

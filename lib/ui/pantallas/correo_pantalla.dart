@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/tema/app_colores.dart';
 import '../../core/tema/app_medidas.dart';
@@ -135,6 +136,9 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
   Widget _conAppCerrada(Ajustes ajustes) {
     final textos = Theme.of(context).textTheme;
     final revisado = DateTime.fromMillisecondsSinceEpoch(ajustes.correoRevisadoMs);
+    // Sin este permiso Android no le dice a la app cuándo se enciende la pantalla ni cuándo
+    // llega un correo: queda la revisión de cada 30 minutos.
+    final conAcceso = ref.watch(permisoDeAvisosProvider).valueOrNull ?? false;
     final conAhorro = !(ref.watch(sinRestriccionDeBateriaProvider).valueOrNull ?? true);
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,12 +157,23 @@ class _CorreoState extends ConsumerState<CorreoPantalla> {
                 : 'Última revisión: ${etiquetaDia(revisado, DateTime.now()).toLowerCase()}, ${horaCorta(revisado)}.',
             style: textos.bodyMedium,
           ),
-          const _Punto(
+          _Punto(
             icono: Icons.battery_saver_outlined,
-            texto: 'Batería y datos: con la pantalla encendida revisa cada minuto (no con el ahorro de '
-                'batería ni sin internet), y también cuando llega un correo, un Yape o un SMS del banco. Con la pantalla '
-                'apagada, cada 30 minutos o más. Cada revisión dura unos segundos.',
+            texto: conAcceso
+                ? 'Batería y datos: con la pantalla encendida revisa cada minuto (no con el ahorro de '
+                    'batería ni sin internet), y también cuando llega un correo, un Yape o un SMS del banco. Con la '
+                    'pantalla apagada, cada 30 minutos o más. Cada revisión dura unos segundos.'
+                : 'Batería y datos: revisa cada 30 minutos o más, y cada revisión dura unos segundos. Para '
+                    'que revise cada minuto con la pantalla encendida, y apenas llega un correo o un Yape, falta '
+                    'el permiso "acceso a notificaciones".',
           ),
+          if (!conAcceso)
+            TextButton.icon(
+              // Lleva a la pantalla que explica qué lee la app con ese permiso, no directo a Android.
+              onPressed: () => context.push('/permisos'),
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Ver el permiso'),
+            ),
           const _Punto(
             icono: Icons.data_usage_outlined,
             texto: 'Internet: solo trae los correos nuevos de Yape y del banco. Sin conexión, no se despierta.',

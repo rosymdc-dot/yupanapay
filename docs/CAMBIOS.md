@@ -4,6 +4,20 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · Los pagos se anotan con la app cerrada, con o sin correo
+
+- Un Yape o un SMS del banco que llega con la app cerrada ahora se anota (y pregunta) aunque
+  no haya correo conectado, su interruptor esté apagado o Gmail haya rechazado la contraseña.
+  Antes esperaba a que abrieras la app.
+- Responder un botón con la app cerrada ya no conecta a Gmail si ese interruptor está apagado.
+- Lo que llega mientras la app ya está revisando se atiende en otra vuelta.
+- Si el acceso a notificaciones vuelve con el celular bloqueado, se tapan los montos.
+- Textos corregidos: sin ese acceso el correo se revisa cada 30 minutos, y el interruptor de la
+  pregunta sigue visible para poder apagarlo.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 641 pasan.
+**No probado:** en el celular.
+
 ## 2026-12-25 · La app ya no deja de abrir tras instalar una versión vieja encima
 
 Si se instalaba una versión anterior sobre la actual y luego otra vez la actual, salía "No

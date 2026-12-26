@@ -154,6 +154,7 @@ class ActividadPrincipal : FlutterFragmentActivity() {
             }
         }
         canalAbierto = canal
+        RevisionPorAviso.alAbrirLaApp()
         alLlegarAviso = { canal.invokeMethod("avisosNuevos", null) }
         ColaDeAvisos.protegerLoGuardado(applicationContext)
 

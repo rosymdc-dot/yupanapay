@@ -3,7 +3,8 @@
 //           Yape o un SMS del banco, o la persona desbloquea el celular. Además, con la pantalla
 //           encendida mira cada minuto. Así no depende solo de la revisión cada 30 minutos, que
 //           algunos celulares (HONOR, Huawei) atrasan, ni de que Gmail avise.
-//           Solo trabaja si "Revisar con la app cerrada" está encendido.
+//           El correo se revisa solo si "Revisar con la app cerrada" está encendido. Un aviso de
+//           pago (Yape o SMS) se anota siempre: para eso no hace falta tener correo.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
@@ -51,6 +52,11 @@ object RevisionPorAviso {
     private val pedidos = TreeSet<Long>()
     private var ultima = 0L
     private var trabajando = false
+
+    /** True si la parte en Dart vio apagados Yape y el banco en Registro automático: un aviso no
+     *  tendría nada que anotar y no vale la pena encender el motor. Solo en memoria: esos
+     *  interruptores se mueven dentro de la app, y al abrirla se olvida. */
+    private var nadaQueAnotar = false
     private var despierto: PowerManager.WakeLock? = null
 
     /** True si la persona encendió "Revisar con la app cerrada" (la tarea está programada). */
@@ -61,10 +67,29 @@ object RevisionPorAviso {
         false
     }
 
-    /** Pide una revisión dentro de [enMs]. Varias peticiones cercanas se juntan en una. */
+    /** La llama el motor sin pantalla. Si la app ya se está abriendo, manda ella. */
+    fun anotarQueNoHayNada() {
+        nadaQueAnotar = ActividadPrincipal.canalAbierto == null
+    }
+
+    /** Se llama al abrir la app: ahí se pueden mover los interruptores. */
+    fun alAbrirLaApp() {
+        nadaQueAnotar = false
+    }
+
+    /** Pide revisar el CORREO dentro de [enMs]: no hace nada si la persona no lo encendió. */
     fun pedir(contexto: Context, enMs: Long = 0L) {
-        val app = contexto.applicationContext
-        if (!encendida(app)) return
+        if (encendida(contexto)) programar(contexto.applicationContext, enMs)
+    }
+
+    /** Pide anotar YA un aviso de pago que está en espera, tenga o no correo la persona. Si el
+     *  correo está apagado, la parte en Dart no lo toca (ver segundo_plano.dart). */
+    fun pedirPorPago(contexto: Context) {
+        if (!nadaQueAnotar) programar(contexto.applicationContext, 0L)
+    }
+
+    /** Varias peticiones cercanas se juntan en una. */
+    private fun programar(app: Context, enMs: Long) {
         if (enMs >= CON_ALARMA_DESDE_MS) return programarAlarma(app, enMs)
         // Espera corta: el procesador sigue despierto hasta que termine (o como mucho esto).
         despertar(app, enMs + DESPIERTO_MAX_MS)
@@ -120,6 +145,8 @@ object RevisionPorAviso {
         pedidos.headSet(ahora, true).clear()
         trabajando = true
         ultima = ahora
+        // Pudo esperar a que terminara otra: se renueva el tiempo despierto, siempre con tope.
+        despertar(app, DESPIERTO_MAX_MS)
         val listo = {
             trabajando = false
             programarSiguiente(app)
