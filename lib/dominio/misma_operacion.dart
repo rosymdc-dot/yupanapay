@@ -84,7 +84,9 @@ bool _deMiBancoAMiYape(CaraDeOperacion salida, CaraDeOperacion llegada) =>
     salida.fuente == FuenteAviso.bancoNacion &&
     salida.tipo == TipoMovimiento.gasto &&
     llegada.formato == FormatoAviso.yapeRecibidoDesdeBanco &&
-    llegada.esMio;
+    llegada.esMio &&
+    // El correo dice a quién se le envió. Si no fui yo, es otro pago del mismo monto.
+    (salida.canal != CanalAviso.correo || salida.esMio);
 
 /// Si uno de los dos no dice su hora, puede ser el mismo pago avisado con retraso. Un aviso
 /// nunca llega antes del pago, así que eso se descarta.

@@ -1,6 +1,7 @@
 // Qué hace: REGISTRA un aviso. Recibe el texto de una notificación, lo pasa por los
 //           lectores y aplica las reglas: si está repetido no hace nada; si no se entiende
-//           lo guarda en "Mensajes que no entendí"; si se entiende crea el movimiento
+//           pero trae un monto lo guarda en "Mensajes que no entendí" (y lo vuelve a leer
+//           cuando la app aprende ese formato); si se entiende crea el movimiento
 //           "por revisar" (marcado "entre mis cuentas" si el dinero viene del dueño), y si
 //           es la otra mitad de una operación ya registrada, los une en uno solo. También
 //           reconoce el correo de un pago con Yape que la persona ya había anotado a mano.
@@ -32,10 +33,12 @@ enum ResultadoAviso {
   /// Ningún lector lo entendió: se guardó en "Mensajes que no entendí".
   noEntendido,
 
-  /// Ningún lector lo entendió y ya estaba guardado: no se hizo nada.
+  /// Ningún lector lo entendió, y ya estaba guardado o la persona ya dijo que uno igual no es
+  /// un pago: no se hizo nada.
   noEntendidoRepetido,
 
-  /// Era un correo que no es de una operación (publicidad, boletines…): se ignoró.
+  /// Era un correo que no es de una operación (publicidad, boletines…), o un aviso sin un monto
+  /// por el cual preguntar: se ignoró.
   ignorado,
 }
 
@@ -51,6 +54,9 @@ class AvisoNoEntendido {
 class RegistradorAvisos {
   RegistradorAvisos(this._bd);
   final BaseDeDatos _bd;
+
+  /// Hasta cuántas letras se guardan de un aviso que no se entendió.
+  static const _largoDelTextoGuardado = 1500;
 
   int _contador = 0;
 
@@ -89,14 +95,24 @@ class RegistradorAvisos {
       if (aviso == null) {
         // Un correo que no es de una operación no interesa: ni se guarda ni se avisa.
         if (esCorreo && !pareceCorreoDeOperacion(texto)) return ResultadoAviso.ignorado;
+        // Y de un aviso, solo si trae un monto por el cual preguntar.
+        if (!esCorreo && !valeLaPenaPreguntar(texto)) return ResultadoAviso.ignorado;
         var limpio = texto.trim();
         // De un correo (que es largo) se guarda solo el comienzo, en una sola línea.
         if (esCorreo) limpio = limpio.replaceAll(RegExp(r'\s+'), ' ');
-        if (limpio.length > 1500) limpio = limpio.substring(0, 1500);
+        if (limpio.length > _largoDelTextoGuardado) limpio = limpio.substring(0, _largoDelTextoGuardado);
+        // ¿La persona ya dijo que este mismo mensaje no es un pago?
+        final noEs = await (_bd.select(_bd.avisos)..where((a) => a.sena.equals(huellaDeNoEsPago(limpio)))).get();
+        if (noEs.isNotEmpty) return ResultadoAviso.noEntendidoRepetido;
+        // Mismo texto: en un correo es el mismo (trae su número de operación). En un aviso, solo
+        // si llegó casi a la vez; con más tiempo pueden ser dos pagos iguales. Si Android vuelve a
+        // listar uno que ya estaba en la barra, trae su mismo id o su misma hora.
         final ya = await (_bd.select(_bd.avisos)
               ..where((a) => a.reconocido.equals(false) & a.textoOriginal.equals(limpio)))
             .get();
-        if (ya.isNotEmpty) return ResultadoAviso.noEntendidoRepetido;
+        if (ya.any((a) => esCorreo || a.recibidoEn.difference(recibidoEn).abs() <= ventanaDeAvisoIgual)) {
+          return ResultadoAviso.noEntendidoRepetido;
+        }
         await _bd.into(_bd.avisos).insert(
               AvisosCompanion.insert(
                 id: _idNuevo('n'),
@@ -113,7 +129,10 @@ class RegistradorAvisos {
       // 3. ¿Es un aviso que ya registramos? (misma seña)
       final sena = senaDeAviso(aviso);
       if (sena != null) {
-        final iguales = await (_bd.select(_bd.avisos)..where((a) => a.sena.equals(sena.texto))).get();
+        // Los avisos anotados por versiones anteriores tienen la seña sin el monto.
+        final iguales = await (_bd.select(_bd.avisos)
+              ..where((a) => a.sena.isIn([sena.texto, senaParaGuardar(aviso)])))
+            .get();
         final vigencia = sena.vigencia;
         final repetido = iguales.any(
           (a) => vigencia == null || a.recibidoEn.difference(recibidoEn).abs() <= vigencia,
@@ -130,7 +149,7 @@ class RegistradorAvisos {
               idAndroid: Value(idAndroid),
               fuente: Value(aviso.fuente),
               formato: Value(aviso.formato),
-              sena: Value(sena?.texto ?? ''),
+              sena: Value(senaParaGuardar(aviso)),
               canal: Value(aviso.formato.canal),
               numeroOperacion: Value(aviso.numeroOperacion),
               operacionEn: Value(aviso.fecha),
@@ -216,9 +235,16 @@ class RegistradorAvisos {
     );
     // Con un día de más a cada lado, por si la persona corrigió la fecha del movimiento.
     const margen = Duration(days: 1);
+    // Si la persona corrigió el monto, el original se busca en los avisos del movimiento.
+    final conEseMontoEnSusAvisos = _bd.selectOnly(_bd.avisos)
+      ..addColumns([_bd.avisos.movimientoId])
+      ..where(
+        _bd.avisos.movimientoId.isNotNull() &
+            Expression.or([for (final forma in senasConMonto(aviso.montoCentimos)) _bd.avisos.sena.like(forma)]),
+      );
     final candidatos = await (_bd.select(_bd.movimientos)
           ..where((m) =>
-              m.montoCentimos.equals(aviso.montoCentimos) &
+              (m.montoCentimos.equals(aviso.montoCentimos) | m.id.isInQuery(conEseMontoEnSusAvisos)) &
               m.fecha.isBetweenValues(
                 fecha.subtract(ventanaDeDuda + margen),
                 fecha.add(ventanaDeDuda + margen),
@@ -232,7 +258,7 @@ class RegistradorAvisos {
       final avisos = await (_bd.select(_bd.avisos)..where((a) => a.movimientoId.equals(candidato.id))).get();
       // Los avisos anteriores a la Fase 3 no guardaron su formato: con ellos no se compara.
       if (avisos.any((a) => a.formato == null || a.fuente == null)) continue;
-      final parecido = compararOperaciones(nueva, [
+      var parecido = compararOperaciones(nueva, [
         for (final a in avisos)
           CaraDeOperacion(
             fuente: a.fuente!,
@@ -247,6 +273,12 @@ class RegistradorAvisos {
             esMio: candidato.entreMisCuentas,
           ),
       ]);
+      // Si solo calza con el monto que corrigió la persona, y sus mensajes decían otro, puede ser
+      // un pago distinto: se pregunta, porque juntarlos borraría un gasto.
+      final montos = avisos.map((a) => montoDeSena(a.sena));
+      if (parecido == Parecido.misma && !montos.any((m) => m == null || m == aviso.montoCentimos)) {
+        parecido = Parecido.dudosa;
+      }
       if (parecido == Parecido.distinta) continue;
       final hallado = (movimiento: candidato, formatos: avisos.map((a) => a.formato).toSet(), parecido: parecido);
       if (parecido == Parecido.misma) return hallado;
@@ -286,21 +318,32 @@ class RegistradorAvisos {
   }
 
   /// Completa un movimiento ya registrado con lo que aporta otro aviso de la misma
-  /// operación. Si la persona ya lo revisó, no se le cambia nada: solo se anota el aviso.
+  /// operación. Si la persona ya lo revisó, solo se aprovecha lo que dice un correo (a quién se
+  /// le envió): su categoría y su nota no se tocan.
   Future<void> _juntar(
     FilaMovimiento movimiento,
     Set<FormatoAviso?> formatos,
     AvisoLeido aviso, {
     required bool esMio,
   }) async {
-    if (!movimiento.porRevisar) return;
+    // El correo del banco es el único que dice a quién se le envió.
+    final dicePersona = aviso.formato.esCorreo && aviso.persona.isNotEmpty;
+    final comercio =
+        dicePersona && movimiento.comercio.isEmpty ? Value(textoAcotado(aviso.persona)) : const Value<String>.absent();
+    if (!movimiento.porRevisar) {
+      await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(movimiento.id))).write(
+        MovimientosCompanion(
+          entreMisCuentas: dicePersona && esMio ? const Value(true) : const Value.absent(),
+          comercio: comercio,
+        ),
+      );
+      return;
+    }
     final entreMisCuentas = movimiento.entreMisCuentas || esMio;
     final fueAYape = formatos.contains(FormatoAviso.yapeRecibidoDesdeBanco) ||
         aviso.formato == FormatoAviso.yapeRecibidoDesdeBanco ||
         aviso.bancoDeDestino.toUpperCase() == 'YAPE' ||
-        movimiento.nota == notaBancoAYape;
-    // El correo del banco es el único que dice a quién se le envió.
-    final dicePersona = aviso.formato.esCorreo && aviso.persona.isNotEmpty;
+        movimiento.nota.startsWith(notaBancoAYape);
     String? nota;
     if (entreMisCuentas) {
       nota = fueAYape ? notaBancoAYape : notaAOtraCuentaMia;
@@ -310,8 +353,8 @@ class RegistradorAvisos {
     await (_bd.update(_bd.movimientos)..where((m) => m.id.equals(movimiento.id))).write(
       MovimientosCompanion(
         entreMisCuentas: Value(entreMisCuentas),
-        nota: nota == null ? const Value.absent() : Value(nota),
-        comercio: dicePersona && movimiento.comercio.isEmpty ? Value(aviso.persona) : const Value.absent(),
+        nota: nota == null ? const Value.absent() : Value(notaSinPerderLoEscrito(nota, [movimiento.nota])),
+        comercio: comercio,
       ),
     );
   }
@@ -330,7 +373,46 @@ class RegistradorAvisos {
     ];
   }
 
-  /// Quita un aviso de "Mensajes que no entendí" (porque ya se anotó a mano o no importa).
+  /// Vuelve a leer los pendientes: una versión nueva de la app puede traer el lector que
+  /// faltaba. Los que ya se entienden salen de la lista y siguen el camino de un aviso normal.
+  /// Devuelve cuántos fueron.
+  Future<int> releerPendientes({String miNombre = ''}) => _bd.transaction(() async {
+        final filas = await (_bd.select(_bd.avisos)
+              ..where((a) => a.reconocido.equals(false) & a.textoOriginal.equals('').not())
+              ..orderBy([(a) => OrderingTerm.asc(a.recibidoEn)]))
+            .get();
+        var leidos = 0;
+        for (final f in filas) {
+          final esCorreo = leerAviso(f.textoOriginal, fuente: f.fuente) == null;
+          // A un correo que se guardó cortado le pueden faltar datos: ese no se vuelve a leer.
+          if (esCorreo && (f.textoOriginal.length >= _largoDelTextoGuardado || leerCorreo(f.textoOriginal) == null)) {
+            continue;
+          }
+          await (_bd.delete(_bd.avisos)..where((a) => a.id.equals(f.id))).go();
+          await procesar(
+            texto: f.textoOriginal,
+            fuente: f.fuente,
+            recibidoEn: f.recibidoEn,
+            idAndroid: f.idAndroid,
+            miNombre: miNombre,
+            esCorreo: esCorreo,
+          );
+          leidos++;
+        }
+        return leidos;
+      });
+
+  /// "No es un pago": sale de la lista y, si vuelve a llegar igual, ya no se pregunta. De su
+  /// texto solo queda una huella que no se puede leer.
+  Future<void> noEsUnPago(String id) => _bd.transaction(() async {
+        final fila = await (_bd.select(_bd.avisos)..where((a) => a.id.equals(id))).getSingleOrNull();
+        if (fila == null || fila.textoOriginal.isEmpty) return;
+        await (_bd.update(_bd.avisos)
+              ..where((a) => a.reconocido.equals(false) & a.textoOriginal.equals(fila.textoOriginal)))
+            .write(AvisosCompanion(textoOriginal: const Value(''), sena: Value(huellaDeNoEsPago(fila.textoOriginal))));
+      });
+
+  /// Quita un aviso de "Mensajes que no entendí" porque ya se anotó a mano.
   /// Se borra su texto, pero se recuerda que ya se procesó para no volver a mostrarlo si
   /// Android lo entrega otra vez.
   Future<void> descartar(String id) =>

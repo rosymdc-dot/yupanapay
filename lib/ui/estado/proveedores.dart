@@ -57,13 +57,19 @@ class MovimientosNotifier extends AsyncNotifier<List<Movimiento>> {
 
   Future<void> editar(Movimiento movimiento) async {
     await _repo.editarMovimiento(movimiento);
+    if (!movimiento.porRevisar) _quitarAviso(movimiento.id);
     await _recargar();
   }
 
   Future<void> eliminar(String id) async {
     await _repo.eliminarMovimiento(id);
+    _quitarAviso(id);
     await _recargar();
   }
+
+  /// Lo que se resolvió en la app ya no se pregunta en la barra. No se espera: la pantalla no
+  /// depende de eso.
+  void _quitarAviso(String id) => unawaited(ref.read(preguntasProvider).quitarAviso(id));
 }
 
 final movimientosProvider =
@@ -127,6 +133,24 @@ class AccionesAvisos {
     return resultado;
   }
 
+  /// Vuelve a leer los "Mensajes que no entendí": una versión nueva de la app puede traer el
+  /// lector que les faltaba. Devuelve cuántos se registraron.
+  Future<int> releerPendientes() async {
+    try {
+      final leidos = await _ref
+          .read(registradorAvisosProvider)
+          .releerPendientes(miNombre: _ref.read(ajustesProvider).nombreCompleto);
+      if (leidos > 0) {
+        _ref.invalidate(movimientosProvider);
+        _ref.invalidate(avisosNoEntendidosProvider);
+      }
+      return leidos;
+    } catch (error) {
+      registrarFalla('No se pudieron volver a leer los mensajes pendientes', error);
+      return 0;
+    }
+  }
+
   bool _recogiendo = false;
   bool _llegaronMas = false;
 
@@ -144,6 +168,7 @@ class AccionesAvisos {
     _recogiendo = true;
     var nuevos = 0;
     var huboCambios = false;
+    var unidos = false;
     try {
       do {
         _llegaronMas = false;
@@ -181,6 +206,7 @@ class AccionesAvisos {
           if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
             nuevos++;
           }
+          if (resultado == ResultadoAviso.unidoConOtro) unidos = true;
         }
         // Solo después de guardarlos se borran de la espera: si algo falla a la mitad, se
         // vuelven a leer la próxima vez y el registrador descarta los que ya tenía.
@@ -195,6 +221,7 @@ class AccionesAvisos {
       _ref.invalidate(movimientosProvider);
       _ref.invalidate(avisosNoEntendidosProvider);
     }
+    if (unidos) await _ref.read(preguntasProvider).quitarLasDeMisCuentas();
     if (nuevos > 0) await _ref.read(preguntasProvider).preguntarPorNuevos();
     return nuevos;
   }
@@ -205,6 +232,8 @@ class AccionesAvisos {
   Future<void> revisarTodo() async {
     await recogerAvisosDelCelular();
     await recogerCorreos(sinEspera: true);
+    // Leer el correo tarda: lo que la persona respondió mientras tanto se anota ahora.
+    await _ref.read(preguntasProvider).anotarRespuestas();
   }
 
   bool _leyendoCorreo = false;
@@ -274,6 +303,7 @@ class AccionesAvisos {
 
     var nuevos = 0;
     var huboCambios = false;
+    var unidos = false;
     try {
       final clave = await _ref.read(almacenClaveCorreoProvider).leer();
       if (clave == null || clave.isEmpty) return null;
@@ -306,6 +336,7 @@ class AccionesAvisos {
                       resultado == ResultadoAviso.registradoEntreMisCuentas) {
                     nuevos++;
                   }
+                  if (resultado == ResultadoAviso.unidoConOtro) unidos = true;
                   if (resultado != null &&
                       resultado != ResultadoAviso.repetido &&
                       resultado != ResultadoAviso.noEntendidoRepetido &&
@@ -342,8 +373,10 @@ class AccionesAvisos {
         _ref.invalidate(movimientosProvider);
         _ref.invalidate(avisosNoEntendidosProvider);
       }
+      // También si la lectura se cortó: lo ya registrado no vuelve a salir como nuevo.
+      if (unidos) await _ref.read(preguntasProvider).quitarLasDeMisCuentas();
+      if (nuevos > 0) await _ref.read(preguntasProvider).preguntarPorNuevos();
     }
-    if (nuevos > 0) await _ref.read(preguntasProvider).preguntarPorNuevos();
     return nuevos;
   }
 

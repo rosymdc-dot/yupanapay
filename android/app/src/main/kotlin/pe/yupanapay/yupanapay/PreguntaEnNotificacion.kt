@@ -1,8 +1,9 @@
 // Qué hace: muestra la pregunta "¿En qué fue?" en una NOTIFICACIÓN con botones de categoría y
-//           un "Escribir…", y recibe la respuesta sin abrir la app. Con el celular bloqueado no
-//           muestra montos ni nombres, aunque Android esté en "mostrar todo el contenido": ahí
-//           solo dice que hay un pago. Las respuestas esperan cifradas hasta que la parte en
-//           Dart las anota con sus reglas (Kotlin no toca la base de datos).
+//           un "Escribir…", recibe la respuesta sin abrir la app y la confirma en el mismo lugar,
+//           con un botón "Corregir". Con el celular bloqueado no muestra montos ni nombres,
+//           aunque Android esté en "mostrar todo el contenido": ahí solo dice que hay un pago (o
+//           nada, si la app no puede enterarse del bloqueo). Las respuestas esperan cifradas
+//           hasta que la parte en Dart las anota con sus reglas (Kotlin no toca la base de datos).
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
@@ -14,6 +15,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -23,6 +25,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -44,6 +47,7 @@ object PreguntaEnNotificacion {
 
     const val EXTRA_MOVIMIENTO = "movimiento"
     const val EXTRA_CATEGORIA = "categoria"
+    const val EXTRA_CORREGIR = "corregir"
     const val CLAVE_TEXTO = "texto"
 
     // Lista de respuestas en espera: privada, cifrada (CifradoLocal) y fuera de las copias.
@@ -80,7 +84,8 @@ object PreguntaEnNotificacion {
 
     /**
      * Muestra una notificación. [datos] viene de Dart: `id` (del movimiento), `titulo`, `texto`,
-     * `silenciosa`, `escribir` (si lleva "Escribir…") y `botones` (lista de {id, nombre}).
+     * `silenciosa`, `escribir` (si lleva "Escribir…"), `botones` (lista de {id, nombre}) y
+     * `confirmacion` (cómo quedó lo respondido: lleva "Corregir").
      */
     fun mostrar(contexto: Context, datos: Map<*, *>) {
         if (!puedeNotificar(contexto)) return
@@ -88,15 +93,26 @@ object PreguntaEnNotificacion {
         crearCanales(app)
         val id = datos["id"] as? String ?: return
         val silenciosa = datos["silenciosa"] == true
+        val confirmacion = datos["confirmacion"] == true
+        val pregunta = datos["escribir"] == true
+        val seTapaAlBloquear = lectorActivo(app)
+        val texto = datos["texto"] as? String ?: ""
         val canal = if (silenciosa) CANAL_ANOTADOS else CANAL_PREGUNTAS
         val abrirApp = app.packageManager.getLaunchIntentForPackage(app.packageName)?.let {
             PendingIntent.getActivity(app, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        // Lo que se ve con el celular bloqueado: sin monto, sin nombres, sin botones.
+        // Lo que se ve con el celular bloqueado: sin monto, sin nombres, sin botones. El texto es
+        // fijo a propósito: nada de lo que manda Dart llega a la pantalla bloqueada.
         val generica = constructor(app, canal)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle("YupanaPay")
-            .setContentText(if (silenciosa) "Se anotó un pago" else "Tienes un pago por revisar")
+            .setContentText(
+                when {
+                    confirmacion -> "Anotado"
+                    silenciosa && !pregunta -> "Se anotó un pago"
+                    else -> "Tienes un pago por revisar"
+                },
+            )
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
@@ -106,8 +122,10 @@ object PreguntaEnNotificacion {
         val notificacion = constructor(app, canal)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(datos["titulo"] as? String ?: "")
-            .setContentText(datos["texto"] as? String ?: "")
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentText(texto)
+            .setStyle(Notification.BigTextStyle().bigText(texto))
+            // Sin el lector nadie la taparía al bloquear: entonces no sale en la pantalla bloqueada.
+            .setVisibility(if (seTapaAlBloquear) Notification.VISIBILITY_PRIVATE else Notification.VISIBILITY_SECRET)
             .setPublicVersion(publica)
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
@@ -127,9 +145,10 @@ object PreguntaEnNotificacion {
             )
             notificacion.addAction(Notification.Action.Builder(null as Icon?, mapa["nombre"] as? String ?: "", alTocar).build())
         }
-        if (datos["escribir"] == true) notificacion.addAction(accionEscribir(app, id))
+        if (pregunta) notificacion.addAction(accionEscribir(app, id))
+        if (confirmacion) notificacion.addAction(accionCorregir(app, id))
         val completa = notificacion.build()
-        if (aLaVista(app)) {
+        if (!seTapaAlBloquear || aLaVista(app)) {
             completas.remove(id)
             administrador(app).notify(id, NUMERO, completa)
         } else {
@@ -164,6 +183,36 @@ object PreguntaEnNotificacion {
         val accion = Notification.Action.Builder(null as Icon?, "Escribir…", alEscribir).addRemoteInput(campo)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) accion.setAuthenticationRequired(true)
         return accion.build()
+    }
+
+    /** "Corregir": el pago vuelve a "por revisar" y se pregunta otra vez. */
+    private fun accionCorregir(app: Context, id: String): Notification.Action {
+        val intento = Intent(app, RespuestaDeNotificacion::class.java)
+            .setData(Uri.parse("yupanapay://corregir/" + Uri.encode(id)))
+            .putExtra(EXTRA_MOVIMIENTO, id)
+            .putExtra(EXTRA_CORREGIR, true)
+        val alTocar = PendingIntent.getBroadcast(
+            app, 0, intento,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return Notification.Action.Builder(null as Icon?, "Corregir", alTocar).build()
+    }
+
+    /**
+     * Mientras Dart anota la respuesta: sin botones, para que un segundo toque no mande otra. La
+     * confirmación la reemplaza en el mismo lugar, y por eso tampoco vuelve a sonar.
+     */
+    fun mostrarAnotando(contexto: Context, id: String) = mostrar(
+        contexto,
+        mapOf("id" to id, "titulo" to "Respuesta recibida", "texto" to "Se está anotando…", "silenciosa" to true),
+    )
+
+    /** True si la persona dio el "acceso a notificaciones". Con él, ServicioNotificaciones se
+     *  entera de que la pantalla se apagó y tapa los detalles. */
+    private fun lectorActivo(app: Context): Boolean {
+        val activos = Settings.Secure.getString(app.contentResolver, "enabled_notification_listeners") ?: return false
+        val nuestro = ComponentName(app, ServicioNotificaciones::class.java)
+        return activos.split(":").any { ComponentName.unflattenFromString(it) == nuestro }
     }
 
     private fun constructor(app: Context, canal: String): Notification.Builder =
@@ -223,14 +272,21 @@ object PreguntaEnNotificacion {
     // ── Respuestas en espera ──
 
     @Synchronized
-    fun guardarRespuesta(contexto: Context, movimiento: String, categoria: String?, texto: String?) {
+    fun guardarRespuesta(
+        contexto: Context,
+        movimiento: String,
+        categoria: String?,
+        texto: String?,
+        corregir: Boolean,
+    ) {
         val lista = leerJson(contexto)
         lista.put(
             JSONObject()
                 .put("id", "r${System.nanoTime()}")
                 .put("movimiento", movimiento)
                 .put("categoria", categoria ?: "")
-                .put("texto", texto ?: ""),
+                .put("texto", texto ?: "")
+                .put("corregir", if (corregir) "1" else ""),
         )
         while (lista.length() > MAXIMO) lista.remove(0)
         guardarJson(contexto, lista)
@@ -246,6 +302,7 @@ object PreguntaEnNotificacion {
                 "movimiento" to r.optString("movimiento"),
                 "categoria" to r.optString("categoria"),
                 "texto" to r.optString("texto"),
+                "corregir" to r.optString("corregir"),
             )
         }
     }
@@ -290,12 +347,24 @@ class RespuestaDeNotificacion : BroadcastReceiver() {
         val categoria = intent.getStringExtra(PreguntaEnNotificacion.EXTRA_CATEGORIA)
         val texto = RemoteInput.getResultsFromIntent(intent)
             ?.getCharSequence(PreguntaEnNotificacion.CLAVE_TEXTO)?.toString()?.trim()?.take(200)
-        if (categoria.isNullOrEmpty() && texto.isNullOrEmpty()) return
+        val corregir = intent.getBooleanExtra(PreguntaEnNotificacion.EXTRA_CORREGIR, false)
+        if (!corregir && categoria.isNullOrEmpty() && texto.isNullOrEmpty()) return
         val app = contexto.applicationContext
-        PreguntaEnNotificacion.guardarRespuesta(app, movimiento, categoria, texto)
-        PreguntaEnNotificacion.quitar(app, movimiento)
+        PreguntaEnNotificacion.guardarRespuesta(app, movimiento, categoria, texto, corregir)
+        // Si no se pudo guardar (falló el cifrado), nadie la va a confirmar.
+        val guardada = PreguntaEnNotificacion.leerRespuestas(app).any { it["movimiento"] == movimiento }
+        if (guardada) PreguntaEnNotificacion.mostrarAnotando(app, movimiento) else PreguntaEnNotificacion.quitar(app, movimiento)
         // La parte en Dart la anota: la app viva lo hace ella misma; si no, el motor sin pantalla.
         val appAbierta = ActividadPrincipal.canalAbierto
-        if (appAbierta != null) appAbierta.invokeMethod("revisarTodo", null) else MotorSinPantalla.trabajar(app) {}
+        if (appAbierta != null) {
+            appAbierta.invokeMethod("revisarTodo", null)
+        } else {
+            MotorSinPantalla.trabajar(app) {
+                // Si el motor ya estaba terminando otra revisión, esta respuesta no la vio: va otra
+                // vuelta, una sola.
+                val falta = PreguntaEnNotificacion.leerRespuestas(app).isNotEmpty()
+                if (falta && ActividadPrincipal.canalAbierto == null) MotorSinPantalla.trabajar(app) {}
+            }
+        }
     }
 }

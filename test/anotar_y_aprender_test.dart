@@ -3,8 +3,10 @@
 //           anotar, la app propone la categoría y aprende solo de las que toca la persona.
 //           Los mensajes, nombres y montos son inventados.
 // Lenguaje: Dart (flutter_test + Drift).
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -133,17 +135,58 @@ void main() {
       await esperar(tester);
       expect(await movimientos(tester), isEmpty);
       expect(await pendientes(tester), 0);
+      // La misma promoción, otro día, ya no pregunta.
+      await deVerdad(
+        tester,
+        () => app.read(registradorAvisosProvider).procesar(
+              texto: 'Promo inventada: gana hasta S/ 500 este mes',
+              recibidoEn: DateTime.now().add(const Duration(days: 1)),
+              idAndroid: 'otro',
+            ),
+      );
+      expect(await pendientes(tester), 0);
+    });
+
+    testWidgets('al abrir, lo que la app ya sabe leer sale de la lista y queda anotado', (tester) async {
+      await deVerdad(
+        tester,
+        () => bd.into(bd.avisos).insert(AvisosCompanion.insert(
+              id: 'viejo',
+              textoOriginal: const Value('Yape! LUIS PEREZ te envió un pago por S/ 4.00'),
+              recibidoEn: DateTime(2026, 12, 1),
+              reconocido: false,
+            )),
+      );
+      await abrir(tester, const MensajesNoEntendidosPantalla());
+      expect(find.text('Nada pendiente'), findsOneWidget);
+      expect(find.textContaining('ya sabe leer'), findsOneWidget);
+      expect((await movimientos(tester)).single.montoCentimos, 400);
+    });
+
+    testWidgets('"Copiar" tapa los números y pide cambiar los nombres', (tester) async {
+      String? copiado;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (llamada) async {
+        if (llamada.method == 'Clipboard.setData') copiado = (llamada.arguments as Map)['text'] as String;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await llega(tester, 'Abono inventado por S/ 80.00 a la cuenta 12345678');
+      await abrir(tester, const MensajesNoEntendidosPantalla());
+      await tester.tap(find.text('Copiar'));
+      await esperar(tester);
+      expect(copiado, 'Abono inventado por S/ 80.00 a la cuenta XXXXXXXX');
+      expect(find.textContaining('Cambia los nombres antes de compartir'), findsOneWidget);
     });
 
     testWidgets('con dos montos la lista no propone ninguno', (tester) async {
-      await llega(tester, 'Promo inventada: gana S/ 50.00 o S/ 20.00 este mes');
+      await llega(tester, 'Compra inventada por S/ 20.00 y comisión S/ 1.00');
       await abrir(tester, const MensajesNoEntendidosPantalla());
       expect(find.text('¿Qué fue?'), findsOneWidget);
       expect(find.textContaining('Encontré'), findsNothing);
     });
 
     testWidgets('con varios montos avisa, y sin monto deja el campo vacío', (tester) async {
-      await llega(tester, 'Compra inventada S/ 12.00 y cargo S/ 30.00');
+      await llega(tester, 'Compra inventada S/ 30.00 y comisión S/ 12.00');
       await abrir(tester, const MensajesNoEntendidosPantalla());
       await tester.tap(find.text('Gasté'));
       await esperar(tester);

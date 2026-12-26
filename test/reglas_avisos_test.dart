@@ -3,6 +3,7 @@
 //           notificación de Yape de un mismo envío, y guardar aparte lo que no se entiende.
 //           Los mensajes tienen el formato real; los nombres son inventados.
 // Lenguaje: Dart (flutter_test + Drift).
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yupanapay/datos/base_de_datos/base_de_datos.dart';
@@ -29,6 +30,15 @@ const _bnEnviada53 = 'Efectuaste un(a) Transf. a Contacto en/via  Banca Movil de
     'Si no reconoces la oper. llama al 5192000 Anexo 93120';
 
 void main() {
+  test('el monto del mensaje se saca de su seña guardada, y de una seña sin monto no se inventa', () {
+    expect(montoDeSena('bn-enviada|400|2026-11-15T12:54:04.000'), 400);
+    expect(montoDeSena('yape-codigo|LUIS PER*|2210|556'), 2210);
+    expect(montoDeSena('correoBnTransferenciaEnviada|0796851|monto=400'), 400);
+    expect(montoDeSena('|monto=2400'), 2400);
+    expect(montoDeSena('correoBnTransferenciaEnviada|0796851'), isNull);
+    expect(montoDeSena(null), isNull);
+  });
+
   group('¿Es mi nombre?', () {
     test('lo reconoce aunque el banco lo escriba distinto', () {
       expect(esMiNombre('ANA LUCIA TORRES RUIZ', _yo), isTrue);
@@ -43,6 +53,12 @@ void main() {
       expect(esMiNombre('ANA PEREZ', _yo), isFalse);
       expect(esMiNombre('Mateo Tor*', _yo), isFalse);
       expect(esMiNombre('ANA LUCIA TORRES RUIZ GOMEZ', _yo), isFalse);
+    });
+
+    test('el banco corta el nombre a 30 letras: la última palabra puede quedar en dos', () {
+      const largo = 'Ana Marcela Fernanda Torres Bravo';
+      expect(esMiNombre('ANA MARCELA FERNANDA TORRES BR', largo), isTrue);
+      expect(esMiNombre('ANA TORRES BR', largo), isFalse, reason: 'un nombre corto no viene cortado');
     });
 
     test('con una sola palabra no alcanza, y sin mi nombre guardado nunca coincide', () {
@@ -225,6 +241,83 @@ void main() {
         await llega(raro);
         expect(await llega(raro), ResultadoAviso.noEntendidoRepetido);
         expect((await registrador.noEntendidos()).length, 1);
+      });
+
+      test('solo se guarda si trae un monto; una promoción con dos no pregunta', () async {
+        for (final texto in [
+          '¡Yapea y gana premios esta semana!',
+          'Promo inventada: gana S/ 50.00 o S/ 20.00 este mes',
+          'Promo inventada sin comisión: gana S/ 50 o S/ 20',
+          'Promo inventada: envía a S/ 0',
+        ]) {
+          expect(await llega(texto), ResultadoAviso.ignorado, reason: texto);
+        }
+        expect(await bd.select(bd.avisos).get(), isEmpty);
+      });
+
+      test('un pago con saldo, comisión o descuento no se pierde aunque traiga dos montos', () async {
+        final textos = [
+          'Compra inventada por S/ 20.00. Saldo disponible S/ 480.00',
+          'Retiro inventado de S/ 50.00, comisión S/ 3.50',
+          'Pagaste S/ 20.00 con un descuento de S/ 5.00',
+          'Compra inventada por S/ 20,50',
+        ];
+        for (final texto in textos) {
+          expect(await llega(texto), ResultadoAviso.noEntendido, reason: texto);
+        }
+        expect(await registrador.noEntendidos(), hasLength(textos.length));
+      });
+
+      test('dos pagos iguales separados por más de unos minutos quedan los dos', () async {
+        await llega(raro, idAndroid: 'n1');
+        // Android lo vuelve a listar al reconectar: con el mismo id, o con otro id y la misma hora.
+        expect(await llega(raro, idAndroid: 'n1'), ResultadoAviso.repetido);
+        expect(await llega(raro, idAndroid: 'n1-otra-vez'), ResultadoAviso.noEntendidoRepetido);
+        final despues = llegada.add(const Duration(minutes: 20));
+        expect(await llega(raro, idAndroid: 'n2', cuando: despues), ResultadoAviso.noEntendido);
+        expect(await llega(raro, idAndroid: 'n1', cuando: despues), ResultadoAviso.repetido);
+        expect(await registrador.noEntendidos(), hasLength(2));
+      });
+
+      test('"No es un pago" se recuerda aunque llegue con otro id, sin guardar su texto', () async {
+        await llega(raro, idAndroid: 'n1');
+        await registrador.noEsUnPago((await registrador.noEntendidos()).single.id);
+        final despues = llegada.add(const Duration(days: 2));
+        expect(await llega(raro, idAndroid: 'n2', cuando: despues), ResultadoAviso.noEntendidoRepetido);
+        expect(await registrador.noEntendidos(), isEmpty);
+        final fila = (await bd.select(bd.avisos).get()).single;
+        expect(fila.textoOriginal, isEmpty);
+        expect(fila.sena, isNot(contains('50.00')));
+      });
+
+      test('lo que se anotó con Guardar, si vuelve a pasar otro día, sí se pregunta', () async {
+        await llega(raro, idAndroid: 'n1');
+        await registrador.descartar((await registrador.noEntendidos()).single.id);
+        final despues = llegada.add(const Duration(days: 2));
+        expect(await llega(raro, idAndroid: 'n2', cuando: despues), ResultadoAviso.noEntendido);
+      });
+
+      test('cuando ya existe el lector, el pendiente se registra y sale de la lista', () async {
+        // Como si una versión anterior no los hubiera sabido leer.
+        await llega(raro, idAndroid: 'n0');
+        for (final (i, texto) in [_yapeDeOtro, _bnRecibidaMia].indexed) {
+          await bd.into(bd.avisos).insert(AvisosCompanion.insert(
+                id: 'viejo$i',
+                idAndroid: Value('a$i'),
+                textoOriginal: Value(texto),
+                recibidoEn: llegada,
+                reconocido: false,
+              ));
+        }
+        expect(await registrador.releerPendientes(miNombre: _yo), 2);
+        expect((await registrador.noEntendidos()).single.texto, raro);
+        final lista = await movimientos();
+        expect(lista.map((m) => m.montoCentimos), unorderedEquals([2210, 2400]));
+        expect(lista.every((m) => m.porRevisar), isTrue);
+        expect(lista.singleWhere((m) => m.montoCentimos == 2400).entreMisCuentas, isTrue);
+        // No se registran otra vez: ni al releer ni si Android los vuelve a entregar.
+        expect(await registrador.releerPendientes(miNombre: _yo), 0);
+        expect(await llega(_bnRecibidaMia, idAndroid: 'a1'), ResultadoAviso.repetido);
       });
 
       test('al descartarlo sale de la lista y Android no lo puede volver a meter', () async {

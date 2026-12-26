@@ -171,6 +171,7 @@ Carpeta: `test/`
 | `antifatiga_test.dart` | PRUEBAS de cuándo preguntar y cuándo no. |
 | `calendario_ciclo_test.dart` | PRUEBAS de las fechas del ciclo. |
 | `pregunta_en_notificacion_test.dart` | PRUEBAS de la pregunta en la notificación: cuándo se pregunta y cómo se anota la respuesta. |
+| `respuesta_escrita_test.dart` | PRUEBAS de lo que se escribe al responder la notificación: categoría y corrección del monto. |
 | `ciclo_test.dart` | PRUEBAS del cálculo del saldo diario. |
 | `ciclo_pantallas_test.dart` | PRUEBAS de las pantallas del ciclo, con la fecha congelada. |
 | `repositorio_ciclo_test.dart` | PRUEBAS de guardar el ciclo y las reservas. |

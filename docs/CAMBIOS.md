@@ -4,6 +4,34 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · Repaso de las tarjetas 24, 25, 27 y 28: fallos corregidos
+
+**Pagos repetidos (UPCH-24)**
+- Lo escrito en la notificación ya no se borra al llegar el correo o el Yape del mismo pago.
+- Plata propia que llega de otro banco ya no se junta con otro pago del mismo monto (antes el
+  gasto se perdía).
+- Un envío al propio Yape queda "entre mis cuentas" aunque ya se haya revisado.
+- Corregir un monto no hace que la otra copia del pago cree un gasto nuevo, y si hay duda
+  pregunta "¿Es el mismo pago?".
+
+**Notificación (UPCH-27)**
+- Escribir "18.50 almuerzo" corrige el monto.
+- Al responder sale una confirmación con la categoría, "Te quedan S/ X por día" y "Corregir".
+- Bloqueado dice solo "Anotado"; sin el acceso a notificaciones no sale en la pantalla bloqueada.
+- Revisar o borrar en la app quita su aviso.
+
+**Clasificador (UPCH-25)**
+- Los ingresos ya no confunden lo aprendido de los gastos, "papá" ya no es "papa", el nombre del
+  negocio sugiere categoría y "comida con Ana" se entiende. Tres pagos seguidos: un solo resumen.
+
+**Mensajes que no entendí (UPCH-28)**
+- Solo se preguntan avisos con un monto claro, o que hablen de saldo o comisión. "No es" no vuelve
+  a preguntar. Al abrir la app se releen los pendientes.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 701 pasan, APK arm64
+compila.
+**No probado:** en el celular.
+
 ## 2026-12-25 · Los pagos se anotan con la app cerrada, con o sin correo
 
 - Un Yape o un SMS del banco que llega con la app cerrada ahora se anota (y pregunta) aunque

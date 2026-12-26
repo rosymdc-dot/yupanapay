@@ -76,7 +76,9 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] Recorrer en un celular el saldo por ciclo: empezar, apartar y pagar (HONOR, 20 dic 2026).
 - [x] En el celular: confirmar un depósito (también adelantado), deshacer el pago de una reserva y cambiar la fecha.
 - [ ] En el celular, con avisos reales: un pago que llegue por SMS y correo queda una sola vez, y la
-      pregunta "¿Es el mismo pago?" (UPCH-24).
+      pregunta "¿Es el mismo pago?" (UPCH-24). También que corregir el monto antes del correo no duplique.
+- [ ] Idea, por decidir (UPCH-24): anotar a mano después del correo puede duplicar; sin nombre
+      completo, un envío al propio Yape queda como gasto e ingreso.
 - [x] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
 - [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
@@ -85,11 +87,16 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [~] UPCH-27 · La pregunta en la notificación. 23 dic, probada en el HONOR con pagos reales: botones,
       "Escribir…" y de noche. En la pantalla bloqueada sale con el permiso "Pantalla de bloqueo" de
       HONOR activado y dice solo "Tienes un pago por revisar"; al desbloquear vuelven los botones
-      (25 dic). Falta responder con la app cerrada.
+      (25 dic). Falta ver en el celular la confirmación con "Corregir", que bloqueado diga solo
+      "Anotado" y responder con la app cerrada.
+- [ ] UPCH-27 · Si Android cierra la app con el celular bloqueado, los botones no vuelven al
+      desbloquear (el pago queda por revisar).
+- [ ] UPCH-25 · En el celular: tres pagos en 2 minutos dejan un solo resumen.
 - [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
       todos los correos.
 - [~] UPCH-29 · En el HONOR la tarea del correo solo corre con internet (25 dic). Falta un pago
       que llegue solo por la revisión de cada minuto (sin que Gmail avise) y la batería de un día.
+- [ ] UPCH-29 · Con el correo apagado y la app cerrada, un Yape o SMS se anota y pregunta.
 - [x] Anotar un gasto a mano, borrarlo y abrir los ajustes de avisos desde la app (HONOR, 23 dic).
 - [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
       Pide una notificación fija, más batería y un permiso nuevo.

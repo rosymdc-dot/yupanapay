@@ -25,6 +25,7 @@ class _Puente extends Fake implements PuenteAvisos {
   final paginas = <PaginaDeGoogle>[];
   final espera = <AvisoEnEspera>[];
   final respuestas = <RespuestaEnNotificacion>[];
+  final barra = <String, PreguntaDeGasto>{};
   bool permiso = false;
 
   @override
@@ -48,7 +49,11 @@ class _Puente extends Fake implements PuenteAvisos {
   @override
   Future<void> quitarRespuestas(List<String> ids) async => respuestas.removeWhere((r) => ids.contains(r.id));
   @override
-  Future<bool> puedeNotificar() async => false;
+  Future<bool> puedeNotificar() async => true;
+  @override
+  Future<void> mostrarPregunta(PreguntaDeGasto pregunta) async => barra[pregunta.id] = pregunta;
+  @override
+  Future<void> quitarPregunta(String id) async => barra.remove(id);
 }
 
 class _Gmail implements ClienteCorreo {
@@ -165,6 +170,37 @@ void main() {
     );
     await revisarCon(bd, puente, mas: correo());
     expect((await bd.select(bd.movimientos).get()).single.porRevisar, isFalse);
+    expect(puente.respuestas, isEmpty);
+    expect(gmail.veces, 0);
+  });
+
+  test('con la app cerrada: pregunta por el SMS, anota lo escrito, lo confirma y deja corregir', () async {
+    await RepositorioPreferencias(bd).guardar(const Ajustes(preguntarEnNotificacion: true).paraGuardar());
+    final ahora = DateTime.now();
+    String n(int valor) => '$valor'.padLeft(2, '0');
+    puente.espera.add(AvisoEnEspera(
+      id: 's1',
+      fuente: FuenteAviso.bancoNacion,
+      titulo: '20705',
+      texto: 'Efectuaste un(a) Transf. a Contacto en/via  Banca Movil de S/ 12.50 el '
+          '${n(ahora.day)}/${n(ahora.month)}/${ahora.year} ${n(ahora.hour)}:${n(ahora.minute)}:${n(ahora.second)}. '
+          'Si no reconoces la oper. llama al 5192000 Anexo 93120',
+      recibidoEn: ahora,
+    ));
+    await revisarCon(bd, puente, mas: correo());
+    final id = (await bd.select(bd.movimientos).get()).single.id;
+    expect(puente.barra[id]!.titulo, '¿En qué fue?');
+
+    puente.respuestas.add(RespuestaEnNotificacion(id: 'r1', movimientoId: id, texto: '18.50 almuerzo'));
+    await revisarCon(bd, puente, mas: correo());
+    expect(puente.barra[id]!.titulo, 'Anotado en Comida');
+    expect(puente.barra[id]!.confirmacion, isTrue);
+    expect((await bd.select(bd.movimientos).get()).single.montoCentimos, 1850);
+
+    puente.respuestas.add(RespuestaEnNotificacion(id: 'r2', movimientoId: id, corregir: true));
+    await revisarCon(bd, puente, mas: correo());
+    expect(puente.barra[id]!.titulo, '¿En qué fue?');
+    expect(puente.barra[id]!.botones.map((b) => b.id), isNot(contains('comida')));
     expect(puente.respuestas, isEmpty);
     expect(gmail.veces, 0);
   });

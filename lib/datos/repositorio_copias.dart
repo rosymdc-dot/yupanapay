@@ -22,7 +22,8 @@ class RepositorioCopias {
   Future<void> sonDos(String copiaId) => _cambiar(copiaId, const MovimientosCompanion(posibleCopiaDe: Value(null)));
 
   /// "Es el mismo": queda uno solo. Se conserva el que la persona ya revisó (con su categoría);
-  /// si ninguno o los dos lo están, el primero que se anotó.
+  /// si ninguno o los dos lo están, aquel en el que escribió algo desde la notificación, y si no,
+  /// el primero que se anotó.
   Future<void> unir(String copiaId) => _bd.transaction(() async {
         final copia = await _leer(copiaId);
         final originalId = copia?.posibleCopiaDe;
@@ -30,7 +31,8 @@ class RepositorioCopias {
         final original = await _leer(originalId);
         if (original == null) return sonDos(copiaId);
 
-        final seQuedaLaCopia = original.porRevisar && !copia.porRevisar;
+        final soloEscribioEnLaCopia = loEscritoEn(original.nota).isEmpty && loEscritoEn(copia.nota).isNotEmpty;
+        final seQuedaLaCopia = original.porRevisar && (!copia.porRevisar || soloEscribioEnLaCopia);
         final queda = seQuedaLaCopia ? copia : original;
         final sale = seQuedaLaCopia ? original : copia;
 
@@ -48,6 +50,11 @@ class RepositorioCopias {
         final entreMisCuentas = queda.entreMisCuentas || sale.entreMisCuentas || queda.tipo != sale.tipo;
         // El banco sabe mejor por dónde salió la plata que lo anotado a mano.
         final delBanco = queda.origen == OrigenDato.manual && sale.origen != OrigenDato.manual;
+        final nota = queda.tipo != sale.tipo && queda.porRevisar
+            ? notaBancoAYape
+            : queda.nota.isEmpty
+                ? sale.nota
+                : queda.nota;
         await _cambiar(
           queda.id,
           MovimientosCompanion(
@@ -57,11 +64,7 @@ class RepositorioCopias {
             metodo: delBanco ? Value(sale.metodo) : const Value.absent(),
             banco: delBanco ? Value(sale.banco) : const Value.absent(),
             comercio: queda.comercio.isEmpty ? Value(sale.comercio) : const Value.absent(),
-            nota: queda.tipo != sale.tipo && queda.porRevisar
-                ? const Value(notaBancoAYape)
-                : queda.nota.isEmpty
-                    ? Value(sale.nota)
-                    : const Value.absent(),
+            nota: Value(notaSinPerderLoEscrito(nota, [queda.nota, sale.nota])),
           ),
         );
       });

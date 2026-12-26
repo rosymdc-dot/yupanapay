@@ -363,6 +363,38 @@ void main() {
     });
   });
 
+  group('Lo aprendido de ingresos no se mezcla con los gastos', () {
+    test('que la misma persona me pague no corta lo aprendido de lo que le compro', () {
+      final elegidas = ['comida', 'comida', 'propina', 'comida'];
+      final clasificador = _con({}, correcciones: _elige(elegidas, nombre: 'Rosa D.'));
+      expect(clasificador.clasificar(nombre: 'Rosa D.').segura?.categoriaId, 'comida');
+    });
+
+    test('ni quita firmeza a una palabra, ni impide proponerla', () {
+      final elegidas = ['comida', 'comida', 'comida', 'propina'];
+      final clasificador = _con({'recarga': 'hogar'}, correcciones: _elige(elegidas, texto: 'recarga alfajor'));
+      expect(clasificador.clasificar(texto: 'recarga').mejor?.motivo, contains('las últimas 3 veces'));
+      expect(clasificador.palabrasPorAprobar().single.palabra, 'alfajor');
+    });
+  });
+
+  group('El papá y la papa', () {
+    final clasificador = Clasificador(categoriasDisponibles: _deGasto);
+    String? categoria(String texto) => clasificador.clasificar(texto: texto).mejor?.categoriaId;
+
+    test('la de comer es Comida', () {
+      for (final texto in ['papa rellena', 'papas fritas', 'un kilo de papa', 'PAPAS']) {
+        expect(categoria(texto), 'comida', reason: texto);
+      }
+    });
+
+    test('el papá es Otros, con tilde o diciendo "mi"', () {
+      for (final texto in ['papá', 'PAPÁ', 'para mi papá', 'para mi papa', 'mis papás', 'papa\u0301']) {
+        expect(categoria(texto), 'otros', reason: texto);
+      }
+    });
+  });
+
   group('Memoria por palabra', () {
     Clasificacion recarga(List<String> elegidas) =>
         _con({'recarga': 'hogar', 'juego': 'ocio'}, correcciones: _elige(elegidas, texto: 'recarga'))

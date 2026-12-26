@@ -69,13 +69,15 @@ class Clasificador {
   /// [reglas]: todas las que valen; si no se indican, las iniciales. Si dos hablan de la misma
   /// palabra vale la última, así que las de la persona van después de las iniciales.
   ///
-  /// [correcciones]: todo lo que la persona eligió, en cualquier orden.
+  /// [correcciones]: todo lo que la persona eligió, en cualquier orden. Las de categorías que
+  /// no están en [categoriasDisponibles] (una borrada, o de ingreso si esto es un gasto) no se
+  /// miran: que Rosa me devuelva plata no dice nada de lo que le compro.
   Clasificador({
     required Iterable<String> categoriasDisponibles,
     Iterable<ReglaDePalabra>? reglas,
     Iterable<Correccion> correcciones = const [],
-  })  : _disponibles = categoriasDisponibles.toSet().toList(),
-        _correcciones = correcciones.toList() {
+  }) : _disponibles = categoriasDisponibles.toSet().toList() {
+    _correcciones = correcciones.where((c) => _disponibles.contains(c.categoriaId)).toList();
     final porPatron = <String, _Regla>{};
     for (final regla in reglas ?? reglasIniciales) {
       final palabras = palabrasUtiles(regla.palabra);
@@ -109,7 +111,7 @@ class Clasificador {
   }
 
   final List<String> _disponibles;
-  final List<Correccion> _correcciones;
+  late final List<Correccion> _correcciones;
   final _vocabulario = <String>{};
   late final List<_Regla> _reglas;
   late final List<({String? nombre, String frase, String categoriaId})> _historia;
@@ -168,17 +170,15 @@ class Clasificador {
       }.take(cuantas).toList();
 
   /// Palabras nuevas que se le pueden ofrecer a la persona como regla (ver [palabrasPropuestas]).
-  List<PalabraPropuesta> palabrasPorAprobar() => palabrasPropuestas(_correcciones, yaConocidas: _vocabulario)
-      .where((p) => _disponibles.contains(p.categoriaId))
-      .toList();
+  List<PalabraPropuesta> palabrasPorAprobar() => palabrasPropuestas(_correcciones, yaConocidas: _vocabulario);
 
   Aprendido? _aprendidoDelNombre(String? nombre) {
     final buscado = normalizarNombre(nombre);
     if (buscado == null) return null;
-    return _siExiste(aprenderDe([
+    return aprenderDe([
       for (final c in _historia)
         if (c.nombre == buscado) c.categoriaId,
-    ]));
+    ]);
   }
 
   Iterable<Propuesta> _porPalabras(String frase) sync* {
@@ -208,10 +208,10 @@ class Clasificador {
 
   /// La categoría que la persona prefiere para la palabra de [regla], si no es la de la regla.
   Aprendido? _correccionDe(_Regla regla) {
-    final aprendido = _siExiste(aprenderDe([
+    final aprendido = aprenderDe([
       for (final c in _historia)
         if (regla.estaEn(c.frase) && !_loExplicaOtra(regla, c.frase, c.categoriaId)) c.categoriaId,
-    ]));
+    ]);
     return aprendido?.categoriaId == regla.categoriaId ? null : aprendido;
   }
 
@@ -219,10 +219,6 @@ class Clasificador {
   /// parque" → Comida, la razón es "almuerzo"; "parque" no tiene por qué dejar de ser Ocio.
   bool _loExplicaOtra(_Regla regla, String frase, String elegida) =>
       regla.categoriaId != elegida && _reglas.any((r) => r.categoriaId == elegida && r.estaEn(frase));
-
-  /// Descarta lo aprendido sobre una categoría que la persona ya borró.
-  Aprendido? _siExiste(Aprendido? aprendido) =>
-      _disponibles.contains(aprendido?.categoriaId) ? aprendido : null;
 
   /// Las palabras útiles de [texto] entre espacios, listas para buscar una regla dentro.
   String _frase(String? texto, {String? sinLasDe}) {

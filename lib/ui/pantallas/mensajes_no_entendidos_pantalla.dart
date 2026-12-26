@@ -1,4 +1,5 @@
-// Qué hace: pantalla "MENSAJES QUE NO ENTENDÍ". Lista los avisos de Yape o del banco que
+// Qué hace: pantalla "MENSAJES QUE NO ENTENDÍ". Al abrirse vuelve a leer los pendientes, por si
+//           la app ya aprendió su formato. Lista los avisos de Yape o del banco que
 //           la app no supo leer y pregunta "¿Gasté, recibí o no es?". Si encuentra un monto, lo
 //           deja listo para confirmarlo. También permite copiar el texto, para pedir que se
 //           agregue ese formato.
@@ -22,11 +23,29 @@ import '../componentes/tarjeta.dart';
 import '../estado/proveedores.dart';
 import 'agregar_movimiento_pantalla.dart' show AvisoPorAnotar;
 
-class MensajesNoEntendidosPantalla extends ConsumerWidget {
+class MensajesNoEntendidosPantalla extends ConsumerStatefulWidget {
   const MensajesNoEntendidosPantalla({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MensajesNoEntendidosPantalla> createState() => _MensajesNoEntendidosState();
+}
+
+class _MensajesNoEntendidosState extends ConsumerState<MensajesNoEntendidosPantalla> {
+  @override
+  void initState() {
+    super.initState();
+    _releer();
+  }
+
+  /// Los pendientes que la app ya sabe leer se registran solos y salen de la lista.
+  Future<void> _releer() async {
+    final leidos = await ref.read(accionesAvisosProvider).releerPendientes();
+    if (leidos == 0 || !mounted) return;
+    mostrarAviso(context, 'La app ya sabe leer $leidos de estos mensajes. Búscalos en tu historial.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colores;
     final textos = Theme.of(context).textTheme;
     final avisos = ref.watch(avisosNoEntendidosProvider);
@@ -57,8 +76,8 @@ class MensajesNoEntendidosPantalla extends ConsumerWidget {
                     child: EstadoVacio(
                       icono: Icons.mark_chat_read_outlined,
                       titulo: 'Nada pendiente',
-                      mensaje: 'Cuando llegue un aviso de Yape o del banco que la app no sepa leer, '
-                          'aparecerá aquí para que lo anotes tú.',
+                      mensaje: 'Cuando llegue un aviso de Yape o del banco con un monto y la app no sepa '
+                          'leerlo, aparecerá aquí para que lo anotes tú.',
                     ),
                   )
                 : ListView(
@@ -121,14 +140,19 @@ class _TarjetaAviso extends ConsumerWidget {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: taparNumerosLargos(aviso.texto)));
                   if (!context.mounted) return;
-                  mostrarAviso(context, 'Texto copiado, con los números largos tapados');
+                  mostrarAviso(
+                    context,
+                    'Copiado, con los números largos tapados. Cambia los nombres antes de compartirlo.',
+                  );
                 },
                 icon: const Icon(Icons.copy_outlined),
                 label: const Text('Copiar'),
               ),
               TextButton.icon(
                 onPressed: () async {
-                  await ref.read(accionesAvisosProvider).descartar(aviso.id);
+                  final datos = ProviderScope.containerOf(context, listen: false);
+                  await ref.read(registradorAvisosProvider).noEsUnPago(aviso.id);
+                  datos.invalidate(avisosNoEntendidosProvider);
                   if (!context.mounted) return;
                   mostrarAviso(context, 'Mensaje descartado', tipo: TipoAviso.exito);
                 },

@@ -46,8 +46,9 @@ class BotonDeCategoria {
   final String nombre;
 }
 
-/// Lo que se muestra en una notificación de la app: la pregunta "¿En qué fue?" o el aviso de
-/// un pago que se anotó solo. [id] es el del movimiento: así una respuesta sabe a cuál va.
+/// Lo que se muestra en una notificación de la app: la pregunta "¿En qué fue?", la confirmación
+/// de lo que se respondió o el aviso de un pago que se anotó solo. [id] es el del movimiento:
+/// así una respuesta sabe a cuál va, y la confirmación ocupa el lugar de la pregunta.
 class PreguntaDeGasto {
   const PreguntaDeGasto({
     required this.id,
@@ -56,6 +57,7 @@ class PreguntaDeGasto {
     this.botones = const [],
     this.escribir = false,
     this.silenciosa = false,
+    this.confirmacion = false,
   });
 
   final String id;
@@ -69,6 +71,10 @@ class PreguntaDeGasto {
   /// Sin sonido: para contar algo, no para preguntar.
   final bool silenciosa;
 
+  /// Cuenta cómo quedó lo que la persona respondió: lleva el botón "Corregir" y, con el celular
+  /// bloqueado, solo dice "Anotado".
+  final bool confirmacion;
+
   Map<String, Object> aMapa() => {
         'id': id,
         'titulo': titulo,
@@ -78,22 +84,28 @@ class PreguntaDeGasto {
         ],
         'escribir': escribir,
         'silenciosa': silenciosa,
+        'confirmacion': confirmacion,
       };
 }
 
-/// Lo que la persona respondió en una notificación: una categoría tocada o un texto escrito.
+/// Lo que la persona respondió en una notificación: una categoría tocada, un texto escrito o el
+/// botón "Corregir" de la confirmación.
 class RespuestaEnNotificacion {
   const RespuestaEnNotificacion({
     required this.id,
     required this.movimientoId,
     this.categoriaId = '',
     this.texto = '',
+    this.corregir = false,
   });
 
   final String id;
   final String movimientoId;
   final String categoriaId;
   final String texto;
+
+  /// True si tocó "Corregir": hay que volver a preguntar.
+  final bool corregir;
 }
 
 /// Las páginas de la cuenta de Google que la app sabe abrir. Los nombres y las direcciones
@@ -368,6 +380,7 @@ class PuenteAvisosReal implements PuenteAvisos {
               movimientoId: c['movimiento'] as String,
               categoriaId: c['categoria'] as String? ?? '',
               texto: c['texto'] as String? ?? '',
+              corregir: c['corregir'] == '1',
             ),
       ];
     } catch (error) {

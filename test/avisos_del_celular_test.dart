@@ -7,6 +7,7 @@
 // Lenguaje: Dart (flutter_test + Drift).
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,10 +222,18 @@ void main() {
     });
 
     test('un aviso que no se entiende va a "Mensajes que no entendí" y también sale de la espera', () async {
+      celular.enEspera.add(_yape('raro', 'Pago inventado de S/ 12.00 en BODEGA INVENTADA', noche));
+      expect(await recoger(), 0);
+      expect(await movimientos(), isEmpty);
+      expect((await app.read(registradorAvisosProvider).noEntendidos()).single.texto, contains('BODEGA INVENTADA'));
+      expect(celular.enEspera, isEmpty);
+    });
+
+    test('un aviso sin monto no se guarda en ningún lado, y también sale de la espera', () async {
       celular.enEspera.add(_yape('promo', '¡Yapea y gana premios esta semana!', noche));
       expect(await recoger(), 0);
       expect(await movimientos(), isEmpty);
-      expect((await app.read(registradorAvisosProvider).noEntendidos()).single.texto, contains('gana premios'));
+      expect(await bd.select(bd.avisos).get(), isEmpty);
       expect(celular.enEspera, isEmpty);
     });
 
@@ -252,17 +261,25 @@ void main() {
       }
     }
 
-    Future<BaseDeDatos> montar(WidgetTester tester, _CelularDePrueba celular, Widget pantalla) async {
+    Future<BaseDeDatos> montar(
+      WidgetTester tester,
+      _CelularDePrueba celular,
+      Widget pantalla, {
+      Ajustes ajustes = const Ajustes(),
+      Future<void> Function(BaseDeDatos bd)? antes,
+    }) async {
       tester.view.physicalSize = const Size(320, 640) * 3;
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       final bd = BaseDeDatos(NativeDatabase.memory());
       addTearDown(bd.close);
+      if (antes != null) await tester.runAsync(() => antes(bd));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             baseDeDatosProvider.overrideWithValue(bd),
             puenteAvisosProvider.overrideWithValue(celular),
+            ajustesInicialesProvider.overrideWithValue(ajustes),
           ],
           child: MaterialApp(
             theme: construirTema(Brightness.light, usarNunito: false),
@@ -286,6 +303,36 @@ void main() {
       final lista = await tester.runAsync(() => RepositorioDrift(bd).obtenerMovimientos());
       expect(lista!.single.montoCentimos, 500);
       expect(celular.enEspera, isEmpty);
+    });
+
+    testWidgets('al abrir la app se anotan los pendientes que ya sabe leer y las pantallas se enteran', (tester) async {
+      await montar(
+        tester,
+        _CelularDePrueba(permiso: true),
+        Scaffold(
+          body: Consumer(
+            builder: (context, ref, _) {
+              final anotados = ref.watch(movimientosProvider).valueOrNull ?? const <Movimiento>[];
+              final pendientes = ref.watch(avisosNoEntendidosProvider).valueOrNull?.length;
+              final mios = anotados.where((m) => m.entreMisCuentas).length;
+              return Text('anotados ${anotados.length}, míos $mios, pendientes $pendientes');
+            },
+          ),
+        ),
+        // El nombre sale de los ajustes: sin él no sabría que esa plata es mía.
+        ajustes: const Ajustes(nombreCompleto: 'Ana Lucía Torres Ruiz'),
+        antes: (bd) async {
+          for (final (i, texto) in [_yapeMio, 'Pago inventado de S/ 12.00 en BODEGA INVENTADA'].indexed) {
+            await bd.into(bd.avisos).insert(AvisosCompanion.insert(
+                  id: 'viejo$i',
+                  textoOriginal: Value(texto),
+                  recibidoEn: DateTime(2026, 11, 15, 19, 55),
+                  reconocido: false,
+                ));
+          }
+        },
+      );
+      expect(find.text('anotados 1, míos 1, pendientes 1'), findsOneWidget);
     });
 
     testWidgets('con la app abierta, un aviso que llega se registra al instante', (tester) async {
