@@ -4,6 +4,17 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · La app ya no deja de abrir tras instalar una versión vieja encima
+
+Si se instalaba una versión anterior sobre la actual y luego otra vez la actual, salía "No
+pudimos abrir tus datos": la app intentaba agregar columnas que ya estaban. Ahora cada columna
+se agrega solo si falta. Los datos nunca se borraban.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 631 pasan. En un
+HONOR, con una app aparte y datos inventados: instalar la base 6 encima de la 5 conserva los
+gastos (UPCH-14); el fallo se reprodujo y la corrección instalada encima los devolvió.
+**No probado:** nada más de este cambio.
+
 ## 2026-12-25 · "Mensajes que no entendí": números tapados y sin montos dudosos
 
 Dos cosas que pedía UPCH-28 y faltaban:

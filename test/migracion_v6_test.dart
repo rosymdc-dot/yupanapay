@@ -2,6 +2,8 @@
 //           base de datos, venga de la versión que venga, y que una instalación nueva queda
 //           con las mismas tablas que una actualizada.
 // Lenguaje: Dart (pruebas).
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +122,26 @@ void main() {
       expect(await _columnas(actualizada), await _columnas(nueva));
     });
   }
+
+  test('instalar una versión vieja encima y volver a esta no deja la base sin abrir', () async {
+    // La app vieja no quita las columnas nuevas, pero deja guardada su versión. Al volver a
+    // actualizar, los pasos se repiten sobre una base que ya los tiene.
+    final carpeta = Directory.systemTemp.createTempSync('yupana');
+    addTearDown(() => carpeta.deleteSync(recursive: true));
+    final archivo = File('${carpeta.path}/datos.sqlite');
+
+    final nueva = BaseDeDatos(NativeDatabase(archivo));
+    await nueva.into(nueva.preferencias).insert(PreferenciasCompanion.insert(clave: 'nombre', valor: 'Ana'));
+    await nueva.close();
+
+    for (var version = 1; version <= 5; version++) {
+      final otraVez = BaseDeDatos(
+        NativeDatabase(archivo, setup: (cruda) => cruda.execute('PRAGMA user_version = $version')),
+      );
+      expect((await otraVez.select(otraVez.preferencias).get()).single.valor, 'Ana', reason: 'desde la $version');
+      await otraVez.close();
+    }
+  });
 
   test('los días del ciclo se guardan como día, sin que importe la zona del celular', () async {
     final bd = BaseDeDatos(NativeDatabase.memory());

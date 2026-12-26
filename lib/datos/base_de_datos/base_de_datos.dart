@@ -279,18 +279,23 @@ class BaseDeDatos extends _$BaseDeDatos {
         // columnas nuevas SIN borrar nada. Los movimientos que ya existían quedan como
         // "ya revisados" y "no son entre mis cuentas".
         onUpgrade: (m, desde, hasta) async {
+          // Si se instala una versión vieja de la app encima de una nueva, la base queda
+          // marcada con el número viejo pero conserva lo nuevo, y al volver a actualizar estos
+          // pasos se repiten. Por eso cada columna se agrega solo si falta (createTable ya no
+          // hace nada si la tabla existe).
+          Future<void> columna(TableInfo tabla, GeneratedColumn nueva) async {
+            final hay = await customSelect('PRAGMA table_info("${tabla.actualTableName}")').get();
+            if (!hay.any((c) => c.read<String>('name') == nueva.name)) await m.addColumn(tabla, nueva);
+          }
+
           if (desde < 2) {
-            await m.addColumn(movimientos, movimientos.porRevisar);
-            await m.addColumn(movimientos, movimientos.entreMisCuentas);
+            await columna(movimientos, movimientos.porRevisar);
+            await columna(movimientos, movimientos.entreMisCuentas);
           }
           // Versión 3 (parte 2C): tabla nueva para los avisos procesados.
-          if (desde < 3) {
-            await m.createTable(avisos);
-          } else if (desde < 4) {
-            // Versión 4 (Fase 3): se anota el formato de cada aviso. (Si la tabla se acaba
-            // de crear en el paso anterior, ya trae esta columna.)
-            await m.addColumn(avisos, avisos.formato);
-          }
+          if (desde < 3) await m.createTable(avisos);
+          // Versión 4 (Fase 3): se anota el formato de cada aviso.
+          if (desde < 4) await columna(avisos, avisos.formato);
           // Versión 5 (Fase 4): tablas nuevas para gastos fijos, presupuestos y metas.
           if (desde < 5) {
             await m.createTable(gastosFijos);
@@ -304,15 +309,12 @@ class BaseDeDatos extends _$BaseDeDatos {
             await m.createTable(reservas);
             await m.createTable(reglas);
             await m.createTable(correcciones);
-            await m.addColumn(movimientos, movimientos.categoriaPor);
-            await m.addColumn(movimientos, movimientos.posibleCopiaDe);
-            // Quien viene de antes de la 3 acaba de crear la tabla de avisos, ya completa.
-            if (desde >= 3) {
-              await m.addColumn(avisos, avisos.canal);
-              await m.addColumn(avisos, avisos.numeroOperacion);
-              await m.addColumn(avisos, avisos.operacionEn);
-              await m.addColumn(avisos, avisos.preguntadoEn);
-            }
+            await columna(movimientos, movimientos.categoriaPor);
+            await columna(movimientos, movimientos.posibleCopiaDe);
+            await columna(avisos, avisos.canal);
+            await columna(avisos, avisos.numeroOperacion);
+            await columna(avisos, avisos.operacionEn);
+            await columna(avisos, avisos.preguntadoEn);
           }
         },
         onCreate: (m) async {
