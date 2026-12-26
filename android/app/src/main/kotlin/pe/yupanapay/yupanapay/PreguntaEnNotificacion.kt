@@ -20,6 +20,8 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,6 +38,9 @@ object PreguntaEnNotificacion {
     /** Avisos completos (con monto y nombre) que esperan el desbloqueo, por id de movimiento.
      *  Solo en memoria: no se escriben en el disco. */
     private val completas = mutableMapOf<String, Notification>()
+
+    private val reloj = Handler(Looper.getMainLooper())
+    private const val MIRAR_CANDADO_MS = 1_000L
 
     const val EXTRA_MOVIMIENTO = "movimiento"
     const val EXTRA_CATEGORIA = "categoria"
@@ -131,6 +136,7 @@ object PreguntaEnNotificacion {
             // Bloqueado o apagado: entra el texto genérico y el detalle espera el desbloqueo.
             completas[id] = completa
             administrador(app).notify(id, NUMERO, publica)
+            esperarDesbloqueo(app)
         }
     }
 
@@ -188,6 +194,21 @@ object PreguntaEnNotificacion {
             completas[id] = aviso.notification
             barra.notify(id, NUMERO, generica)
         }
+        esperarDesbloqueo(contexto.applicationContext)
+    }
+
+    /**
+     * Mientras haya un detalle escondido, mira el candado cada segundo. No basta con esperar el
+     * aviso de "desbloqueado" de Android: en el HONOR llegó tarde o no llegó, y los botones no
+     * volvían. Con la pantalla apagada el procesador duerme y esto no corre.
+     */
+    private fun esperarDesbloqueo(app: Context) {
+        reloj.removeCallbacksAndMessages(null)
+        if (completas.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        reloj.postDelayed(
+            { if (aLaVista(app)) mostrarDetalles(app) else esperarDesbloqueo(app) },
+            MIRAR_CANDADO_MS,
+        )
     }
 
     /** Al desbloquear: vuelven el detalle y los botones a lo que no se haya descartado. */

@@ -4,6 +4,17 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · Al desbloquear vuelven los botones del aviso
+
+- **Probado en el HONOR:** con el celular bloqueado el aviso dice solo "Tienes un pago por
+  revisar", con un pago real y con uno de ejemplo.
+- **Fallaba la vuelta:** al desbloquear, el aviso seguía genérico porque la app esperaba la señal
+  de "desbloqueado" de Android y no llegó a tiempo. Ahora, mientras haya un detalle escondido,
+  mira el candado cada segundo (con la pantalla apagada el procesador duerme y no corre).
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan, compila.
+**No probado:** en el celular, la vuelta de los botones con este arreglo.
+
 ## 2026-12-23 · Corrección de una medida
 
 Decía "Yape recibido: 3 segundos". Lo medido fue la pregunta por un pago pendiente que la app
