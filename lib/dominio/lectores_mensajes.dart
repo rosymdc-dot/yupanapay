@@ -449,3 +449,13 @@ AvisoLeido? _correoBnTransferenciaEnviada(String texto) {
     numeroOperacion: _primerCodigo(campos['Número de operación']),
   );
 }
+
+// ── Antes de compartir un mensaje ──
+
+/// Tapa con X los números largos (cuentas, tarjetas, DNI, celulares) para poder pasar un
+/// mensaje y pedir que se agregue su formato. Montos, fechas y horas quedan igual: sus cifras
+/// van separadas por comas, puntos, barras o dos puntos, o en grupos cortos.
+String taparNumerosLargos(String texto) => texto.replaceAllMapped(
+      RegExp(r'\d{3,}(?:[ -]\d{3,})+|\d{6,}'),
+      (m) => m[0]!.replaceAll(RegExp(r'\d'), 'X'),
+    );

@@ -1,7 +1,8 @@
 // Qué hace: pantalla "REGISTRO AUTOMÁTICO" (se abre desde Ajustes). Explica el permiso de
 //           "acceso a notificaciones": para qué sirve, qué lee la app y qué no. Muestra si
 //           está activado y lleva a los ajustes del celular para activarlo o quitarlo. En la
-//           versión que lo permite, también ofrece recibir el SMS del banco.
+//           versión que lo permite, también ofrece recibir el SMS del banco, y la pregunta
+//           "¿En qué fue?" en una notificación con botones.
 // Lenguaje: Dart (Flutter).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,6 +142,10 @@ class PermisosPantalla extends ConsumerWidget {
                   'Si apagas uno, sus avisos se descartan: no se anotan ni se guardan.',
                   style: textos.bodySmall,
                 ),
+              ],
+              // Encendida, se ve aunque falte el permiso: así siempre se puede apagar.
+              if (activo || ajustes.preguntarEnNotificacion) _PreguntaEnNotificacion(conAcceso: activo),
+              if (activo) ...[
                 const TituloSeccion('Para que no deje de escuchar'),
                 Text(
                   sinAhorro
@@ -161,14 +166,86 @@ class PermisosPantalla extends ConsumerWidget {
                   ),
                 ],
                 const DatoDidactico(
-                  'Los avisos que lleguen con la app cerrada se guardan y se anotan la próxima '
-                  'vez que la abras. No se pierden.',
+                  'Los avisos que llegan con la app cerrada se anotan en el momento. Si tu celular no '
+                  'la deja trabajar, quedan guardados y se anotan cuando la abras. No se pierden.',
                 ),
               ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Interruptor de la pregunta "¿En qué fue?" en una notificación. Al encenderlo, Android 13 o
+/// más nuevo le pregunta a la persona si deja que la app muestre notificaciones.
+class _PreguntaEnNotificacion extends ConsumerWidget {
+  const _PreguntaEnNotificacion({required this.conAcceso});
+
+  /// Si la app tiene el "acceso a notificaciones": con él sabe cuándo se bloquea el celular.
+  final bool conAcceso;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textos = Theme.of(context).textTheme;
+    final activa = ref.watch(ajustesProvider.select((a) => a.preguntarEnNotificacion));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const TituloSeccion('Preguntar en qué fue'),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: activa,
+          onChanged: (valor) async {
+            if (valor && !await ref.read(puenteAvisosProvider).pedirPermisoDeNotificar()) {
+              if (!context.mounted) return;
+              mostrarAviso(
+                context,
+                'Android no deja que YupanaPay muestre notificaciones. Actívalas en '
+                '"Abrir los ajustes de la app" > Notificaciones.',
+              );
+              return;
+            }
+            await ref.read(ajustesProvider.notifier).cambiarPreguntarEnNotificacion(valor);
+          },
+          title: Text('Preguntar "¿En qué fue?" tras un pago', style: textos.titleSmall),
+          subtitle: Text(
+            'Una notificación con botones como Comida o Pasaje. Respondes con un toque, sin abrir la app.',
+            style: textos.bodySmall,
+          ),
+        ),
+        _Punto(
+          icono: Icons.lock_outline,
+          texto: conAcceso
+              ? 'Con el celular bloqueado solo dice "Tienes un pago por revisar", aunque en Android '
+                  'hayas elegido mostrar todo el contenido. El monto, a quién pagaste y los botones '
+                  'aparecen al desbloquear.'
+              : 'Sin el acceso a notificaciones, la app no se entera de cuándo bloqueas el celular. Si '
+                  'en Android elegiste mostrar todo el contenido, una pregunta que ya estaba en '
+                  'pantalla puede seguir mostrando el monto. Activa el permiso para que lo tape.',
+        ),
+        const _Punto(
+          icono: Icons.filter_alt_outlined,
+          texto: 'No pregunta por pagos de menos de S/ 5: esos quedan "por revisar". Varios pagos '
+              'en 2 minutos se juntan en un solo aviso.',
+        ),
+        if (activa) ...[
+          const SizedBox(height: Espacio.s),
+          Text(
+            'En celulares HONOR y Huawei: toca el botón, entra a "Preguntas de tus pagos" y marca '
+            '"Banners" y "Pantalla de bloqueo". Sin eso la pregunta llega, pero no salta ni se ve '
+            'con el celular bloqueado.',
+            style: textos.bodySmall,
+          ),
+          const SizedBox(height: Espacio.m),
+          BotonSecundario(
+            texto: 'Revisar cómo salen los avisos',
+            icono: Icons.notifications_active_outlined,
+            alPresionar: () => ref.read(puenteAvisosProvider).abrirAjustesDeNotificaciones(),
+          ),
+        ],
+      ],
     );
   }
 }

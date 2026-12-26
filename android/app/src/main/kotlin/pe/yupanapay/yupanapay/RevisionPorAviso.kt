@@ -1,8 +1,10 @@
 // Qué hace: revisa el correo (y los avisos en espera) EN EL MOMENTO en que pasa algo que lo
 //           justifica, aunque la app esté cerrada: llega un correo a Gmail, llega un aviso de
-//           Yape o un SMS del banco, o la persona desbloquea el celular. Así no depende solo de
-//           la revisión cada 30 minutos, que algunos celulares (HONOR, Huawei) atrasan.
-//           Solo trabaja si "Revisar con la app cerrada" está encendido.
+//           Yape o un SMS del banco, o la persona desbloquea el celular. Además, con la pantalla
+//           encendida mira cada minuto. Así no depende solo de la revisión cada 30 minutos, que
+//           algunos celulares (HONOR, Huawei) atrasan, ni de que Gmail avise.
+//           El correo se revisa solo si "Revisar con la app cerrada" está encendido. Un aviso de
+//           pago (Yape o SMS) se anota siempre: para eso no hace falta tener correo.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
@@ -12,6 +14,8 @@ import android.app.job.JobScheduler
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -23,10 +27,14 @@ import java.util.TreeSet
 /** Todo aquí corre en el hilo principal de Android: por eso no hacen falta candados. */
 object RevisionPorAviso {
     /** Entre una revisión y la siguiente, como mínimo. Diez correos seguidos = una revisión. */
-    private const val ENTRE_REVISIONES_MS = 60_000L
+    private const val ENTRE_REVISIONES_MS = 15_000L
 
     /** Al desbloquear el celular solo se revisa si la última fue hace más que esto. */
     private const val AL_DESBLOQUEAR_MS = 15 * 60 * 1000L
+
+    /** Con la pantalla encendida se mira el correo cada tanto: un Yape que uno paga no avisa, y
+     *  no siempre avisa Gmail. Decidido por Patrick el 23 dic 2026. */
+    private const val CADA_CON_PANTALLA_MS = 60_000L
 
     /** Lo máximo que el celular se mantiene despierto por una revisión. */
     private const val DESPIERTO_MAX_MS = 75_000L
@@ -37,10 +45,18 @@ object RevisionPorAviso {
 
     private val reloj = Handler(Looper.getMainLooper())
 
+    /** Aparte de [reloj], que se vacía cada vez que se reprograma un pedido. */
+    private val latido = Handler(Looper.getMainLooper())
+
     /** Momentos pedidos (en el reloj de Android que no cuenta el sueño), sin repetir. */
     private val pedidos = TreeSet<Long>()
     private var ultima = 0L
     private var trabajando = false
+
+    /** True si la parte en Dart vio apagados Yape y el banco en Registro automático: un aviso no
+     *  tendría nada que anotar y no vale la pena encender el motor. Solo en memoria: esos
+     *  interruptores se mueven dentro de la app, y al abrirla se olvida. */
+    private var nadaQueAnotar = false
     private var despierto: PowerManager.WakeLock? = null
 
     /** True si la persona encendió "Revisar con la app cerrada" (la tarea está programada). */
@@ -51,10 +67,29 @@ object RevisionPorAviso {
         false
     }
 
-    /** Pide una revisión dentro de [enMs]. Varias peticiones cercanas se juntan en una. */
+    /** La llama el motor sin pantalla. Si la app ya se está abriendo, manda ella. */
+    fun anotarQueNoHayNada() {
+        nadaQueAnotar = ActividadPrincipal.canalAbierto == null
+    }
+
+    /** Se llama al abrir la app: ahí se pueden mover los interruptores. */
+    fun alAbrirLaApp() {
+        nadaQueAnotar = false
+    }
+
+    /** Pide revisar el CORREO dentro de [enMs]: no hace nada si la persona no lo encendió. */
     fun pedir(contexto: Context, enMs: Long = 0L) {
-        val app = contexto.applicationContext
-        if (!encendida(app)) return
+        if (encendida(contexto)) programar(contexto.applicationContext, enMs)
+    }
+
+    /** Pide anotar YA un aviso de pago que está en espera, tenga o no correo la persona. Si el
+     *  correo está apagado, la parte en Dart no lo toca (ver segundo_plano.dart). */
+    fun pedirPorPago(contexto: Context) {
+        if (!nadaQueAnotar) programar(contexto.applicationContext, 0L)
+    }
+
+    /** Varias peticiones cercanas se juntan en una. */
+    private fun programar(app: Context, enMs: Long) {
         if (enMs >= CON_ALARMA_DESDE_MS) return programarAlarma(app, enMs)
         // Espera corta: el procesador sigue despierto hasta que termine (o como mucho esto).
         despertar(app, enMs + DESPIERTO_MAX_MS)
@@ -65,6 +100,35 @@ object RevisionPorAviso {
     /** Al desbloquear: solo si hace rato que no se revisa. */
     fun alDesbloquear(contexto: Context) {
         if (ultima == 0L || SystemClock.elapsedRealtime() - ultima > AL_DESBLOQUEAR_MS) pedir(contexto)
+    }
+
+    /** Se llama al encender y apagar la pantalla: empieza o deja de mirar cada minuto. No mira
+     *  con el ahorro de batería puesto (la persona pidió gastar menos) ni sin internet (la
+     *  revisión solo gastaría batería para fallar). */
+    fun conPantalla(contexto: Context, encendida: Boolean) {
+        latido.removeCallbacksAndMessages(null)
+        if (!encendida) return
+        val app = contexto.applicationContext
+        val cadaTanto = object : Runnable {
+            override fun run() {
+                val energia = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+                if (!energia.isInteractive) return
+                if (!energia.isPowerSaveMode && hayInternet(app)) pedir(app)
+                latido.postDelayed(this, CADA_CON_PANTALLA_MS)
+            }
+        }
+        latido.postDelayed(cadaTanto, CADA_CON_PANTALLA_MS)
+    }
+
+    private fun hayInternet(app: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        return try {
+            val redes = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val red = redes.activeNetwork ?: return false
+            redes.getNetworkCapabilities(red)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        } catch (error: Exception) {
+            true // ante la duda, se revisa
+        }
     }
 
     private fun programarSiguiente(app: Context) {
@@ -81,6 +145,8 @@ object RevisionPorAviso {
         pedidos.headSet(ahora, true).clear()
         trabajando = true
         ultima = ahora
+        // Pudo esperar a que terminara otra: se renueva el tiempo despierto, siempre con tope.
+        despertar(app, DESPIERTO_MAX_MS)
         val listo = {
             trabajando = false
             programarSiguiente(app)

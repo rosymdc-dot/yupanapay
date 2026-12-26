@@ -34,8 +34,11 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
     if (ref.read(ajustesProvider).ocultarCapturas) {
       unawaited(ref.read(puenteAvisosProvider).ocultarContenido(true));
     }
-    // Al abrir la app: lo que haya llegado mientras estaba cerrada.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _recoger());
+    // Al abrir la app: los mensajes que esta versión ya sabe leer, y después lo que haya llegado
+    // mientras estaba cerrada. Los ajustes ya están: main.dart los lee antes de mostrar la app.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(accionesAvisosProvider).releerPendientes().whenComplete(_recoger));
+    });
   }
 
   @override
@@ -63,7 +66,7 @@ class _VigilanteState extends ConsumerState<VigilanteDeAvisos> with WidgetsBindi
     if (!mounted) return;
     final acciones = ref.read(accionesAvisosProvider);
     unawaited(acciones.recogerAvisosDelCelular());
-    // Los correos se miran como mucho cada 5 minutos, y solo si hay un correo conectado.
+    // Los correos se miran solo si hay un correo conectado, y no dos veces en pocos segundos.
     unawaited(acciones.recogerCorreos());
   }
 

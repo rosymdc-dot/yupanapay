@@ -39,6 +39,75 @@ enum LecturaDeSms {
   activa,
 }
 
+/// Un botón de categoría en la notificación.
+class BotonDeCategoria {
+  const BotonDeCategoria({required this.id, required this.nombre});
+  final String id;
+  final String nombre;
+}
+
+/// Lo que se muestra en una notificación de la app: la pregunta "¿En qué fue?", la confirmación
+/// de lo que se respondió o el aviso de un pago que se anotó solo. [id] es el del movimiento:
+/// así una respuesta sabe a cuál va, y la confirmación ocupa el lugar de la pregunta.
+class PreguntaDeGasto {
+  const PreguntaDeGasto({
+    required this.id,
+    required this.titulo,
+    required this.texto,
+    this.botones = const [],
+    this.escribir = false,
+    this.silenciosa = false,
+    this.confirmacion = false,
+  });
+
+  final String id;
+  final String titulo;
+  final String texto;
+  final List<BotonDeCategoria> botones;
+
+  /// Si lleva el botón "Escribir…" para responder con palabras.
+  final bool escribir;
+
+  /// Sin sonido: para contar algo, no para preguntar.
+  final bool silenciosa;
+
+  /// Cuenta cómo quedó lo que la persona respondió: lleva el botón "Corregir" y, con el celular
+  /// bloqueado, solo dice "Anotado".
+  final bool confirmacion;
+
+  Map<String, Object> aMapa() => {
+        'id': id,
+        'titulo': titulo,
+        'texto': texto,
+        'botones': [
+          for (final b in botones) {'id': b.id, 'nombre': b.nombre},
+        ],
+        'escribir': escribir,
+        'silenciosa': silenciosa,
+        'confirmacion': confirmacion,
+      };
+}
+
+/// Lo que la persona respondió en una notificación: una categoría tocada, un texto escrito o el
+/// botón "Corregir" de la confirmación.
+class RespuestaEnNotificacion {
+  const RespuestaEnNotificacion({
+    required this.id,
+    required this.movimientoId,
+    this.categoriaId = '',
+    this.texto = '',
+    this.corregir = false,
+  });
+
+  final String id;
+  final String movimientoId;
+  final String categoriaId;
+  final String texto;
+
+  /// True si tocó "Corregir": hay que volver a preguntar.
+  final bool corregir;
+}
+
 /// Las páginas de la cuenta de Google que la app sabe abrir. Los nombres y las direcciones
 /// están en ActividadPrincipal.kt.
 enum PaginaDeGoogle { verificacionEnDosPasos, contrasenasDeAplicacion }
@@ -85,6 +154,27 @@ abstract class PuenteAvisos {
 
   /// Qué hacer cuando Android pide una revisión y la app sigue viva detrás de otra.
   set alPedirRevision(Future<void> Function()? revisar);
+
+  /// True si Android deja que la app muestre sus notificaciones.
+  Future<bool> puedeNotificar();
+
+  /// Pide el permiso de mostrar notificaciones (Android 13 o más). Devuelve true si quedó dado.
+  Future<bool> pedirPermisoDeNotificar();
+
+  /// Abre los ajustes de Android con los tipos de aviso de la app (banners, pantalla de bloqueo).
+  Future<void> abrirAjustesDeNotificaciones();
+
+  /// Muestra (o reemplaza) la notificación de un movimiento.
+  Future<void> mostrarPregunta(PreguntaDeGasto pregunta);
+
+  /// Quita la notificación de un movimiento, si sigue en la barra.
+  Future<void> quitarPregunta(String id);
+
+  /// Las respuestas dadas en notificaciones que todavía no se anotaron (no las borra).
+  Future<List<RespuestaEnNotificacion>> leerRespuestas();
+
+  /// Borra las respuestas que ya se anotaron.
+  Future<void> quitarRespuestas(List<String> ids);
 }
 
 /// Versión real, para el celular.
@@ -228,6 +318,84 @@ class PuenteAvisosReal implements PuenteAvisos {
     } catch (error) {
       registrarFalla('No se pudieron leer los avisos en espera', error);
       return const [];
+    }
+  }
+
+  @override
+  Future<bool> puedeNotificar() async {
+    try {
+      return await _canal.invokeMethod<bool>('puedeNotificar') ?? false;
+    } catch (error) {
+      registrarFalla('No se pudo consultar el permiso de mostrar notificaciones', error);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> pedirPermisoDeNotificar() async {
+    try {
+      return await _canal.invokeMethod<bool>('pedirPermisoDeNotificar') ?? false;
+    } catch (error) {
+      registrarFalla('No se pudo pedir el permiso de mostrar notificaciones', error);
+      return false;
+    }
+  }
+
+  @override
+  Future<void> abrirAjustesDeNotificaciones() async {
+    try {
+      await _canal.invokeMethod<void>('abrirAjustesDeNotificaciones');
+    } catch (error) {
+      registrarFalla('No se pudieron abrir los tipos de aviso', error);
+    }
+  }
+
+  @override
+  Future<void> mostrarPregunta(PreguntaDeGasto pregunta) async {
+    try {
+      await _canal.invokeMethod<void>('mostrarPregunta', pregunta.aMapa());
+    } catch (error) {
+      registrarFalla('No se pudo mostrar la pregunta', error);
+    }
+  }
+
+  @override
+  Future<void> quitarPregunta(String id) async {
+    try {
+      await _canal.invokeMethod<void>('quitarPregunta', {'id': id});
+    } catch (error) {
+      registrarFalla('No se pudo quitar la pregunta', error);
+    }
+  }
+
+  @override
+  Future<List<RespuestaEnNotificacion>> leerRespuestas() async {
+    try {
+      final crudas = await _canal.invokeMethod<List<Object?>>('leerRespuestas') ?? const [];
+      return [
+        for (final c in crudas)
+          if (c is Map && c['id'] is String && c['movimiento'] is String)
+            RespuestaEnNotificacion(
+              id: c['id'] as String,
+              movimientoId: c['movimiento'] as String,
+              categoriaId: c['categoria'] as String? ?? '',
+              texto: c['texto'] as String? ?? '',
+              corregir: c['corregir'] == '1',
+            ),
+      ];
+    } catch (error) {
+      registrarFalla('No se pudieron leer las respuestas', error);
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> quitarRespuestas(List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      await _canal.invokeMethod<void>('quitarRespuestas', {'ids': ids});
+    } catch (error) {
+      registrarFalla('No se pudieron quitar las respuestas ya anotadas', error);
     }
   }
 

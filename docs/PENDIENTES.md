@@ -76,15 +76,33 @@ chat, el voucher y el widget. Los números `UPCH-n` son tarjetas del tablero de 
 - [x] Recorrer en un celular el saldo por ciclo: empezar, apartar y pagar (HONOR, 20 dic 2026).
 - [x] En el celular: confirmar un depósito (también adelantado), deshacer el pago de una reserva y cambiar la fecha.
 - [ ] En el celular, con avisos reales: un pago que llegue por SMS y correo queda una sola vez, y la
-      pregunta "¿Es el mismo pago?" (UPCH-24).
+      pregunta "¿Es el mismo pago?" (UPCH-24). También que corregir el monto antes del correo no duplique.
+- [ ] Idea, por decidir (UPCH-24): anotar a mano después del correo puede duplicar; sin nombre
+      completo, un envío al propio Yape queda como gasto e ingreso.
 - [x] UPCH-15 · Depósito adelantado que cruza de mes.
 - [ ] UPCH-20 · Conseguir mensajes reales de BCP, Plin y Lemon, con los datos tapados.
 - [x] **Decisión de Ismael:** aceptó leer el SMS que llega del banco, en una variante aparte (UPCH-23).
 - [x] UPCH-23 · Programado, en la variante con `yupanapay.leerSms=true`.
 - [x] UPCH-28 · "¿Gasté, recibí o no es?" dentro de la app, y categoría propuesta (primera parte de UPCH-27).
-- [ ] UPCH-27 · La pregunta en la notificación, cuando esté la tarea 10.
+- [~] UPCH-27 · La pregunta en la notificación. 23 dic, probada en el HONOR con pagos reales: botones,
+      "Escribir…" y de noche. En la pantalla bloqueada sale con el permiso "Pantalla de bloqueo" de
+      HONOR activado y dice solo "Tienes un pago por revisar"; al desbloquear vuelven los botones
+      (25 dic). Falta ver en el celular la confirmación con "Corregir", que bloqueado diga solo
+      "Anotado" y responder con la app cerrada.
+- [ ] UPCH-27 · Si Android cierra la app con el celular bloqueado, los botones no vuelven al
+      desbloquear (el pago queda por revisar).
+- [ ] UPCH-25 · En el celular: tres pagos en 2 minutos dejan un solo resumen.
+- [x] La pregunta de un Yape que yo pago tardaba minutos. 23 dic: 31 segundos con Gmail avisando de
+      todos los correos.
+- [~] UPCH-29 · En el HONOR la tarea del correo solo corre con internet (25 dic). Falta un pago
+      que llegue solo por la revisión de cada minuto (sin que Gmail avise) y la batería de un día.
+- [ ] UPCH-29 · Con el correo apagado y la app cerrada, un Yape o SMS se anota y pregunta.
+- [x] Anotar un gasto a mano, borrarlo y abrir los ajustes de avisos desde la app (HONOR, 23 dic).
+- [ ] Idea, por decidir: aviso al instante sin depender de Gmail (conexión abierta con el correo).
+      Pide una notificación fija, más batería y un permiso nuevo.
 - [x] UPCH-27 · Ver la categoría propuesta en el celular.
-- [ ] UPCH-28 · Ver en el celular la lista "Mensajes que no entendí" con un aviso real.
+- [~] UPCH-28 · Patrick revisó la lista en el HONOR (25 dic). Falta copiar un mensaje y ver que
+      salga con los números largos tapados.
 - [x] UPCH-23 · En el celular: activar el permiso y recibir un SMS real del 20705.
 - [ ] Tareas de Rosa, en orden: `docs/TAREAS_POR_CLAUDE.md`.
 
@@ -221,6 +239,8 @@ llaves.
 - [x] Ismael probó el "Disponible por día" nuevo: "todo excelente" (16 nov).
 - [x] Decidido por Ismael (16 nov): **sin recordatorios con la app cerrada.** No se agrega el
       paquete de notificaciones ni el permiso. Los avisos de gastos fijos se ven al abrir la app.
+      *Cambiado el 20 dic: el equipo aceptó `POST_NOTIFICATIONS` para la pregunta "¿En qué fue?"
+      (tarea 22). Sin paquete nuevo: se usa lo que trae Android.*
 - [ ] Mejora posible: que "Ya lo pagué" reconozca un pago que la app ya anotó sola, para no
       contarlo dos veces.
 - [ ] Mejora posible: que la app proponga gastos fijos mirando los pagos que se repiten.
@@ -241,7 +261,9 @@ llaves.
       Outlook).
 - [x] Revisar el correo también con la app cerrada (UPCH-29, 20 dic): al llegar un correo, un Yape o
       un SMS del banco, al desbloquear y cada 30 minutos. Visto en un HONOR después de reiniciar.
-- [ ] Medir batería e internet durante un día con la revisión encendida (UPCH-29).
+- [ ] Medir batería durante un día con la revisión encendida (UPCH-29). Los datos por revisión ya
+      se midieron (ver `CAMBIOS.md`, 23 dic). Desde el 23 dic mira cada minuto con la pantalla
+      encendida: es lo que más puede gastar.
 - [ ] En HONOR, al reinstalar la app Android no volvió a conectar el servicio de avisos (ni quitando
       y dando el permiso); volvió al reiniciar. Ver si pasa también al actualizar desde la tienda.
 

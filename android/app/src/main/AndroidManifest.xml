@@ -10,6 +10,9 @@
     <!-- Mantener el celular despierto como máximo unos 80 segundos mientras revisa el correo,
          cuando llega un pago o un correo. Sin esto Android lo dejaría para más tarde. -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Para preguntar "¿En qué fue?" en una notificación después de un pago, si la persona lo
+         activa en Ajustes. Android 13 o más nuevo le pregunta antes a la persona. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Permite pedir la huella o el bloqueo del celular para entrar a la app. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
@@ -63,6 +66,10 @@
              Solo esta app puede activarla. -->
         <receiver
             android:name=".AlarmaDeRevision"
+            android:exported="false"/>
+        <!-- Recibe el toque en un botón de la pregunta "¿En qué fue?". Solo esta app la activa. -->
+        <receiver
+            android:name=".RespuestaDeNotificacion"
             android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

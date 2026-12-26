@@ -13,6 +13,12 @@ final _tildesSueltas = RegExp(r'[\u0300-\u036F]');
 /// "s/", "s/." y "pen" (la moneda), solo como palabra: "pensión" no debe perder su comienzo.
 final _moneda = RegExp(r'(?<![a-z])(?:s/\.?|pen(?![a-z]))');
 
+/// "papá", "papás" y "mi papa": aquí la tilde (o el "mi") cambia el significado. Sin esto, el papá
+/// y la papa de comer serían la misma palabra. Se busca antes de quitar las tildes.
+final _papa = RegExp(
+  r'(?<![a-zñáéíóú])(?:pap(?:á|à|a[\u0300\u0301])|(?<=(?<![a-zñáéíóú])mis?\s+)papa)(s?)(?![a-zñáéíóú])',
+);
+
 /// Palabras que no ayudan a saber en qué se gastó.
 const _vacias = {
   // Palabras de enlace.
@@ -41,7 +47,11 @@ String sinTildes(String texto) {
 /// números, signos, palabras vacías ni letras sueltas.
 ///
 /// `"Invité a ALMORZAR a una amiga, S/ 20!!"` → `[invite, almorzar, amiga]`
-List<String> palabrasUtiles(String? texto) => sinTildes((texto ?? '').toLowerCase())
+///
+/// "papá" sale como "papi", para no confundirse con la papa de comer.
+List<String> palabrasUtiles(String? texto) => sinTildes(
+      (texto ?? '').toLowerCase().replaceAllMapped(_papa, (m) => 'papi${m.group(1)}'),
+    )
     .replaceAll(_moneda, ' ')
     .split(RegExp('[^a-z]+'))
     .where((p) => p.length > 1 && !_vacias.contains(p))

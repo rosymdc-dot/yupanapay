@@ -47,6 +47,13 @@ class ActividadPrincipal : FlutterFragmentActivity() {
         alResponderSms = null
     }
 
+    /** Quién espera la respuesta al permiso de mostrar notificaciones (Android 13 o más). */
+    private var alResponderNotificar: MethodChannel.Result? = null
+    private val pedirNotificar = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        alResponderNotificar?.success(PreguntaEnNotificacion.puedeNotificar(this))
+        alResponderNotificar = null
+    }
+
     private fun componenteDelServicio() = ComponentName(this, ServicioNotificaciones::class.java)
 
     /** True si la persona le dio a YupanaPay el "acceso a notificaciones". */
@@ -74,6 +81,16 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                         else -> "apagada"
                     },
                 )
+                "pedirPermisoDeNotificar" -> when {
+                    PreguntaEnNotificacion.puedeNotificar(this) -> resultado.success(true)
+                    // Antes de Android 13 no hay pregunta: se activan en los ajustes de la app.
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || alResponderNotificar != null ->
+                        resultado.success(false)
+                    else -> {
+                        alResponderNotificar = resultado
+                        pedirNotificar.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
                 "pedirPermisoDeSms" -> {
                     // Si ya hay una pregunta abierta, la segunda se responde con "no".
                     if (alResponderSms != null || !ReceptorDeSms.disponible(this)) {
@@ -87,6 +104,20 @@ class ActividadPrincipal : FlutterFragmentActivity() {
                     // True si Android NO le aplica el ahorro de batería a esta app.
                     val energia = getSystemService(POWER_SERVICE) as PowerManager
                     resultado.success(energia.isIgnoringBatteryOptimizations(packageName))
+                }
+                "abrirAjustesDeNotificaciones" -> {
+                    // Los tipos de aviso de la app (en HONOR: banners y pantalla de bloqueo). Se
+                    // crean antes, para que aparezcan aunque todavía no haya llegado ninguno.
+                    PreguntaEnNotificacion.crearCanales(this)
+                    startActivity(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else {
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                        },
+                    )
+                    resultado.success(null)
                 }
                 "abrirAjustesDeLaApp" -> {
                     // Abre "Información de la aplicación" de YupanaPay (ahí está "Batería").
@@ -123,6 +154,7 @@ class ActividadPrincipal : FlutterFragmentActivity() {
             }
         }
         canalAbierto = canal
+        RevisionPorAviso.alAbrirLaApp()
         alLlegarAviso = { canal.invokeMethod("avisosNuevos", null) }
         ColaDeAvisos.protegerLoGuardado(applicationContext)
 

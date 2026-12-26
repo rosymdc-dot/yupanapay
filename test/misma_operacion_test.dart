@@ -162,6 +162,127 @@ void main() {
       expect((await bd.select(bd.avisos).get()).every((a) => a.movimientoId == m.id), isTrue);
     });
 
+    /// Lo que la persona escribe en la notificación: queda en la nota y sigue "por revisar".
+    Future<void> escribe(String id, String nota, {int? centimos}) =>
+        (bd.update(bd.movimientos)..where((m) => m.id.equals(id))).write(MovimientosCompanion(
+          nota: Value(nota),
+          montoCentimos: centimos == null ? const Value.absent() : Value(centimos),
+        ));
+
+    test('el correo y el Yape tardío no borran lo que escribió la persona', () async {
+      await llega(_sms('12:54:04'), _a(12, 54, 10));
+      final id = (await repo.obtenerMovimientos()).single.id;
+      await escribe(id, 'Transferencia enviada · Escribiste: pan');
+      await llega(_correo('12:54:04'), _a(18, 0), correo: true);
+      expect((await repo.obtenerMovimientos()).single.nota, 'Transferencia a LUIS PEREZ SOTO · Escribiste: pan');
+
+      await llega(_sms('19:00:00'), _a(19, 0, 5));
+      final otro = (await repo.obtenerMovimientos()).firstWhere((m) => m.id != id).id;
+      await escribe(otro, 'Transferencia enviada · Escribiste: pasaje');
+      await llega(_yapeMio, _a(19, 0, 40));
+      final unido = (await repo.obtenerMovimientos()).firstWhere((m) => m.id == otro);
+      expect(unido.nota, '$notaBancoAYape · Escribiste: pasaje');
+    });
+
+    test('al responder "es el mismo" tampoco se pierde lo escrito, esté en el original o en la copia', () async {
+      for (final enLaCopia in [false, true]) {
+        final hora = enLaCopia ? 9 : 15;
+        await llega(_sms('${'$hora'.padLeft(2, '0')}:00:00'), _a(hora, 0, 5));
+        await llega(_yapeMio, _a(hora, 40));
+        final copia = (await repo.obtenerMovimientos()).firstWhere((m) => m.posibleCopiaDe != null);
+        final escrito = enLaCopia ? copia.id : copia.posibleCopiaDe!;
+        await escribe(escrito, 'Lo que puso la app · Escribiste: menú');
+        await RepositorioCopias(bd).unir(copia.id);
+        final queda = (await repo.obtenerMovimientos()).singleWhere((m) => m.fecha.hour == hora);
+        expect(queda.id, escrito, reason: 'se queda aquel en el que escribió, con su categoría y su monto');
+        expect(queda.nota, '$notaBancoAYape · Escribiste: menú');
+      }
+    });
+
+    test('lo escrito en el que sale pasa al que ya estaba revisado', () async {
+      await repo.guardarMovimiento(manual('a-mano').copyWith(nota: 'Almuerzo'));
+      await llega(_sms('12:54:04'), _a(12, 54, 10));
+      final copia = (await repo.obtenerMovimientos()).firstWhere((m) => m.posibleCopiaDe != null);
+      await escribe(copia.id, 'Transferencia enviada · Escribiste: con Rosa');
+      await RepositorioCopias(bd).unir(copia.id);
+      expect((await repo.obtenerMovimientos()).single.nota, 'Almuerzo · Escribiste: con Rosa');
+    });
+
+    for (final orden in const [
+      ['yape', 'sms', 'correo'],
+      ['sms', 'yape', 'correo'],
+      ['yape', 'correo', 'sms'],
+      ['correo', 'yape', 'sms'],
+    ]) {
+      test('plata mía de otro banco y un pago igual a otra persona: el gasto no desaparece (${orden.join(' > ')})',
+          () async {
+        final avisos = {
+          'yape': () => llega(_yapeMio, _a(12, 53)),
+          'sms': () => llega(_sms('12:54:04'), _a(12, 54, 10)),
+          'correo': () => llega(_correo('12:54:04'), _a(12, 56), correo: true),
+        };
+        for (final aviso in orden) {
+          await avisos[aviso]!();
+        }
+        final lista = await repo.obtenerMovimientos();
+        expect(lista, hasLength(2));
+        final gasto = lista.singleWhere((m) => !m.entreMisCuentas);
+        expect((gasto.tipo, gasto.montoCentimos, gasto.comercio), (TipoMovimiento.gasto, 400, 'LUIS PEREZ SOTO'));
+      });
+    }
+
+    test('el correo que llega después de revisar completa a quién, sin tocar lo de la persona', () async {
+      await llega(_sms('12:54:04'), _a(12, 54, 10));
+      await llega(_sms('15:00:00'), _a(15, 0, 5));
+      for (final m in await repo.obtenerMovimientos()) {
+        await repo.editarMovimiento(m.copyWith(categoriaId: 'comida', nota: 'Lo mío', porRevisar: false));
+      }
+      await llega(_correo('12:54:04', operacion: '0000001'), _a(18, 0), correo: true);
+      await llega(_correo('15:00:00', operacion: '0000002', beneficiario: 'ANA LUCIA TORRES RUI'), _a(18, 1), correo: true);
+      final lista = await repo.obtenerMovimientos();
+      expect(lista, hasLength(2));
+      expect(lista.every((m) => m.categoriaId == 'comida' && m.nota == 'Lo mío' && !m.porRevisar), isTrue);
+      final aOtro = lista.singleWhere((m) => m.fecha.hour == 12);
+      expect((aOtro.comercio, aOtro.entreMisCuentas), ('LUIS PEREZ SOTO', false));
+      final aMi = lista.singleWhere((m) => m.fecha.hour == 15);
+      expect((aMi.comercio, aMi.entreMisCuentas), ('ANA LUCIA TORRES RUI', true));
+    });
+
+    for (final orden in const [
+      ['sms', 'correo', 'yape'],
+      ['correo', 'sms', 'yape'],
+      ['yape', 'sms', 'correo'],
+    ]) {
+      test('si la persona corrige el monto, las demás copias lo encuentran igual: ${orden.join(' > ')}', () async {
+        await caminos[orden.first]!();
+        final id = (await repo.obtenerMovimientos()).single.id;
+        await escribe(id, 'Escribiste: 18.50 almuerzo', centimos: 1850);
+        for (final canal in orden.skip(1)) {
+          expect(await caminos[canal]!(), ResultadoAviso.unidoConOtro);
+        }
+        expect((await repo.obtenerMovimientos()).single.montoCentimos, 1850);
+        // El mismo aviso otra vez sigue contando como repetido.
+        if (orden.first != 'yape') expect(await caminos[orden.first]!(), ResultadoAviso.repetido);
+      });
+    }
+
+    test('un pago distinto, igual al monto que corrigió la persona, no se pierde: se pregunta', () async {
+      await llega(_sms('12:54:04'), _a(12, 54, 10));
+      final id = (await repo.obtenerMovimientos()).single.id;
+      await escribe(id, 'Transferencia enviada · Escribiste: 18.50 almuerzo', centimos: 1850);
+      final otroPago = _correo('12:56:00').replaceAll('S/ 4.00', 'S/ 18.50');
+      expect(await llega(otroPago, _a(12, 57), correo: true), ResultadoAviso.registrado);
+      final lista = await repo.obtenerMovimientos();
+      expect(lista, hasLength(2));
+      expect(lista.singleWhere((m) => m.id != id).posibleCopiaDe, id);
+    });
+
+    test('un correo anotado por una versión anterior (seña sin monto) no se repite', () async {
+      await llega(_correo('12:54:04'), _a(13, 0), correo: true);
+      await bd.update(bd.avisos).write(const AvisosCompanion(sena: Value('correoBnTransferenciaEnviada|0796851')));
+      expect(await llega(_correo('12:54:04'), _a(18, 0), correo: true), ResultadoAviso.repetido);
+    });
+
     test('un gasto anotado a mano con el mismo banco y su SMS: pregunta y conserva el revisado', () async {
       await repo.guardarMovimiento(manual('a-mano'));
       await llega(_sms('12:54:04'), _a(12, 54, 10));

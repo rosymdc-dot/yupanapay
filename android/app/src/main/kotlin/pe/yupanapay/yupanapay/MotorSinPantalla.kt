@@ -1,6 +1,7 @@
 // Qué hace: enciende la parte en Dart de la app SIN abrir la pantalla, para que revise lo que
-//           llegó con la app cerrada, y la apaga apenas termina. Trabaja uno solo a la vez, y
-//           si la persona abre la app, cede el turno.
+//           llegó con la app cerrada, y la apaga apenas termina. Trabaja uno solo a la vez (lo
+//           que se pida mientras tanto se hace en otra vuelta), y si la persona abre la app,
+//           cede el turno.
 // Lenguaje: Kotlin.
 package pe.yupanapay.yupanapay
 
@@ -25,14 +26,22 @@ object MotorSinPantalla {
     private var motor: FlutterEngine? = null
     private var canal: MethodChannel? = null
     private val alTerminar = mutableListOf<() -> Unit>()
+
+    /** Los que pidieron trabajo con el motor ya encendido. Lo suyo pudo llegar después de que se
+     *  leyera la lista de espera, así que necesitan otra vuelta. Todos juntos hacen una sola. */
+    private val paraOtraVuelta = mutableListOf<() -> Unit>()
     private var app: Context? = null
     private var inicio = 0L
     private var dartTermino = false
 
-    /** Hace una revisión completa y llama a [listo] al terminar. */
+    /** Hace una revisión completa y llama a [listo] al terminar. Si ya hay una en marcha, hace
+     *  otra después de esa. */
     fun trabajar(contexto: Context, listo: () -> Unit) {
+        if (motor != null) {
+            paraOtraVuelta += listo
+            return
+        }
         alTerminar += listo
-        if (motor != null) return
         val app = contexto.applicationContext
         this.app = app
         inicio = System.currentTimeMillis()
@@ -49,6 +58,9 @@ object MotorSinPantalla {
                     dartTermino = true
                     resultado.success(null)
                     reloj.post(::apagar)
+                } else if (llamada.method == "nadaQueAnotar") {
+                    RevisionPorAviso.anotarQueNoHayNada()
+                    resultado.success(null)
                 } else if (!atenderSinPantalla(app, llamada, resultado)) {
                     resultado.notImplemented()
                 }
@@ -101,7 +113,15 @@ object MotorSinPantalla {
         canal = null
         val pendientes = alTerminar.toList()
         alTerminar.clear()
+        val siguientes = paraOtraVuelta.toList()
+        paraOtraVuelta.clear()
         pendientes.forEach { it() }
+        if (siguientes.isEmpty()) return
+        // La otra vuelta usa un motor nuevo, con su propio límite de tiempo. No se repite sola:
+        // hace falta que alguien vuelva a pedir. Si la persona abrió la app, lo hace la app.
+        val avisar = { siguientes.forEach { it() } }
+        val contexto = app
+        if (contexto == null || ActividadPrincipal.canalAbierto != null) avisar() else trabajar(contexto, avisar)
     }
 }
 
@@ -114,6 +134,20 @@ fun atenderSinPantalla(contexto: Context, llamada: MethodCall, resultado: Method
         "leerAvisos" -> resultado.success(ColaDeAvisos.leer(contexto))
         "quitarAvisos" -> {
             ColaDeAvisos.quitar(contexto, llamada.argument<List<String>>("ids") ?: emptyList())
+            resultado.success(null)
+        }
+        "puedeNotificar" -> resultado.success(PreguntaEnNotificacion.puedeNotificar(contexto))
+        "mostrarPregunta" -> {
+            PreguntaEnNotificacion.mostrar(contexto, llamada.arguments as? Map<*, *> ?: emptyMap<Any, Any>())
+            resultado.success(null)
+        }
+        "quitarPregunta" -> {
+            llamada.argument<String>("id")?.let { PreguntaEnNotificacion.quitar(contexto, it) }
+            resultado.success(null)
+        }
+        "leerRespuestas" -> resultado.success(PreguntaEnNotificacion.leerRespuestas(contexto))
+        "quitarRespuestas" -> {
+            PreguntaEnNotificacion.quitarRespuestas(contexto, llamada.argument<List<String>>("ids") ?: emptyList())
             resultado.success(null)
         }
         "programarCorreo" -> {

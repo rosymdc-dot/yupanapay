@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -24,13 +25,28 @@ import android.util.Log
 
 class ServicioNotificaciones : NotificationListenerService() {
 
-    /** Al desbloquear el celular, se revisa si hace rato que no se hace. */
-    private val alDesbloquear = object : BroadcastReceiver() {
+    /** Con la pantalla encendida se mira el correo cada minuto; al desbloquear, además, se
+     *  revisa enseguida si hace rato que no se hace. */
+    private val alCambiarPantalla = object : BroadcastReceiver() {
         override fun onReceive(contexto: Context, intent: Intent) {
-            RevisionPorAviso.alDesbloquear(contexto)
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> {
+                    RevisionPorAviso.conPantalla(contexto, true)
+                    // Sin bloqueo (o si aún no se bloqueó) no habrá USER_PRESENT.
+                    if (PreguntaEnNotificacion.aLaVista(contexto)) PreguntaEnNotificacion.mostrarDetalles(contexto)
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    RevisionPorAviso.conPantalla(contexto, false)
+                    PreguntaEnNotificacion.ocultarDetalles(contexto)
+                }
+                Intent.ACTION_USER_PRESENT -> {
+                    RevisionPorAviso.alDesbloquear(contexto)
+                    PreguntaEnNotificacion.mostrarDetalles(contexto)
+                }
+            }
         }
     }
-    private var escuchandoDesbloqueo = false
+    private var escuchandoPantalla = false
 
     companion object {
         // Datos comprobados en el celular de Ismael el 15 nov 2026 (no inventados):
@@ -47,8 +63,10 @@ class ServicioNotificaciones : NotificationListenerService() {
         /** Tras un pago, cuánto se espera a que el banco mande también el correo. */
         const val CORREO_DESPUES_MS = 3 * 60 * 1000L
 
-        /** Tras un aviso de Gmail, unos segundos para que el correo ya esté en el servidor. */
-        private const val TRAS_GMAIL_MS = 5_000L
+        /** Tras un aviso de Gmail el correo ya está en el servidor: se revisa casi al instante,
+         *  y se repasa una vez más por si todavía no aparecía. */
+        private const val TRAS_GMAIL_MS = 1_000L
+        private const val REPASO_TRAS_GMAIL_MS = 20_000L
 
         /** Número desde el que el Banco de la Nación manda sus SMS. */
         const val REMITENTE_BANCO_NACION = "20705"
@@ -61,7 +79,7 @@ class ServicioNotificaciones : NotificationListenerService() {
      *  celular). Se revisan los avisos que ya están en la barra, por si llegaron antes. */
     override fun onListenerConnected() {
         Log.i(ETIQUETA, "Servicio conectado: escuchando avisos de Yape y del 20705")
-        escucharDesbloqueo(true)
+        escucharPantalla(true)
         try {
             val enLaBarra = activeNotifications ?: emptyArray()
             enLaBarra.forEach { revisar(it) }
@@ -70,13 +88,19 @@ class ServicioNotificaciones : NotificationListenerService() {
         } catch (error: Exception) {
             // Si Android no deja leerlas en este momento, se sigue con las que lleguen después.
         }
+        // Si la pantalla se bloqueó con el servicio apagado, nadie tapó los montos: se hace ahora.
+        try {
+            if (!PreguntaEnNotificacion.aLaVista(this)) PreguntaEnNotificacion.ocultarDetalles(this)
+        } catch (error: Exception) {
+            Log.w(ETIQUETA, "No se pudieron tapar los avisos: ${error.javaClass.simpleName}")
+        }
     }
 
     /** Android llama aquí si desconecta el servicio (por ejemplo, para ahorrar batería).
      *  Se le pide que lo vuelva a conectar, para no dejar de escuchar. */
     override fun onListenerDisconnected() {
         Log.i(ETIQUETA, "Servicio desconectado: se pide volver a conectarlo")
-        escucharDesbloqueo(false)
+        escucharPantalla(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 requestRebind(ComponentName(this, ServicioNotificaciones::class.java))
@@ -87,24 +111,31 @@ class ServicioNotificaciones : NotificationListenerService() {
     }
 
     override fun onDestroy() {
-        escucharDesbloqueo(false)
+        escucharPantalla(false)
         super.onDestroy()
     }
 
-    private fun escucharDesbloqueo(si: Boolean) {
-        if (si == escuchandoDesbloqueo) return
+    private fun escucharPantalla(si: Boolean) {
+        if (si == escuchandoPantalla) return
         try {
             if (si) {
-                val filtro = IntentFilter(Intent.ACTION_USER_PRESENT)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    registerReceiver(alDesbloquear, filtro, Context.RECEIVER_NOT_EXPORTED)
-                } else {
-                    registerReceiver(alDesbloquear, filtro)
+                val filtro = IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_SCREEN_OFF)
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(alCambiarPantalla, filtro, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    registerReceiver(alCambiarPantalla, filtro)
+                }
+                // Al conectarse, la pantalla puede estar ya encendida.
+                val energia = getSystemService(Context.POWER_SERVICE) as PowerManager
+                RevisionPorAviso.conPantalla(this, energia.isInteractive)
             } else {
-                unregisterReceiver(alDesbloquear)
+                unregisterReceiver(alCambiarPantalla)
+                RevisionPorAviso.conPantalla(this, false)
             }
-            escuchandoDesbloqueo = si
+            escuchandoPantalla = si
         } catch (error: Exception) {
             // Sin esto queda la revisión por aviso y la de cada 30 minutos.
         }
@@ -116,6 +147,7 @@ class ServicioNotificaciones : NotificationListenerService() {
         // De Gmail solo importa que avisó: no se abre la notificación.
         if (notificacion.packageName == PAQUETE_GMAIL) {
             RevisionPorAviso.pedir(this, TRAS_GMAIL_MS)
+            RevisionPorAviso.pedir(this, REPASO_TRAS_GMAIL_MS)
             return
         }
         revisar(notificacion)
@@ -138,8 +170,9 @@ class ServicioNotificaciones : NotificationListenerService() {
         // Si la app está abierta, se le avisa para que los registre de inmediato.
         if (hayNuevos) {
             Handler(Looper.getMainLooper()).post { ActividadPrincipal.alLlegarAviso?.invoke() }
-            // Con la app cerrada, se registra ya; y el correo del mismo pago se busca después.
-            if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedir(this)
+            // Con la app cerrada, se registra ya; y el correo del mismo pago (si la persona lo
+            // encendió) se busca después.
+            if (ActividadPrincipal.canalAbierto == null) RevisionPorAviso.pedirPorPago(this)
             RevisionPorAviso.pedir(this, CORREO_DESPUES_MS)
         }
     }

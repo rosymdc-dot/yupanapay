@@ -569,7 +569,7 @@ void main() {
       final lista = await RepositorioDrift(bd).obtenerMovimientos();
       expect(lista.single.montoCentimos, 1250);
 
-      // Enseguida no vuelve a consultar (espera 5 minutos), salvo que se pida.
+      // Enseguida no vuelve a consultar (espera unos segundos), salvo que se pida.
       expect(await acciones.recogerCorreos(), isNull);
       expect(await acciones.recogerCorreos(aunqueSeaPronto: true), 0);
       expect(gmail.vecesQueBusco, 2);

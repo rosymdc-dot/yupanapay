@@ -38,7 +38,7 @@ const palabrasIniciales = <String, List<String>>{
   'comida': [
     'menú', 'menú del día', 'almuerzo', 'desayuno', 'cena', 'pollo', 'brasa', 'pollo a la brasa',
     'chifa', 'broaster', 'ceviche', 'jugo', 'pan', 'snack', 'café', 'galleta', 'bodega', 'mercado',
-    'caldo', 'anticucho', 'salchipapa', 'emoliente',
+    'caldo', 'anticucho', 'papa', 'salchipapa', 'emoliente',
   ],
   'transporte': [
     'pasaje', 'combi', 'micro', 'cúster', 'metropolitano', 'corredor', 'taxi', 'indrive', 'uber',

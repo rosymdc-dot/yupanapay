@@ -117,6 +117,13 @@ void main() {
     });
   });
 
+  test('antes de copiar un mensaje se tapan los números largos, no los montos ni las fechas', () {
+    expect(
+      taparNumerosLargos('S/ 1,234.50 a 987 654 321, DNI 12345678, cta 191-12345678-0-12, 25-12-2026 19:07'),
+      'S/ 1,234.50 a XXX XXX XXX, DNI XXXXXXXX, cta XXX-XXXXXXXX-0-12, 25-12-2026 19:07',
+    );
+  });
+
   group('Montos de mil soles o más', () {
     // El banco los escribe con coma: "S/ 1,000.00" (mensaje real, con el nombre cambiado).
     int? montoDe(String monto) => leerAviso(

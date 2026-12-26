@@ -2,6 +2,8 @@
 //           movimientos que podrían ser uno y no está segura. Muestra uno por vez y no ocupa
 //           espacio si no hay dudas.
 // Lenguaje: Dart (Flutter).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,7 @@ import '../../datos/repositorio_copias.dart';
 import '../../dominio/modelos.dart';
 import '../estado/proveedores.dart';
 import '../estado/proveedores_ciclo.dart';
+import '../estado/proveedores_preguntas.dart';
 import 'botones.dart';
 import 'tarjeta.dart';
 
@@ -31,7 +34,15 @@ class TarjetaCopia extends ConsumerWidget {
     final textos = Theme.of(context).textTheme;
 
     Future<void> responder(Future<void> Function(RepositorioCopias) respuesta) async {
+      // Se toman antes de esperar: al responder, esta tarjeta puede desaparecer.
+      final preguntas = ref.read(preguntasProvider);
+      final repositorio = ref.read(repositorioProvider);
       await respuesta(ref.read(repositorioCopiasProvider));
+      // Si eran el mismo, uno se borró: su "¿En qué fue?" ya no tiene a quién responder.
+      final quedan = {for (final m in await repositorio.obtenerMovimientos()) m.id};
+      for (final m in [original, copia]) {
+        if (!quedan.contains(m.id)) unawaited(preguntas.quitarAviso(m.id));
+      }
       ref.invalidate(movimientosProvider);
       ref.invalidate(cicloProvider);
     }

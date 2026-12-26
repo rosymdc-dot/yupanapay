@@ -4,6 +4,236 @@ Cada modificación del proyecto, de la más reciente a la más antigua.
 Claude agrega una entrada aquí cada vez que cambia algo. El detalle exacto
 de cada cambio también queda en el historial de GitHub (pestaña "Commits").
 
+## 2026-12-25 · Repaso de las tarjetas 24, 25, 27 y 28: fallos corregidos
+
+**Pagos repetidos (UPCH-24)**
+- Lo escrito en la notificación ya no se borra al llegar el correo o el Yape del mismo pago.
+- Plata propia que llega de otro banco ya no se junta con otro pago del mismo monto (antes el
+  gasto se perdía).
+- Un envío al propio Yape queda "entre mis cuentas" aunque ya se haya revisado.
+- Corregir un monto no hace que la otra copia del pago cree un gasto nuevo, y si hay duda
+  pregunta "¿Es el mismo pago?".
+
+**Notificación (UPCH-27)**
+- Escribir "18.50 almuerzo" corrige el monto.
+- Al responder sale una confirmación con la categoría, "Te quedan S/ X por día" y "Corregir".
+- Bloqueado dice solo "Anotado"; sin el acceso a notificaciones no sale en la pantalla bloqueada.
+- Revisar o borrar en la app quita su aviso.
+
+**Clasificador (UPCH-25)**
+- Los ingresos ya no confunden lo aprendido de los gastos, "papá" ya no es "papa", el nombre del
+  negocio sugiere categoría y "comida con Ana" se entiende. Tres pagos seguidos: un solo resumen.
+
+**Mensajes que no entendí (UPCH-28)**
+- Solo se preguntan avisos con un monto claro, o que hablen de saldo o comisión. "No es" no vuelve
+  a preguntar. Al abrir la app se releen los pendientes.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 701 pasan, APK arm64
+compila.
+**No probado:** en el celular.
+
+## 2026-12-25 · Los pagos se anotan con la app cerrada, con o sin correo
+
+- Un Yape o un SMS del banco que llega con la app cerrada ahora se anota (y pregunta) aunque
+  no haya correo conectado, su interruptor esté apagado o Gmail haya rechazado la contraseña.
+  Antes esperaba a que abrieras la app.
+- Responder un botón con la app cerrada ya no conecta a Gmail si ese interruptor está apagado.
+- Lo que llega mientras la app ya está revisando se atiende en otra vuelta.
+- Si el acceso a notificaciones vuelve con el celular bloqueado, se tapan los montos.
+- Textos corregidos: sin ese acceso el correo se revisa cada 30 minutos, y el interruptor de la
+  pregunta sigue visible para poder apagarlo.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 641 pasan.
+**No probado:** en el celular.
+
+## 2026-12-25 · La app ya no deja de abrir tras instalar una versión vieja encima
+
+Si se instalaba una versión anterior sobre la actual y luego otra vez la actual, salía "No
+pudimos abrir tus datos": la app intentaba agregar columnas que ya estaban. Ahora cada columna
+se agrega solo si falta. Los datos nunca se borraban.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 631 pasan. En un
+HONOR, con una app aparte y datos inventados: instalar la base 6 encima de la 5 conserva los
+gastos (UPCH-14); el fallo se reprodujo y la corrección instalada encima los devolvió.
+**No probado:** nada más de este cambio.
+
+## 2026-12-25 · "Mensajes que no entendí": números tapados y sin montos dudosos
+
+Dos cosas que pedía UPCH-28 y faltaban:
+
+- "Copiar" tapa con X los números largos (cuentas, tarjetas, DNI, celulares). Montos, fechas y
+  horas quedan igual.
+- La lista ya no dice "Encontré S/ …" si el mensaje trae más de un monto posible. Al anotarlo, la
+  pantalla de agregar sigue avisando que se revise el monto.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 630 pasan.
+**No probado:** copiar un mensaje en el celular.
+
+## 2026-12-25 · Al desbloquear vuelven los botones del aviso
+
+- **Probado en el HONOR:** con el celular bloqueado el aviso dice solo "Tienes un pago por
+  revisar", con un pago real y con uno de ejemplo.
+- **Fallaba la vuelta:** al desbloquear, el aviso seguía genérico porque la app esperaba la señal
+  de "desbloqueado" de Android y no llegó a tiempo. Ahora, mientras haya un detalle escondido,
+  mira el candado cada segundo (con la pantalla apagada el procesador duerme y no corre).
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan. En el HONOR,
+con un aviso de ejemplo: al desbloquear, los botones volvieron en el mismo segundo, y tocar uno no
+abrió la app. **No probado:** esto mismo con un pago real, y responder con la app cerrada.
+
+## 2026-12-23 · Corrección de una medida
+
+Decía "Yape recibido: 3 segundos". Lo medido fue la pregunta por un pago pendiente que la app
+encontró al avisar Yape. Por un dinero recibido no sale ninguna pregunta, así que no sirve para
+probar el aviso: hace falta un pago. Solo documentos.
+
+## 2026-12-23 · Con el celular bloqueado el aviso no deja leer el detalle
+
+- **En el HONOR la pregunta no salía en la pantalla bloqueada:** HONOR da ese permiso app por app.
+  Con "Pantalla de bloqueo" activado para YupanaPay, sale (probado). La indicación de Registro
+  automático ahora lo menciona.
+- **Antes se habría leído todo:** Android usa la versión sin datos solo si el celular está puesto
+  para ocultar contenido. Ahora, al apagar la pantalla, el aviso cambia a "Tienes un pago por
+  revisar", sin botones; al desbloquear vuelven el monto, el nombre y los botones. Lo que llega
+  estando bloqueado entra ya así.
+- Sin "acceso a notificaciones", lo que entra estando bloqueado se queda genérico; al tocarlo abre
+  la app. Sin permisos nuevos.
+
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan, compila y se
+instala en el HONOR. **No probado:** en el celular, el texto genérico al bloquear y la vuelta de los
+botones (al instalar se borran los avisos: hace falta un pago nuevo).
+
+## 2026-12-23 · Pruebas en el HONOR con pagos reales
+
+Celular: HONOR ELP-NX9, Android 17. Copia de prueba. Sin montos ni nombres.
+
+| Punto | Resultado |
+|---|---|
+| La pregunta salta en pantalla con sus botones | Funcionó |
+| Tocar una categoría deja el movimiento confirmado | Funcionó |
+| "Escribir…" clasifica y deja "por revisar" | Funcionó |
+| Pregunta también de noche | Funcionó |
+| Un Yape recibido se anota como ingreso | Funcionó |
+| Un pago con Yape aparece sin abrir la app, cuando Gmail avisa | Funcionó |
+| Al abrir la app lee el correo aunque lo haya leído hace poco | Funcionó |
+| Con la pantalla encendida revisa cada minuto sin abrir la app | Funcionó (falta ver un pago que llegue solo por esta vía) |
+| Con la pantalla bloqueada no se ven montos ni nombres | No se pudo probar |
+| Responder con la app cerrada | No se pudo probar |
+| Botón "Revisar cómo salen los avisos" abre los ajustes de Android | Funcionó |
+| Sin internet no gasta batería reintentando | No se pudo probar |
+| Inicio abre y muestra el saldo del día | Funcionó |
+| Anotar un gasto a mano, verlo en "Hoy gastaste" y borrarlo | Funcionó |
+| Batería en un día completo | No se pudo probar |
+
+Medido:
+
+- Pago con Yape y aviso de Gmail: 31 segundos desde salir de Yape hasta la pregunta (25 hasta que
+  llegó el correo y Gmail avisó; 6 de la app).
+- Aviso de Yape → pregunta por un pago que faltaba (se lee el correo): 3 segundos. Por un dinero
+  recibido no se pregunta: se anota como ingreso.
+- Una revisión con la app cerrada: unos 3 segundos.
+- Datos: 76 KB en 6 minutos con la pantalla encendida y la app sin abrir (unos 10 KB por conexión):
+  cerca de 0.75 MB por hora de pantalla encendida. Con 4 horas de pantalla al día serían unos 90 MB
+  al mes (cálculo a partir de la medida). La prueba del pago, con un correo nuevo, usó 61 KB.
+- La revisión de cada minuto se cumplió seis veces seguidas, con 60 segundos entre una y otra.
+
+Para que sea rápido hace falta que Gmail avise de todos los correos (Gmail > la cuenta >
+Notificaciones > Todos). Así avisó en la última prueba; en las dos anteriores no avisó.
+
+## 2026-12-23 · Con la pantalla encendida revisa cada minuto
+
+- En una prueba seguida desde la PC, pasaron 5 minutos de un pago con Yape sin que Gmail avisara,
+  con el correo ya recibido y Gmail en "Todos". La app no tenía cómo enterarse.
+- Decidido por Patrick: mientras la pantalla esté encendida, la app mira el correo cada minuto. Sin
+  permisos nuevos ni aviso fijo. No lo hace con el ahorro de batería puesto, sin internet, ni con
+  "Revisar con la app cerrada" apagado. Lo pone en marcha `ServicioNotificaciones`.
+- La pantalla de correo lo explica en el texto de batería y datos.
+- Gasto: cada revisión con la app cerrada dura unos 3 segundos en la versión de prueba. Los datos se
+  midieron después (entrada de arriba). Falta la batería en un día entero.
+- Probado: 628 pruebas, `flutter analyze` sin errores ni avisos. En el HONOR, sin abrir la app, se
+  conectó al correo dos veces con un minuto exacto de diferencia. **No probado:** un pago real que
+  termine en la pregunta, ni el comportamiento con el ahorro de batería.
+
+## 2026-12-23 · Al abrir la app se lee el correo
+
+- En una prueba seguida desde la PC, el correo de Yape llegó, Gmail no avisó, y al abrir la app tres
+  minutos después no salió nada: al abrirse solo leía si habían pasado 5 minutos. Ahora son 20
+  segundos.
+- Probado: prueba nueva (volver a la app a los 4 minutos lee otra vez; fallaba antes), la suite
+  completa y `flutter analyze` sin errores ni avisos. En el HONOR: abrir la app, salir y volver a
+  abrirla 25 segundos después se conecta al correo las dos veces.
+  **No probado:** un pago real después de este cambio.
+
+## 2026-12-23 · Menos espera al llegar el correo
+
+- Medido en el HONOR: tras un aviso de Yape, la pregunta salió en 3 segundos. La demora de los pagos
+  propios era otra: **Gmail no avisó ningún correo de Yape** en toda la noche, así que la app no
+  tenía cómo enterarse. Se pide cambiarlo en Gmail (avisar de todos los correos).
+- Tras un aviso de Gmail se revisa en 1 segundo (antes 5) y se repasa a los 20. Entre una revisión y
+  otra pueden pasar 15 segundos (antes 60).
+- Probado: la suite completa, `flutter analyze` sin errores ni avisos, instalada en el HONOR.
+  **No probado:** la demora con los avisos de Gmail activados.
+
+## 2026-12-22 · Sin tope de preguntas por hora
+
+- En la prueba, un pago se anotó y no preguntó: ya iban 4 preguntas en la última hora, que
+  era el tope. Decidido por Patrick: se quita. La regla sigue en `antifatiga.dart`, apagada.
+- Siguen igual: nada por menos de S/ 5 y varios pagos en 2 minutos en un solo aviso.
+- Probado: prueba nueva con 6 pagos en una hora (fallaba antes); la suite completa;
+  `flutter analyze` sin errores ni avisos; instalada en el HONOR.
+  **No probado:** un pago real después de este cambio.
+
+## 2026-12-22 · Con la app atrás, el correo del pago ya no espera 5 minutos
+
+- En la prueba, el correo de un pago con Yape llegó a las 23:25 y la app no lo leyó hasta que se
+  abrió. Con la app viva en segundo plano, lo que pedía un aviso respetaba la espera de 5 minutos
+  pensada para la pantalla y se descartaba: también el reintento de los 3 minutos. Ahora no espera.
+- Registro automático: botón "Revisar cómo salen los avisos" y la indicación para HONOR (marcar
+  "Banners" y "Pantalla de bloqueo").
+- Correo: se pide dejar activados los avisos de Gmail.
+- Probado: 625 pruebas (una nueva que fallaba antes de la corrección), `flutter analyze` sin
+  errores ni avisos, instalada en el HONOR. En el celular: la pregunta saltó con sus botones y
+  "Escribir…" clasificó y dejó "por revisar". **No probado:** la demora con la app atrás después de
+  esta corrección, el botón nuevo y la pantalla bloqueada.
+
+## 2026-12-22 · La pregunta salta en pantalla y también pregunta de noche
+
+- En la prueba con Yape en el HONOR, las preguntas se crearon pero no se vieron: el canal tenía
+  importancia normal (suena y queda en la barra, sin saltar). Ahora es un canal nuevo de
+  importancia alta, que sale como aviso emergente.
+- Decidido por Patrick: se quita el silencio de 11 p. m. a 7 a. m., porque los pagos de noche son
+  comunes. La regla sigue en `antifatiga.dart`, apagada de fábrica.
+- Siguen igual: nada por menos de S/ 5, máximo 4 por hora y varios seguidos en un solo aviso.
+- Probado: 624 pruebas; `flutter analyze` sin errores ni avisos; instalada en el HONOR con la escucha
+  conectada. En la versión anterior las preguntas sí se crearon tras los pagos con Yape.
+  **No probado:** que ahora salte en pantalla, los botones, "Escribir…" y la pantalla bloqueada.
+
+## 2026-12-20 · Tarea 22: "¿En qué fue?" en una notificación con botones
+
+- Tras un pago detectado, la app pregunta en una notificación con las 2 categorías más probables y
+  "Escribir…". Se responde con un toque, sin abrir la app, aunque esté cerrada.
+- Usa las reglas antifatiga que ya existían: no pregunta por menos de S/ 5, de 11 de la noche a 7 de
+  la mañana ni más de 4 veces por hora; varios pagos seguidos van en un solo aviso; si el
+  clasificador está seguro, anota solo y avisa sin sonido.
+- Regla de Patrick para lo escrito: se clasifica siempre ("cine" → Ocio), pero el gasto queda
+  "por revisar" y lo escrito va a la nota, para confirmarlo al abrir la app. La app aprende de eso.
+  Si no hay ninguna pista, no adivina: solo guarda la nota.
+- Con bloqueo seguro, en la pantalla bloqueada solo se ve "Tienes un pago por revisar".
+  "Escribir…" pide desbloquear.
+- Permiso nuevo `POST_NOTIFICATIONS`, aceptado por el equipo el 20 dic (cambia la decisión del
+  16 nov de no tener avisos con la app cerrada). Interruptor en Registro automático, apagado de
+  entrada.
+- Archivos nuevos: `PreguntaEnNotificacion.kt`, `proveedores_preguntas.dart`,
+  `respuesta_escrita.dart`, `ic_notificacion.xml` y `pregunta_en_notificacion_test.dart`.
+- Probado: 13 pruebas nuevas y la suite completa; `flutter analyze` sin errores ni avisos; el APK
+  compila. Revisado con DeepSeek (se corrigieron 6 de 7 hallazgos). **No probado en el celular.**
+
+## 2026-12-20 · El repositorio de GitHub es de Rosa
+
+- `CLAUDE.md` decía solo que el dueño es Ismael. Ismael es el dueño de la app; el repositorio
+  `rosymdc-dot/yupanapay` es de Rosa. `main` no tiene candado de pull request: el equipo confía en
+  que cada quien sube solo a su rama. Solo documentos, en la rama de Patrick.
+
 ## 2026-12-20 · Una rama por persona y pruebas QA en el celular
 
 - Desde hoy cada quien trabaja en su rama, creada desde `main`: `Ismael-bancos-y-lectores`,

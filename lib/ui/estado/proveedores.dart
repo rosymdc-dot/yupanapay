@@ -24,6 +24,8 @@ import '../../dominio/modelos.dart';
 import '../../dominio/reglas_avisos.dart';
 import '../../dominio/seguridad.dart';
 import '../../core/utilidades/registro.dart';
+import 'proveedores_preguntas.dart';
+import 'proveedores_ciclo.dart';
 
 /// La base de datos cifrada del celular. Se abre una sola vez y se cierra al salir.
 final baseDeDatosProvider = Provider<BaseDeDatos>((ref) {
@@ -55,13 +57,19 @@ class MovimientosNotifier extends AsyncNotifier<List<Movimiento>> {
 
   Future<void> editar(Movimiento movimiento) async {
     await _repo.editarMovimiento(movimiento);
+    if (!movimiento.porRevisar) _quitarAviso(movimiento.id);
     await _recargar();
   }
 
   Future<void> eliminar(String id) async {
     await _repo.eliminarMovimiento(id);
+    _quitarAviso(id);
     await _recargar();
   }
+
+  /// Lo que se resolvió en la app ya no se pregunta en la barra. No se espera: la pantalla no
+  /// depende de eso.
+  void _quitarAviso(String id) => unawaited(ref.read(preguntasProvider).quitarAviso(id));
 }
 
 final movimientosProvider =
@@ -125,6 +133,24 @@ class AccionesAvisos {
     return resultado;
   }
 
+  /// Vuelve a leer los "Mensajes que no entendí": una versión nueva de la app puede traer el
+  /// lector que les faltaba. Devuelve cuántos se registraron.
+  Future<int> releerPendientes() async {
+    try {
+      final leidos = await _ref
+          .read(registradorAvisosProvider)
+          .releerPendientes(miNombre: _ref.read(ajustesProvider).nombreCompleto);
+      if (leidos > 0) {
+        _ref.invalidate(movimientosProvider);
+        _ref.invalidate(avisosNoEntendidosProvider);
+      }
+      return leidos;
+    } catch (error) {
+      registrarFalla('No se pudieron volver a leer los mensajes pendientes', error);
+      return 0;
+    }
+  }
+
   bool _recogiendo = false;
   bool _llegaronMas = false;
 
@@ -132,6 +158,9 @@ class AccionesAvisos {
   /// banco) y los registra con las reglas. Devuelve cuántos movimientos nuevos se crearon.
   /// Si se llama mientras ya está recogiendo, da otra vuelta al terminar.
   Future<int> recogerAvisosDelCelular() async {
+    // Primero lo que la persona respondió en las notificaciones (si respondió algo). Va antes
+    // de la guardia: una respuesta no debe esperar a que llegue otro aviso.
+    await _ref.read(preguntasProvider).anotarRespuestas();
     if (_recogiendo) {
       _llegaronMas = true;
       return 0;
@@ -139,6 +168,7 @@ class AccionesAvisos {
     _recogiendo = true;
     var nuevos = 0;
     var huboCambios = false;
+    var unidos = false;
     try {
       do {
         _llegaronMas = false;
@@ -176,6 +206,7 @@ class AccionesAvisos {
           if (resultado == ResultadoAviso.registrado || resultado == ResultadoAviso.registradoEntreMisCuentas) {
             nuevos++;
           }
+          if (resultado == ResultadoAviso.unidoConOtro) unidos = true;
         }
         // Solo después de guardarlos se borran de la espera: si algo falla a la mitad, se
         // vuelven a leer la próxima vez y el registrador descarta los que ya tenía.
@@ -190,13 +221,19 @@ class AccionesAvisos {
       _ref.invalidate(movimientosProvider);
       _ref.invalidate(avisosNoEntendidosProvider);
     }
+    if (unidos) await _ref.read(preguntasProvider).quitarLasDeMisCuentas();
+    if (nuevos > 0) await _ref.read(preguntasProvider).preguntarPorNuevos();
     return nuevos;
   }
 
-  /// Una revisión completa: primero los avisos en espera y después el correo.
+  /// Una revisión completa: primero los avisos en espera y después el correo. La piden los
+  /// avisos que llegan con la app atrás o cerrada, así que no espera: el correo del pago puede
+  /// acabar de llegar (quien la pide ya deja unos segundos entre una y otra).
   Future<void> revisarTodo() async {
     await recogerAvisosDelCelular();
-    await recogerCorreos();
+    await recogerCorreos(sinEspera: true);
+    // Leer el correo tarda: lo que la persona respondió mientras tanto se anota ahora.
+    await _ref.read(preguntasProvider).anotarRespuestas();
   }
 
   bool _leyendoCorreo = false;
@@ -241,14 +278,16 @@ class AccionesAvisos {
   /// Los correos llegan por tandas. La marca de avance se guarda DESPUÉS de registrar cada
   /// tanda: si algo se corta a la mitad, la próxima vez se repite solo esa tanda, y el
   /// registrador ignora los que ya tenía. Si falla la base de datos, también se detiene ahí.
-  Future<int?> recogerCorreos({bool aunqueSeaPronto = false}) async {
+  Future<int?> recogerCorreos({bool aunqueSeaPronto = false, bool sinEspera = false}) async {
     final ajustes = _ref.read(ajustesProvider);
     if (!ajustes.tieneCorreo || _leyendoCorreo) return null;
     // Insistir solo con una contraseña que Gmail ya rechazó puede hacer que bloquee la
     // cuenta. Se vuelve a intentar únicamente si la persona lo pide.
     if (ajustes.correoClaveRechazada && !aunqueSeaPronto) return null;
     final ultima = _ultimaLecturaDeCorreo;
-    if (!aunqueSeaPronto && ultima != null && DateTime.now().difference(ultima) < const Duration(minutes: 5)) {
+    // Solo frena el ir y volver seguido: quien paga y abre la app tiene que ver su pago.
+    final ahora = _ref.read(relojProvider)();
+    if (!aunqueSeaPronto && !sinEspera && ultima != null && ahora.difference(ultima) < const Duration(seconds: 20)) {
       return null;
     }
     _leyendoCorreo = true;
@@ -264,6 +303,7 @@ class AccionesAvisos {
 
     var nuevos = 0;
     var huboCambios = false;
+    var unidos = false;
     try {
       final clave = await _ref.read(almacenClaveCorreoProvider).leer();
       if (clave == null || clave.isEmpty) return null;
@@ -296,6 +336,7 @@ class AccionesAvisos {
                       resultado == ResultadoAviso.registradoEntreMisCuentas) {
                     nuevos++;
                   }
+                  if (resultado == ResultadoAviso.unidoConOtro) unidos = true;
                   if (resultado != null &&
                       resultado != ResultadoAviso.repetido &&
                       resultado != ResultadoAviso.noEntendidoRepetido &&
@@ -309,7 +350,7 @@ class AccionesAvisos {
             },
           );
       if (sigueIgual()) {
-        _ultimaLecturaDeCorreo = DateTime.now();
+        _ultimaLecturaDeCorreo = _ref.read(relojProvider)();
         await _ref.read(ajustesProvider.notifier).anotarRevisionDeCorreo();
       }
       debugPrint('Correo revisado. $resumen');
@@ -332,6 +373,9 @@ class AccionesAvisos {
         _ref.invalidate(movimientosProvider);
         _ref.invalidate(avisosNoEntendidosProvider);
       }
+      // También si la lectura se cortó: lo ya registrado no vuelve a salir como nuevo.
+      if (unidos) await _ref.read(preguntasProvider).quitarLasDeMisCuentas();
+      if (nuevos > 0) await _ref.read(preguntasProvider).preguntarPorNuevos();
     }
     return nuevos;
   }
@@ -471,6 +515,7 @@ class Ajustes {
     this.correoClaveRechazada = false,
     this.correoConAppCerrada = false,
     this.correoRevisadoMs = 0,
+    this.preguntarEnNotificacion = false,
     this.modoOscuro = false,
     this.moneda = Moneda.soles,
     this.ingresoMensualCentimos,
@@ -520,6 +565,10 @@ class Ajustes {
 
   /// Cuándo se revisó el correo por última vez, en milisegundos (0 = nunca).
   final int correoRevisadoMs;
+
+  /// True si la persona quiere que, tras un pago detectado, la app pregunte "¿En qué fue?"
+  /// en una notificación con botones.
+  final bool preguntarEnNotificacion;
 
   bool get tieneCorreo => correoUsuario.isNotEmpty;
 
@@ -576,6 +625,7 @@ class Ajustes {
     bool? correoClaveRechazada,
     bool? correoConAppCerrada,
     int? correoRevisadoMs,
+    bool? preguntarEnNotificacion,
     bool? modoOscuro,
     Moneda? moneda,
     int? ingresoMensualCentimos,
@@ -603,6 +653,7 @@ class Ajustes {
       correoClaveRechazada: correoClaveRechazada ?? this.correoClaveRechazada,
       correoConAppCerrada: correoConAppCerrada ?? this.correoConAppCerrada,
       correoRevisadoMs: correoRevisadoMs ?? this.correoRevisadoMs,
+      preguntarEnNotificacion: preguntarEnNotificacion ?? this.preguntarEnNotificacion,
       modoOscuro: modoOscuro ?? this.modoOscuro,
       moneda: moneda ?? this.moneda,
       ingresoMensualCentimos: ingresoMensualCentimos ?? this.ingresoMensualCentimos,
@@ -633,6 +684,7 @@ class Ajustes {
         correoClaveRechazada: correoClaveRechazada,
         correoConAppCerrada: correoConAppCerrada,
         correoRevisadoMs: correoRevisadoMs,
+        preguntarEnNotificacion: preguntarEnNotificacion,
         modoOscuro: modoOscuro,
         moneda: moneda,
         ingresoMensualCentimos: ingresoMensualCentimos,
@@ -655,6 +707,7 @@ class Ajustes {
   static const _kCorreoClaveRechazada = 'correo_clave_rechazada';
   static const _kCorreoConAppCerrada = 'correo_con_app_cerrada';
   static const _kCorreoRevisado = 'correo_revisado_ms';
+  static const _kPreguntarEnNotificacion = 'preguntar_en_notificacion';
   static const _kModoOscuro = 'modo_oscuro';
   static const _kMoneda = 'moneda';
   static const _kIngreso = 'ingreso_mensual_centimos';
@@ -695,6 +748,7 @@ class Ajustes {
       correoClaveRechazada: g[_kCorreoClaveRechazada] == '1',
       correoConAppCerrada: g[_kCorreoConAppCerrada] == '1',
       correoRevisadoMs: int.tryParse(g[_kCorreoRevisado] ?? '') ?? 0,
+      preguntarEnNotificacion: g[_kPreguntarEnNotificacion] == '1',
       modoOscuro: g[_kModoOscuro] == '1',
       moneda: Moneda.values.asNameMap()[g[_kMoneda]] ?? Moneda.soles,
       ingresoMensualCentimos: int.tryParse(g[_kIngreso] ?? ''),
@@ -725,6 +779,7 @@ class Ajustes {
         _kCorreoClaveRechazada: correoClaveRechazada ? '1' : null,
         _kCorreoConAppCerrada: correoConAppCerrada ? '1' : '0',
         _kCorreoRevisado: correoRevisadoMs.toString(),
+        _kPreguntarEnNotificacion: preguntarEnNotificacion ? '1' : '0',
         _kModoOscuro: modoOscuro ? '1' : '0',
         _kMoneda: moneda.name,
         _kIngreso: ingresoMensualCentimos?.toString(),
@@ -794,6 +849,10 @@ class AjustesNotifier extends Notifier<Ajustes> {
 
   /// Enciende o apaga la revisión del correo con la app cerrada.
   Future<void> cambiarCorreoConAppCerrada(bool activo) => _aplicar(state.copyWith(correoConAppCerrada: activo));
+
+  /// Enciende o apaga la pregunta "¿En qué fue?" en una notificación.
+  Future<void> cambiarPreguntarEnNotificacion(bool activo) =>
+      _aplicar(state.copyWith(preguntarEnNotificacion: activo));
 
   /// Anota que el correo se acaba de revisar.
   Future<void> anotarRevisionDeCorreo() =>

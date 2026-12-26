@@ -1,27 +1,30 @@
 // Qué hace: decide si un pago recién detectado merece una PREGUNTA ("¿en qué fue?") o si es
 //           mejor no molestar. El mayor riesgo no es fallar una categoría, es que la persona
 //           apague las notificaciones porque la app la cansa. Por eso solo pregunta por montos
-//           que importan, en horas despiertas y con un tope. No muestra nada: solo decide.
+//           que importan y junta los pagos seguidos; el silencio de noche y el tope por hora
+//           existen pero vienen apagados. No muestra nada: solo decide.
 // Lenguaje: Dart.
 
 /// Los límites, que la persona puede cambiar.
 class AjustesAntifatiga {
   const AjustesAntifatiga({
     this.montoMinimoCentimos = 500,
-    this.maximoPorHora = 4,
-    this.silencioDesdeHora = 23,
-    this.silencioHastaHora = 7,
+    this.maximoPorHora = 0,
+    this.silencioDesdeHora = 0,
+    this.silencioHastaHora = 0,
     this.pagosParaAgrupar = 3,
   });
 
   /// Por debajo de este monto no se pregunta: queda "por revisar". De fábrica, 5.00.
   final int montoMinimoCentimos;
 
-  /// Cuántas preguntas como máximo dentro de [ventanaDePreguntas].
+  /// Cuántas preguntas como máximo dentro de [ventanaDePreguntas]; 0 es sin tope. De fábrica no
+  /// hay: un pago sin preguntar parece una falla (decidido por Patrick el 22 dic 2026).
   final int maximoPorHora;
 
   /// Horas de Lima (0 a 23) sin preguntas. La hora "hasta" ya no es de silencio. Si las dos
-  /// son iguales, no hay horas de silencio.
+  /// son iguales, no hay horas de silencio. De fábrica no hay: los pagos de noche son comunes
+  /// (decidido por Patrick el 22 dic 2026).
   final int silencioDesdeHora;
   final int silencioHastaHora;
 
@@ -91,7 +94,7 @@ DecisionDeAviso decidirAviso({
 
   if (montoCentimos < ajustes.montoMinimoCentimos) return const DejarPorRevisar();
   if (enHorasDeSilencio(ahora, ajustes)) return const DejarPorRevisar();
-  if (preguntasUltimaHora >= ajustes.maximoPorHora) return const DejarPorRevisar();
+  if (ajustes.maximoPorHora > 0 && preguntasUltimaHora >= ajustes.maximoPorHora) return const DejarPorRevisar();
   if (pagosEnRafaga >= ajustes.pagosParaAgrupar) return const AgruparPagos();
   return const Preguntar();
 }

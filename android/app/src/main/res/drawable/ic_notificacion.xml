@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qué hace: el ícono pequeño (una billetera, de un solo color) que Android pone en la barra
+     cuando YupanaPay pregunta "¿En qué fue?". Android lo pinta del color que corresponda.
+     Lenguaje: XML de Android (dibujo vectorial). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,6C4,4.9 4.9,4 6,4H18V6H6V7H19C20.1,7 21,7.9 21,9V18C21,19.1 20.1,20 19,20H6C4.9,20 4,19.1 4,18V6ZM16,12.5C15.17,12.5 14.5,13.17 14.5,14C14.5,14.83 15.17,15.5 16,15.5C16.83,15.5 17.5,14.83 17.5,14C17.5,13.17 16.83,12.5 16,12.5Z" />
+</vector>
