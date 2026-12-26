@@ -12,8 +12,9 @@ de cada cambio también queda en el historial de GitHub (pestaña "Commits").
   de "desbloqueado" de Android y no llegó a tiempo. Ahora, mientras haya un detalle escondido,
   mira el candado cada segundo (con la pantalla apagada el procesador duerme y no corre).
 
-**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan, compila.
-**No probado:** en el celular, la vuelta de los botones con este arreglo.
+**Probado:** `flutter analyze` sin errores ni advertencias, `flutter test` 628 pasan. En el HONOR,
+con un aviso de ejemplo: al desbloquear, los botones volvieron en el mismo segundo, y tocar uno no
+abrió la app. **No probado:** esto mismo con un pago real, y responder con la app cerrada.
 
 ## 2026-12-23 · Corrección de una medida
 
